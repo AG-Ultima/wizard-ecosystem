@@ -922,7 +922,6 @@ function loadSavedPlaces() {
 function saveSavedPlaces() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.savedPlaces)); }
     catch { showToast('Could not save on this device'); }
-    try { if (window.__wizPlacesChanged) window.__wizPlacesChanged(); } catch {}
 }
 loadSettings();
 loadSavedPlaces();
@@ -3318,119 +3317,6 @@ $('install-app-btn').addEventListener('click', async () => {
 });
 })();
 
-</script>
-<script>
-/* Wizard Maps - saved places sync. Signed in: saved places mirror to your Wizard account. Guests: nothing is sent. */
-(function () {
-  'use strict';
-  var API = (window.WIZ_API_BASE || 'https://arnav0928.pythonanywhere.com').replace(/\/$/, '');
-  var KEY = 'wizard_maps_places_sync_v1';
-  var meta = { since: 0, known: {}, ts: {} };
-  try { var m = JSON.parse(localStorage.getItem(KEY) || 'null'); if (m && m.known) meta = m; } catch (e) {}
-  var authed = null, busy = false, timer = null, fails = 0, retry = null;
-
-  function persistMeta() { try { localStorage.setItem(KEY, JSON.stringify(meta)); } catch (e) {} }
-  function stable(p) {
-    var c = p.center && p.center.length === 2 ? [+p.center[0], +p.center[1]] : null;
-    return JSON.stringify([p.id, p.name || '', p.emoji || '', p.address || '', c, p.slot || null]);
-  }
-  function payload(p, now) {
-    return { id: p.id, name: p.name, emoji: p.emoji, address: p.address || '', center: p.center || null,
-             slot: p.slot || null, createdAt: p.createdAt || now, updatedAt: now };
-  }
-  function writeLocal() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.savedPlaces)); } catch (e) {}
-    try { renderChips(); renderPlacesList(); } catch (e) {}
-  }
-  function api(path, opts) {
-    var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 12000);
-    opts = opts || {}; opts.credentials = 'include'; opts.signal = ctl.signal;
-    return fetch(API + path, opts).finally(function () { clearTimeout(t); });
-  }
-
-  function applyPulled(list) {
-    var changed = false;
-    list.forEach(function (s) {
-      var i = state.savedPlaces.findIndex(function (p) { return p.id === s.id; });
-      var local = i >= 0 ? state.savedPlaces[i] : null;
-      var known = meta.ts[s.id] || 0;
-      if (s.deleted) {
-        if (local && s.updatedAt > known) { state.savedPlaces.splice(i, 1); changed = true; }
-        if (!local || s.updatedAt > known) { delete meta.known[s.id]; meta.ts[s.id] = s.updatedAt; }
-        return;
-      }
-      if (s.updatedAt <= known) return;
-      if (local && !meta.known[s.id] && !s.center && local.center) return;   // first sync: keep my real place over an empty server one
-      var p = { id: s.id, name: s.name, emoji: s.emoji || '📍', address: s.address || '', center: s.center || null,
-                slot: s.slot || null, createdAt: s.createdAt || Date.now() };
-      if (local && stable(local) !== stable(p)) changed = true; else if (!local) changed = true;
-      if (i >= 0) state.savedPlaces[i] = p; else state.savedPlaces.push(p);
-      meta.known[s.id] = stable(p); meta.ts[s.id] = s.updatedAt;
-    });
-    if (changed) writeLocal();
-  }
-
-  function collect() {
-    var now = Date.now(), out = [], seen = {};
-    state.savedPlaces.forEach(function (p) {
-      seen[p.id] = 1;
-      if (!p.center && !meta.known[p.id]) return;                 // untouched Home/Work/School placeholder
-      var h = stable(p);
-      if (meta.known[p.id] !== h) { out.push(payload(p, now)); meta.ts[p.id] = now; meta.known[p.id] = h; }
-    });
-    Object.keys(meta.known).forEach(function (id) {
-      if (!seen[id]) { out.push({ id: id, deleted: true, updatedAt: now }); meta.ts[id] = now; delete meta.known[id]; }
-    });
-    return out;
-  }
-
-  function fail() {
-    fails++; clearTimeout(retry);
-    retry = setTimeout(sync, Math.min(300000, 5000 * Math.pow(2, Math.min(fails, 6))));
-  }
-
-  function sync() {
-    if (busy || authed === false) return;
-    if (navigator.onLine === false) return;
-    busy = true;
-    var step = authed ? Promise.resolve() : api('/api/check-auth').then(function (r) {
-      if (!r.ok) { authed = false; return; }
-      return r.json().then(function (j) { authed = !!(j && j.authenticated); });
-    });
-    step.then(function () {
-      if (!authed) return;
-      return api('/api/maps/sync?since=' + (meta.since || 0)).then(function (r) {
-        if (r.status === 401) { authed = false; return; }
-        if (!r.ok) throw new Error('http ' + r.status);
-        return r.json().then(function (j) {
-          applyPulled(j.places || []);
-          var changes = collect();
-          persistMeta();
-          if (!changes.length) { meta.since = j.serverTime || meta.since; persistMeta(); fails = 0; return; }
-          return api('/api/maps/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ since: meta.since || 0, places: changes }) }).then(function (r2) {
-            if (r2.status === 401) { authed = false; return; }
-            if (!r2.ok) throw new Error('http ' + r2.status);
-            return r2.json().then(function (j2) {
-              applyPulled(j2.places || []);
-              meta.since = j2.serverTime || meta.since; persistMeta(); fails = 0;
-            });
-          });
-        });
-      });
-    }).catch(function () {
-      // a failed push must be retried: forget the hashes of anything we just stamped
-      state.savedPlaces.forEach(function (p) { if (meta.known[p.id] === stable(p) && meta.ts[p.id] > (meta.since || 0)) delete meta.known[p.id]; });
-      persistMeta(); fail();
-    }).then(function () { busy = false; });
-  }
-
-  window.__wizPlacesChanged = function () { clearTimeout(timer); timer = setTimeout(sync, 1500); };
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) sync(); });
-  window.addEventListener('online', function () { fails = 0; sync(); });
-  setInterval(function () { if (!document.hidden) sync(); }, 60000);
-  setTimeout(sync, 1000);
-})();
 </script>
 </body>
 </html>
