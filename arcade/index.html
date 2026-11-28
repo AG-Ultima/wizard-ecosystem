@@ -4,589 +4,361 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080612">
+<meta name="description" content="Free browser games with no ads and no tracking: puzzles, action, adventure and sandboxes from Wizard Ecosystem.">
 <title>Wizard Arcade — Wizard Ecosystem</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:wght@400;500;600;700&display=swap');
 
 :root{
-  --ink:#080612;
-  --ink-2:#0e0b1e;
-  --ink-3:#13102a;
-  --gold:#c9a84c;
-  --gold-light:#e8c97a;
-  --gold-glow:rgba(201,168,76,.18);
-  --violet:#7c5cbf;
-  --violet-dim:rgba(124,92,191,.25);
-  --silver:#d4d0e8;
-  --silver-dim:rgba(212,208,232,.52);
-  --muted:rgba(212,208,232,.35);
-  --border:rgba(201,168,76,.18);
-  --border-strong:rgba(201,168,76,.45);
-  --display:'Cormorant Garamond',Georgia,'Times New Roman',serif;
-  --ui:'DM Sans',Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --ink:#080612; --ink-2:#0e0b1e; --ink-3:#13102a;
+  --gold:#c9a84c; --gold-light:#e8c97a;
+  --violet:#7c5cbf; --violet-light:#a68be0;
+  --silver:#d4d0e8; --silver-dim:rgba(212,208,232,.62); --muted:rgba(212,208,232,.42);
+  --border:rgba(201,168,76,.18); --border-strong:rgba(201,168,76,.55);
+  --display:'Cormorant Garamond',Georgia,serif;
+  --ui:'DM Sans',ui-sans-serif,-apple-system,'Segoe UI',sans-serif;
+  --rail:212px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{
-  min-height:100vh;
-  overflow-x:hidden;
-  color:var(--silver);
-  background:var(--ink);
-  font-family:var(--ui);
-  -webkit-font-smoothing:antialiased;
-}
+body{min-height:100vh;color:var(--silver);background:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
-button{font:inherit}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold-light);outline-offset:3px;border-radius:8px}
 
-#space{
-  position:fixed;
-  inset:0;
-  width:100%;
-  height:100%;
-  z-index:-5;
-  pointer-events:none;
-}
-.space-vignette{
-  position:fixed;
-  inset:0;
-  z-index:-4;
-  pointer-events:none;
-  background:
-    radial-gradient(ellipse at center,transparent 28%,rgba(8,6,18,.22) 70%,rgba(8,6,18,.72) 100%),
-    linear-gradient(to bottom,rgba(8,6,18,.08),rgba(8,6,18,.18));
-}
-.ambient{
-  position:fixed;
-  width:520px;
-  height:520px;
-  border-radius:50%;
-  filter:blur(100px);
-  pointer-events:none;
-  z-index:-3;
-  opacity:.55;
-}
-.ambient.one{left:-260px;top:-250px;background:rgba(124,92,191,.20)}
-.ambient.two{right:-260px;top:30%;background:rgba(201,168,76,.10)}
-.ambient.three{left:30%;bottom:-360px;background:rgba(124,92,191,.10)}
+#space{position:fixed;inset:0;width:100%;height:100%;z-index:-3;pointer-events:none}
+.veil{position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(ellipse at 15% 0%,rgba(124,92,191,.18),transparent 45%),radial-gradient(ellipse at 100% 40%,rgba(201,168,76,.07),transparent 40%)}
 
-.shell{
-  width:min(1200px,calc(100% - 48px));
-  margin:0 auto;
-  padding:30px 0 0;
-}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:20px;padding:14px max(20px,calc((100% - 1320px)/2));background:linear-gradient(to bottom,rgba(8,6,18,.94),rgba(8,6,18,.78));backdrop-filter:blur(14px);border-bottom:1px solid rgba(201,168,76,.10)}
+.brand{display:flex;align-items:center;gap:10px;flex:0 0 auto;font-family:var(--display);font-size:24px;font-weight:600;letter-spacing:-.01em;color:var(--gold-light)}
+.brand i{font-style:normal;font-size:22px}
+.search{position:relative;flex:1 1 auto;max-width:560px;margin:0 auto}
+.search input{width:100%;height:44px;padding:0 44px 0 44px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.04);outline:none;font-size:14px;transition:border-color .2s,background .2s}
+.search input::placeholder{color:var(--muted)}
+.search input:focus{border-color:var(--border-strong);background:rgba(255,255,255,.07)}
+.search svg{position:absolute;left:16px;top:13px;width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2}
+.search kbd{position:absolute;right:14px;top:11px;padding:2px 8px;border:1px solid var(--border);border-radius:6px;font:600 11px var(--ui);color:var(--muted)}
+.search input:focus ~ kbd{display:none}
+.home{flex:0 0 auto;font-size:13px;color:var(--silver-dim);transition:color .2s}
+.home:hover{color:var(--gold-light)}
 
-.topbar{
-  min-height:58px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-}
-.brand{
-  display:inline-flex;
-  align-items:center;
-  gap:11px;
-  color:var(--silver);
-  font-size:14px;
-  font-weight:600;
-  letter-spacing:.01em;
-}
-.brand-mark{
-  width:34px;height:34px;
-  display:grid;place-items:center;
-  border:1px solid var(--border);
-  border-radius:11px;
-  background:linear-gradient(145deg,rgba(201,168,76,.10),rgba(124,92,191,.08));
-  box-shadow:0 0 24px rgba(201,168,76,.06);
-}
-.back{
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  color:var(--muted);
-  font-size:12px;
-  transition:color .2s,transform .2s;
-}
-.back:hover{color:var(--gold-light);transform:translateX(-2px)}
+/* layout */
+.page{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);gap:34px;width:min(1320px,calc(100% - 40px));margin:0 auto;padding:30px 0 60px}
+.rail{position:sticky;top:90px;align-self:start}
+.rail h2{font:600 13px var(--ui);color:var(--muted);margin:0 0 12px 14px}
+.cats{list-style:none;display:flex;flex-direction:column;gap:3px}
+.cat{display:flex;align-items:center;gap:11px;width:100%;padding:10px 14px;border:0;border-radius:12px;background:none;text-align:left;font-size:14px;font-weight:500;color:var(--silver-dim);cursor:pointer;transition:background .2s,color .2s}
+.cat .g{width:22px;text-align:center;font-size:16px;filter:grayscale(.3)}
+.cat .n{margin-left:auto;font-size:12px;color:var(--muted)}
+.cat:hover{background:rgba(255,255,255,.05);color:var(--silver)}
+.cat[aria-pressed="true"]{background:linear-gradient(90deg,rgba(201,168,76,.16),rgba(201,168,76,.04));color:var(--gold-light);box-shadow:inset 2px 0 0 var(--gold)}
+.promise{margin:26px 0 0 14px;padding-right:6px;font-size:12.5px;line-height:1.65;color:var(--muted)}
+.promise b{color:var(--silver-dim);font-weight:600}
 
-.hero{
-  text-align:center;
-  padding:64px 0 58px;
-}
-.rune-wrap{
-  position:relative;
-  width:126px;height:126px;
-  margin:0 auto 28px;
-  display:grid;
-  place-items:center;
-}
-.rune-wrap::before,
-.rune-wrap::after{
-  content:"";
-  position:absolute;
-  inset:5px;
-  border-radius:50%;
-  border:1px solid rgba(201,168,76,.28);
-  box-shadow:0 0 34px rgba(201,168,76,.08),inset 0 0 30px rgba(124,92,191,.06);
-}
-.rune-wrap::after{
-  inset:18px;
-  border-color:rgba(124,92,191,.30);
-  animation:spin 24s linear infinite reverse;
-}
-.runes{
-  position:absolute;
-  inset:-4px;
-  color:rgba(232,201,122,.48);
-  font-family:var(--display);
-  font-size:12px;
-  letter-spacing:17px;
-  transform:rotate(-18deg);
-  white-space:nowrap;
-  overflow:hidden;
-  border-radius:50%;
-  opacity:.75;
-  animation:spin 34s linear infinite;
-}
-.rune-core{
-  width:68px;height:68px;
-  border-radius:50%;
-  display:grid;place-items:center;
-  color:var(--gold-light);
-  font-size:30px;
-  background:radial-gradient(circle,rgba(201,168,76,.15),rgba(124,92,191,.07) 50%,transparent 72%);
-  text-shadow:0 0 24px rgba(201,168,76,.35);
-  box-shadow:0 0 45px rgba(124,92,191,.12);
-}
-.rune-dot{
-  position:absolute;
-  width:5px;height:5px;
-  border-radius:50%;
-  background:var(--gold-light);
-  box-shadow:0 0 12px var(--gold);
-}
-.rune-dot.d1{top:3px;left:60px}.rune-dot.d2{right:8px;top:43px}
-.rune-dot.d3{bottom:8px;left:37px}.rune-dot.d4{left:7px;top:48px}
+/* featured */
+.feature{position:relative;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);min-height:320px;overflow:hidden;border:1px solid var(--border);border-radius:28px;background:var(--ink-2);margin-bottom:44px;transition:border-color .3s}
+.feature:hover{border-color:var(--border-strong)}
+.feature .art{position:relative;min-height:260px}
+.feature .art svg{position:absolute;inset:0;width:100%;height:100%}
+.feature .art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 55%,var(--ink-2))}
+.feature .txt{display:flex;flex-direction:column;justify-content:center;gap:14px;padding:34px 38px 34px 8px}
+.feature h1{font:600 clamp(40px,4.6vw,62px)/.92 var(--display);letter-spacing:-.025em;color:var(--silver)}
+.feature p{max-width:380px;font-size:14.5px;line-height:1.7;color:var(--silver-dim)}
+.cta{display:inline-flex;align-items:center;gap:10px;width:max-content;margin-top:6px;padding:13px 26px;border-radius:999px;background:linear-gradient(135deg,var(--gold-light),var(--gold));color:#1a1306;font-weight:700;font-size:14px;transition:transform .2s,box-shadow .2s;box-shadow:0 8px 28px rgba(201,168,76,.22)}
+.cta:hover{transform:translateY(-2px);box-shadow:0 12px 34px rgba(201,168,76,.32)}
+.tagline{font-size:13px;color:var(--muted)}
 
-.eyebrow{
-  color:var(--gold);
-  font-size:11px;
-  font-weight:700;
-  letter-spacing:.27em;
-  text-transform:uppercase;
-  margin-bottom:12px;
-}
-h1{
-  font-family:var(--display);
-  font-size:clamp(58px,8vw,94px);
-  line-height:.86;
-  font-weight:600;
-  letter-spacing:-.035em;
-  color:var(--silver);
-  text-shadow:0 0 45px rgba(124,92,191,.08);
-}
-h1 em{
-  color:var(--gold-light);
-  font-style:italic;
-  font-weight:500;
-}
-.hero-copy{
-  max-width:570px;
-  margin:25px auto 0;
-  color:var(--silver-dim);
-  font-size:14px;
-  line-height:1.75;
-}
-.hero-line{
-  width:84px;height:1px;
-  margin:25px auto 0;
-  background:linear-gradient(90deg,transparent,var(--gold),transparent);
-  opacity:.55;
-}
+/* sections + tiles */
+.sec{margin-bottom:42px}
+.sec h2{display:flex;align-items:baseline;gap:12px;margin-bottom:18px;font:600 28px var(--display);letter-spacing:-.01em;color:var(--silver)}
+.sec h2 small{font:400 13px var(--ui);color:var(--muted);letter-spacing:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:20px}
+.tile{position:relative}
+.tile>a{display:block}
+.cover{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:20px;border:1px solid var(--border);background:var(--ink-3);transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s}
+.cover svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.tile>a:hover .cover,.tile>a:focus-visible .cover{transform:translateY(-5px);border-color:var(--border-strong);box-shadow:0 18px 44px rgba(0,0,0,.4),0 0 32px rgba(201,168,76,.10)}
+.tile>a:hover .cover svg{transform:scale(1.06)}
+.play{position:absolute;right:12px;bottom:12px;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--gold-light);color:#1a1306;font-size:14px;opacity:0;transform:scale(.8);transition:opacity .25s,transform .25s}
+.tile>a:hover .play,.tile>a:focus-visible .play{opacity:1;transform:none}
+.meta{display:flex;align-items:center;gap:8px;padding:11px 4px 0}
+.meta h3{font:600 20px/1.1 var(--display);letter-spacing:-.01em;color:var(--silver)}
+.who{display:flex;align-items:center;gap:6px;padding:3px 4px 0;font-size:12.5px;color:var(--muted)}
+.who::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--violet-light)}
+.who.own::before{background:var(--gold-light);box-shadow:0 0 8px var(--gold)}
+.info{position:absolute;right:8px;top:8px;z-index:2;display:grid;place-items:center;width:30px;height:30px;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:rgba(8,6,18,.7);backdrop-filter:blur(6px);font:600 14px var(--display);font-style:italic;cursor:pointer;opacity:0;transition:opacity .2s,border-color .2s}
+.tile:hover .info,.info:focus-visible{opacity:1}
+.info:hover{border-color:var(--gold-light);color:var(--gold-light)}
+@media (hover:none){.info{opacity:.85}}
 
-.section-label{
-  display:flex;
-  align-items:center;
-  gap:16px;
-  margin:0 0 20px;
-  color:var(--muted);
-  font-size:10px;
-  font-weight:700;
-  letter-spacing:.24em;
-  text-transform:uppercase;
-}
-.section-label::before,.section-label::after{
-  content:"";
-  height:1px;
-  flex:1;
-  background:linear-gradient(90deg,transparent,var(--border));
-}
-.section-label::after{background:linear-gradient(90deg,var(--border),transparent)}
+.empty{padding:70px 0;text-align:center}
+.empty h2{display:block;font:600 30px var(--display);margin-bottom:8px}
+.empty p{color:var(--silver-dim);font-size:14px;margin-bottom:18px}
+.empty button{padding:11px 22px;border-radius:999px;border:1px solid var(--border-strong);background:none;color:var(--gold-light);font-weight:600;cursor:pointer}
 
-.games{
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:18px;
-  padding-bottom:74px;
-}
-.game-card{
-  position:relative;
-  min-height:360px;
-  overflow:hidden;
-  border:1px solid var(--border);
-  border-radius:24px;
-  padding:28px;
-  background:
-    radial-gradient(circle at 80% 0%,rgba(201,168,76,.075),transparent 35%),
-    linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.012));
-  box-shadow:0 18px 55px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.025);
-  transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .35s,box-shadow .35s;
-}
-.game-card::before{
-  content:"";
-  position:absolute;
-  width:360px;height:360px;
-  right:-150px;top:-180px;
-  border-radius:50%;
-  background:radial-gradient(circle,rgba(201,168,76,.17),transparent 67%);
-  opacity:.25;
-  transition:opacity .35s,transform .5s;
-}
-.game-card::after{
-  content:"";
-  position:absolute;
-  inset:0;
-  border-radius:inherit;
-  pointer-events:none;
-  background:linear-gradient(120deg,rgba(255,255,255,.035),transparent 28%,transparent 70%,rgba(201,168,76,.025));
-}
-.game-card:hover{
-  transform:translateY(-7px) scale(1.008);
-  border-color:var(--border-strong);
-  box-shadow:0 28px 75px rgba(0,0,0,.28),0 0 42px rgba(201,168,76,.06),inset 0 1px 0 rgba(255,255,255,.045);
-}
-.game-card:hover::before{opacity:.75;transform:scale(1.18)}
-.card-content{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
-.badge{
-  align-self:flex-start;
-  padding:7px 10px;
-  border:1px solid rgba(201,168,76,.20);
-  border-radius:999px;
-  color:var(--gold-light);
-  background:rgba(201,168,76,.055);
-  font-size:9px;
-  font-weight:700;
-  letter-spacing:.16em;
-  text-transform:uppercase;
-}
-.game-icon{
-  width:72px;height:72px;
-  display:grid;place-items:center;
-  margin:28px 0 20px;
-  border-radius:20px;
-  border:1px solid rgba(201,168,76,.14);
-  background:radial-gradient(circle,rgba(124,92,191,.15),rgba(201,168,76,.045) 65%,transparent);
-  font-size:31px;
-  filter:drop-shadow(0 0 18px rgba(201,168,76,.12));
-}
-.game-title{
-  color:var(--gold-light);
-  font-family:var(--display);
-  font-size:32px;
-  line-height:1;
-  font-weight:600;
-  letter-spacing:-.02em;
-}
-.game-description{
-  max-width:480px;
-  margin-top:13px;
-  color:var(--silver-dim);
-  font-size:13px;
-  line-height:1.7;
-}
-.play{
-  display:inline-flex;
-  align-items:center;
-  gap:10px;
-  width:max-content;
-  margin-top:auto;
-  padding-top:28px;
-  color:var(--gold-light);
-  font-size:11px;
-  font-weight:700;
-  letter-spacing:.16em;
-  text-transform:uppercase;
-}
-.play span{
-  display:inline-grid;
-  place-items:center;
-  width:27px;height:27px;
-  border:1px solid var(--border-strong);
-  border-radius:50%;
-  transition:transform .25s,background .25s;
-}
-.game-card:hover .play span{
-  transform:translateX(4px);
-  background:rgba(201,168,76,.10);
-}
+/* dialog */
+dialog{margin:auto;width:min(440px,calc(100% - 32px));padding:0;border:1px solid var(--border-strong);border-radius:24px;background:var(--ink-2);color:var(--silver);box-shadow:0 30px 90px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(4,3,10,.72);backdrop-filter:blur(4px)}
+.dlg{padding:28px 28px 24px}
+.dlg h2{font:600 32px/1 var(--display);color:var(--gold-light);margin-bottom:6px}
+.dlg .by{font-size:13px;color:var(--silver-dim);margin-bottom:16px}
+.dlg dl{display:grid;grid-template-columns:auto 1fr;gap:9px 16px;font-size:13.5px;line-height:1.5;margin-bottom:22px}
+.dlg dt{color:var(--muted)}
+.dlg dd a{color:var(--gold-light);border-bottom:1px solid rgba(232,201,122,.35)}
+.dlg dd a:hover{border-color:var(--gold-light)}
+.dlg .row{display:flex;gap:10px;justify-content:flex-end}
+.btn2{padding:11px 20px;border-radius:999px;border:1px solid var(--border);background:none;font-weight:600;font-size:13.5px;cursor:pointer;color:var(--silver-dim)}
+.btn2:hover{color:var(--silver);border-color:var(--border-strong)}
+.dlg .cta{margin:0;padding:11px 22px;font-size:13.5px}
 
-.footer{
-  border-top:1px solid rgba(201,168,76,.10);
-  padding:27px 0 38px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:20px;
-}
-.footer-brand{
-  display:flex;
-  align-items:center;
-  gap:9px;
-  color:rgba(212,208,232,.38);
-  font-family:var(--display);
-  font-size:18px;
-}
-.footer-meta{
-  color:var(--muted);
-  font-size:11px;
-}
+.footer{width:min(1320px,calc(100% - 40px));margin:0 auto;padding:26px 0 40px;border-top:1px solid rgba(201,168,76,.10);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:var(--muted);font-size:12.5px}
+.footer b{font:500 18px var(--display);color:rgba(212,208,232,.5)}
 
-@keyframes spin{to{transform:rotate(342deg)}}
-
-@media (max-width:1000px){
-  .games{
-    grid-template-columns:repeat(2,minmax(0,1fr));
-  }
+@media (max-width:900px){
+  .page{grid-template-columns:minmax(0,1fr);gap:20px;padding-top:18px}
+  .rail{position:static;min-width:0}
+  .rail h2,.promise{display:none}
+  .cats{flex-direction:row;overflow-x:auto;gap:8px;padding-bottom:6px;scrollbar-width:none;margin:0 -20px;padding:0 20px 6px}
+  .cats::-webkit-scrollbar{display:none}
+  .cat{width:auto;flex:0 0 auto;border:1px solid var(--border);border-radius:999px;padding:9px 15px}
+  .cat[aria-pressed="true"]{box-shadow:none;border-color:var(--border-strong)}
+  .cat .n{display:none}
+  .feature{grid-template-columns:minmax(0,1fr);margin-bottom:34px}
+  .feature .art{min-height:210px}
+  .feature .art::after{background:linear-gradient(180deg,transparent 50%,var(--ink-2))}
+  .feature .txt{padding:6px 24px 28px}
+  .top{gap:12px;padding:12px 16px}
+  .brand span{display:none}
+  .home{display:none}
+  .search{margin:0}
+  .search kbd{display:none}
 }
-
-@media (max-width:760px){
-  .shell{width:min(100% - 30px,1200px);padding-top:18px}
-  .hero{padding:48px 0 44px}
-  .games{grid-template-columns:1fr}
-  .game-card{min-height:330px}
-  .footer{flex-direction:column;align-items:flex-start}
+@media (max-width:520px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .meta h3{font-size:17px}
 }
-
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{
-    animation-duration:.001ms!important;
-    animation-iteration-count:1!important;
-    transition-duration:.001ms!important
-  }
-}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-
 <canvas id="space"></canvas>
-<div class="space-vignette"></div>
-<div class="ambient one"></div>
-<div class="ambient two"></div>
-<div class="ambient three"></div>
+<div class="veil"></div>
 
-<div class="shell">
-  <nav class="topbar">
-    <a class="brand" href="/">
-      <span class="brand-mark">🧙</span>
-      <span>Wizard Ecosystem</span>
-    </a>
-    <a class="back" href="/">← Home</a>
-  </nav>
+<header class="top">
+  <a class="brand" href="/arcade/"><i>🧙</i><span>Wizard Arcade</span></a>
+  <label class="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search games" autocomplete="off" aria-label="Search games">
+    <kbd>/</kbd>
+  </label>
+  <a class="home" href="/">← Wizard Ecosystem</a>
+</header>
 
-  <header class="hero">
-    <div class="rune-wrap" aria-hidden="true">
-      <div class="runes">✦ · ✧ · ⟡ · ✦ · ◇ · ✧ · ⟡ · ✦ ·</div>
-      <span class="rune-dot d1"></span>
-      <span class="rune-dot d2"></span>
-      <span class="rune-dot d3"></span>
-      <span class="rune-dot d4"></span>
-      <div class="rune-core">🎮</div>
-    </div>
+<div class="page">
+  <aside class="rail">
+    <h2>Categories</h2>
+    <ul class="cats" id="cats"></ul>
+    <p class="promise"><b>No ads. No tracking.</b> Scores and saves stay in your browser.</p>
+  </aside>
 
-    <div class="eyebrow">Wizard Ecosystem · Arcade</div>
-    <h1>Wizard <em>Arcade</em></h1>
-    <p class="hero-copy">A collection of interactive games built inside the Wizard Ecosystem.</p>
-    <div class="hero-line"></div>
-  </header>
-
-  <div class="section-label">Games</div>
-
-  <main class="games">
-
-    <a class="game-card" href="/arcade/wasteland">
-      <div class="card-content">
-        <span class="badge">Adventure · RPG</span>
-        <div class="game-icon">🏜️</div>
-        <h2 class="game-title">Wasteland Adventure</h2>
-        <p class="game-description">A pixel-art adventure game set in a wasteland. Pick a class, fight enemies, unlock skills, and explore.</p>
-        <div class="play">Play Adventure <span>→</span></div>
-      </div>
-    </a>
-
-    <a class="game-card" href="/arcade/sandbox">
-      <div class="card-content">
-        <span class="badge">Simulation · Sandbox</span>
-        <div class="game-icon">⚗️</div>
-        <h2 class="game-title">Wizard Sandbox</h2>
-        <p class="game-description">A falling-sand sandbox with 50+ elements. Mix materials, start fires, cause explosions, and see what happens.</p>
-        <div class="play">Play Sandbox <span>→</span></div>
-      </div>
-    </a>
-
-    <a class="game-card" href="/arcade/ultimate-clicker">
-      <div class="card-content">
-        <span class="badge">Original · Incremental</span>
-        <div class="game-icon">✦</div>
-        <h2 class="game-title">Ultimate Clicker</h2>
-        <p class="game-description">The first code I ever wrote. An incremental clicker with upgrades, automation, prestige, achievements, and an absurd amount of clicking.</p>
-        <div class="play">Play the Original <span>→</span></div>
-      </div>
-    </a>
-
-  </main>
-
-  <footer class="footer">
-    <div class="footer-brand">🧙 Wizard Ecosystem</div>
-    <div class="footer-meta">Games by Arnav Gupta</div>
-  </footer>
+  <main id="main"></main>
 </div>
 
+<footer class="footer">
+  <b>🧙 Wizard Ecosystem</b>
+  <span>Original games by Arnav Gupta. Open-source games are credited with their licenses.</span>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dlgTitle"><div class="dlg" id="dlgBody"></div></dialog>
+
 <script>
-(() => {
-  const canvas = document.getElementById('space');
-  const ctx = canvas.getContext('2d', { alpha:true });
-  let w=0,h=0,dpr=1, stars=[], dust=[], shooting=[], last=performance.now();
+/* ---------- game catalog ---------- */
+const GAMES = [
+  { slug:'wasteland', title:'Wasteland Adventure', cat:'adventure', own:true,
+    blurb:'Pick a class, fight enemies, unlock skills and explore a pixel-art wasteland.',
+    tags:'rpg pixel fight skills explore story', href:'/arcade/wasteland/' },
+  { slug:'sandbox', title:'Wizard Sandbox', cat:'sandbox', own:true,
+    blurb:'A falling-sand playground with 50+ elements. Mix materials, start fires and cause explosions.',
+    tags:'sand physics elements fire explosions simulation', href:'/arcade/sandbox/' },
+  { slug:'ultimate-clicker', title:'Ultimate Clicker', cat:'idle', own:true,
+    blurb:'The first code Arnav ever wrote: upgrades, automation, prestige, achievements and a lot of clicking.',
+    tags:'incremental idle clicker prestige achievements', href:'/arcade/ultimate-clicker/' },
 
-  const rand=(a,b)=>a+Math.random()*(b-a);
+  { slug:'2048', title:'2048', cat:'puzzle',
+    blurb:'Slide tiles, merge matching numbers and chase the 2048 tile.',
+    tags:'numbers merge tiles swipe math', href:'/arcade/2048/',
+    by:'Gabriele Cirulli', license:'MIT', src:'https://github.com/gabrielecirulli/2048' },
+  { slug:'hextris', title:'Hextris', cat:'puzzle',
+    blurb:'Rotate a hexagon to catch falling blocks and match three or more colors.',
+    tags:'hexagon colors rotate blocks tetris-like', href:'/arcade/hextris/',
+    by:'Logan Engstrom, Garrett Finucane, Noah Moroze and Michael Yang', license:'GPL-3.0', src:'https://github.com/hextris/hextris',
+    note:'Google ad and analytics scripts were removed.' },
+  { slug:'blocks', title:'Falling Blocks', cat:'puzzle',
+    blurb:'Stack falling pieces, clear full rows and keep the pile low as the speed climbs.',
+    tags:'tetris stack rows pieces classic', href:'/arcade/blocks/',
+    by:'Jake Gordon', license:'MIT', src:'https://github.com/jakesgordon/javascript-tetris' },
+  { slug:'breakout', title:'Breakout', cat:'action',
+    blurb:'Bounce the ball off your paddle and smash every brick across a set of levels.',
+    tags:'bricks paddle ball classic arcade', href:'/arcade/breakout/',
+    by:'Jake Gordon', license:'MIT', src:'https://github.com/jakesgordon/javascript-breakout' },
+  { slug:'retro-racer', title:'Retro Racer', cat:'racing',
+    blurb:'A pseudo-3D arcade racer with hills, curves and traffic. Beat the clock.',
+    tags:'racing cars driving pseudo 3d outrun', href:'/arcade/retro-racer/v4.final.html',
+    by:'Jake Gordon', license:'MIT', src:'https://github.com/jakesgordon/javascript-racer' },
+  { slug:'dark-room', title:'A Dark Room', cat:'adventure',
+    blurb:'A text adventure that begins with a fire in the cold and grows into something much bigger.',
+    tags:'text story minimalist survival incremental', href:'/arcade/dark-room/',
+    by:'Michael Townsend and Amir Rajan (Doublespeak Games)', license:'MPL-2.0', src:'https://github.com/doublespeakgames/adarkroom',
+    note:'Google Analytics was removed and jQuery is now served from this site.' }
+];
+const CATS = [
+  ['all','All games','✦'], ['adventure','Adventure','⚔️'], ['puzzle','Puzzle','🧩'], ['action','Action','⚡'],
+  ['racing','Racing','🏁'], ['sandbox','Sandbox','⚗️'], ['idle','Idle','🌀']
+];
 
-  function resize(){
-    dpr=Math.min(window.devicePixelRatio||1,2);
-    w=window.innerWidth;
-    h=window.innerHeight;
-
-    canvas.width=Math.floor(w*dpr);
-    canvas.height=Math.floor(h*dpr);
-    canvas.style.width=w+'px';
-    canvas.style.height=h+'px';
-
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    build();
+/* ---------- cover art (drawn, one per game) ---------- */
+function rng(seed){let s=seed;return()=>((s=(s*1664525+1013904223)>>>0)/4294967296)}
+const A = {
+  wasteland(){
+    const r=rng(7);let b='';
+    for(let i=0;i<26;i++){const x=i*16,h=30+r()*70;b+=`<rect x="${x}" y="${190-h}" width="14" height="${h}" fill="#1b1030"/>`;if(r()>.5)b+=`<rect x="${x+3}" y="${190-h+8}" width="3" height="3" fill="#e8c97a" opacity=".7"/>`}
+    return `<defs><linearGradient id="w1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0f3a"/><stop offset=".6" stop-color="#7a3d5c"/><stop offset="1" stop-color="#e08a4a"/></linearGradient></defs>
+    <rect width="400" height="300" fill="url(#w1)"/><circle cx="305" cy="70" r="26" fill="#f6e3b0"/><circle cx="314" cy="64" r="22" fill="#7a3d5c" opacity=".35"/>${b}
+    <path d="M0 215 Q90 180 190 214 T400 200 V300 H0Z" fill="#c98b4e"/><path d="M0 250 Q120 225 230 252 T400 240 V300 H0Z" fill="#a8693a"/>
+    <rect x="120" y="205" width="10" height="10" fill="#e8c97a"/><rect x="120" y="215" width="10" height="14" fill="#7c5cbf"/><rect x="118" y="229" width="5" height="8" fill="#2a1840"/><rect x="127" y="229" width="5" height="8" fill="#2a1840"/>`;
+  },
+  sandbox(){
+    const r=rng(11),cols=['#e8c97a','#e8c97a','#d6a94a','#4aa3df','#e8602c','#8a8aa0','#7c5cbf'];let p='';
+    for(let c=0;c<40;c++){const h=18+Math.floor(r()*70),col=cols[Math.floor(r()*cols.length)];for(let y=0;y<h;y+=1){if(r()>.12)p+=`<rect x="${c*10}" y="${300-(y+1)*5}" width="10" height="5" fill="${cols[(c*3+y)%7===0?Math.floor(r()*7):cols.indexOf(col)]}" opacity="${.55+r()*.45}"/>`}}
+    let f='';for(let i=0;i<34;i++)f+=`<rect x="${Math.floor(r()*40)*10}" y="${Math.floor(r()*30)*5}" width="10" height="5" fill="${cols[Math.floor(r()*cols.length)]}" opacity=".9"/>`;
+    return `<rect width="400" height="300" fill="#0a0818"/>${p}${f}`;
+  },
+  'ultimate-clicker'(){
+    let rings='';for(let i=1;i<=5;i++)rings+=`<circle cx="200" cy="150" r="${i*30}" fill="none" stroke="#c9a84c" stroke-opacity="${.5-i*.07}" stroke-width="1.5"/>`;
+    let dots='';const r=rng(3);for(let i=0;i<30;i++)dots+=`<circle cx="${r()*400}" cy="${r()*300}" r="${r()*1.8+.4}" fill="#e8c97a" opacity="${.3+r()*.6}"/>`;
+    return `<defs><radialGradient id="c1"><stop offset="0" stop-color="#e8c97a" stop-opacity=".55"/><stop offset=".5" stop-color="#7c5cbf" stop-opacity=".25"/><stop offset="1" stop-color="#7c5cbf" stop-opacity="0"/></radialGradient></defs>
+    <rect width="400" height="300" fill="#0b0818"/><circle cx="200" cy="150" r="150" fill="url(#c1)"/>${dots}${rings}
+    <path d="M200 92 L212 138 L258 150 L212 162 L200 208 L188 162 L142 150 L188 138Z" fill="#e8c97a"/><circle cx="200" cy="150" r="9" fill="#fff6d8"/>`;
+  },
+  '2048'(){
+    const v=[2,4,8,16,32,64,128,256,512,1024,2048,0,4,2,8,0],col=['#3a2a66','#4a3680','#5d43a0','#7c5cbf','#9a6fc4','#c0805e','#d6a94a','#e0b84e','#e8c97a','#efd48e','#f6e3b0'];
+    let t='';v.forEach((n,i)=>{const x=24+(i%4)*88,y=14+Math.floor(i/4)*68;const k=n?Math.log2(n)-1:-1;
+      t+=`<rect x="${x}" y="${y}" width="80" height="60" rx="8" fill="${n?col[k]:'rgba(255,255,255,.06)'}"/>`;
+      if(n)t+=`<text x="${x+40}" y="${y+38}" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="${n>=1000?24:n>=100?27:32}" fill="${k>6?'#2a1d05':'#f1ecff'}">${n}</text>`});
+    return `<rect width="400" height="300" fill="#150f2c"/>${t}`;
+  },
+  hextris(){
+    const hex=(r,rot)=>Array.from({length:6},(_,i)=>{const a=(Math.PI/3)*i+rot;return `${200+r*Math.cos(a)},${150+r*Math.sin(a)}`}).join(' ');
+    const c=['#e8c97a','#7c5cbf','#4aa3df','#e8602c'];let blocks='';
+    for(let s=0;s<6;s++){const a0=(Math.PI/3)*s,a1=a0+Math.PI/3;for(let k=0;k<(s%3)+1;k++){const r0=44+k*18,r1=r0+16,p=(r,a)=>`${200+r*Math.cos(a)},${150+r*Math.sin(a)}`;
+      blocks+=`<polygon points="${p(r0,a0)} ${p(r1,a0)} ${p(r1,a1)} ${p(r0,a1)}" fill="${c[(s+k)%4]}" opacity=".92" stroke="#0b0818" stroke-width="2"/>`}}
+    return `<rect width="400" height="300" fill="#10102a"/><polygon points="${hex(150,0)}" fill="none" stroke="#7c5cbf" stroke-opacity=".3"/>${blocks}<polygon points="${hex(40,0)}" fill="#0b0818" stroke="#e8c97a" stroke-width="2"/><polygon points="${hex(120,0.2)}" fill="none" stroke="#e8c97a" stroke-opacity=".16"/>`;
+  },
+  blocks(){
+    const P=[[[0,0],[1,0],[2,0],[1,1]],'#7c5cbf'],Q=[[[0,0],[0,1],[0,2],[1,2]],'#e8c97a'],Rr=[[[0,0],[1,0],[1,1],[2,1]],'#4aa3df'],S=[[[0,0],[1,0],[0,1],[1,1]],'#e8602c'];
+    const place=(pc,ox,oy)=>pc[0].map(([x,y])=>`<rect x="${ox+x*30}" y="${oy+y*30}" width="28" height="28" rx="5" fill="${pc[1]}"/>`).join('');
+    let floor='';const r=rng(5),cols=['#7c5cbf','#e8c97a','#4aa3df','#e8602c','#5fbf8a'];
+    for(let row=0;row<3;row++)for(let c=0;c<10;c++)if(r()>.1)floor+=`<rect x="${c*40}" y="${300-(row+1)*30+1}" width="38" height="28" rx="5" fill="${cols[Math.floor(r()*5)]}" opacity=".9"/>`;
+    return `<rect width="400" height="300" fill="#0f0c24"/>${place(P,60,18)}${place(Q,250,40)}${place(Rr,150,110)}${place(S,300,150)}${floor}`;
+  },
+  breakout(){
+    const cols=['#e8602c','#e8903c','#e8c97a','#5fbf8a','#4aa3df','#7c5cbf'];let b='';
+    cols.forEach((c,i)=>{for(let j=0;j<8;j++)b+=`<rect x="${14+j*47}" y="${22+i*24}" width="43" height="19" rx="4" fill="${c}"/>`});
+    return `<rect width="400" height="300" fill="#0c0a1e"/>${b}<path d="M300 215 L322 190" stroke="#e8c97a" stroke-opacity=".3" stroke-width="3" stroke-linecap="round"/><circle cx="330" cy="182" r="8" fill="#fff6d8"/><rect x="150" y="262" width="90" height="12" rx="6" fill="#e8c97a"/>`;
+  },
+  'retro-racer'(){
+    let road='';for(let i=0;i<9;i++){const y0=160+i*i*1.9+i*6,y1=160+(i+1)*(i+1)*1.9+(i+1)*6,w0=10+i*i*5.2,w1=10+(i+1)*(i+1)*5.2;
+      road+=`<polygon points="${200-w0},${y0} ${200+w0},${y0} ${200+w1},${y1} ${200-w1},${y1}" fill="${i%2?'#2c2547':'#35295a'}"/><polygon points="${200-w0*.03-1},${y0} ${200+w0*.03+1},${y0} ${200+w1*.03+1},${y1} ${200-w1*.03-1},${y1}" fill="${i%2?'#e8c97a':'transparent'}"/>`}
+    return `<defs><linearGradient id="r1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241046"/><stop offset="1" stop-color="#d7667a"/></linearGradient></defs>
+    <rect width="400" height="300" fill="url(#r1)"/><circle cx="200" cy="150" r="56" fill="#f3b36a"/><rect x="0" y="160" width="400" height="140" fill="#140e2a"/>
+    <path d="M0 160 L50 118 L96 150 L150 104 L210 154 L270 112 L330 150 L400 120 V160Z" fill="#1a1036"/>${road}
+    <rect x="178" y="248" width="44" height="22" rx="6" fill="#e8602c"/><rect x="184" y="240" width="32" height="12" rx="4" fill="#ffb18a"/><rect x="182" y="268" width="8" height="5" fill="#0b0818"/><rect x="210" y="268" width="8" height="5" fill="#0b0818"/>`;
+  },
+  'dark-room'(){
+    return `<defs><radialGradient id="d1" cx=".5" cy=".62" r=".5"><stop offset="0" stop-color="#e8602c" stop-opacity=".75"/><stop offset=".45" stop-color="#e8903c" stop-opacity=".22"/><stop offset="1" stop-color="#e8903c" stop-opacity="0"/></radialGradient></defs>
+    <rect width="400" height="300" fill="#07060e"/><rect width="400" height="300" fill="url(#d1)"/>
+    <path d="M200 120 C228 156 238 176 224 200 C216 214 184 214 176 200 C162 176 178 160 188 144 C190 156 196 160 200 152 C206 142 204 132 200 120Z" fill="#f3b36a"/><path d="M200 156 C214 176 216 188 208 198 C203 205 192 205 190 198 C184 188 192 176 200 156Z" fill="#fff0c8"/>
+    <rect x="168" y="212" width="64" height="8" rx="3" fill="#2a1a12"/><rect x="176" y="220" width="48" height="6" rx="3" fill="#1c110c"/>
+    <g fill="#d4d0e8" opacity=".5"><rect x="28" y="30" width="120" height="5" rx="2"/><rect x="28" y="44" width="86" height="5" rx="2"/><rect x="252" y="256" width="110" height="5" rx="2"/></g>`;
   }
+};
+const art = slug => `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${A[slug]()}</svg>`;
 
-  function build(){
-    const count=Math.min(420,Math.max(170,Math.floor(w*h/5000)));
+/* ---------- rendering ---------- */
+const $ = s => document.querySelector(s);
+const main = $('#main'), q = $('#q');
+let cat = 'all', query = '';
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const whoLine = g => g.own ? 'By Arnav' : `Open source · ${g.license}`;
 
-    stars=Array.from({length:count},()=>({
-      x:Math.random()*w,
-      y:Math.random()*h,
-      r:rand(.25,1.15),
-      a:rand(.16,.78),
-      phase:rand(0,Math.PI*2),
-      twinkle:rand(.35,1.15),
-      drift:rand(.001,.008)
-    }));
-
-    dust=Array.from({
-      length:Math.min(90,Math.max(35,Math.floor(w*h/15000)))
-    },()=>({
-      x:Math.random()*w,
-      y:Math.random()*h,
-      r:rand(.4,1.6),
-      a:rand(.025,.10),
-      phase:rand(0,Math.PI*2)
-    }));
+function tile(g){
+  return `<article class="tile"><a href="${g.href}" aria-label="Play ${esc(g.title)}"><div class="cover">${art(g.slug)}<span class="play" aria-hidden="true">▶</span></div>
+    <div class="meta"><h3>${esc(g.title)}</h3></div><div class="who${g.own?' own':''}">${whoLine(g)}</div></a>
+    <button class="info" data-slug="${g.slug}" aria-label="About ${esc(g.title)}" title="About this game">i</button></article>`;
+}
+function matches(g){
+  const hay=(g.title+' '+g.blurb+' '+g.tags+' '+g.cat+' '+(g.own?'arnav wizard original':g.by||'')).toLowerCase();
+  return (cat==='all'||g.cat===cat) && query.split(/\s+/).filter(Boolean).every(w=>hay.includes(w));
+}
+function render(){
+  const list = GAMES.filter(matches), filtering = cat!=='all' || query;
+  if(!list.length){
+    main.innerHTML = `<div class="empty"><h2>No games match “${esc(query)}”</h2><p>Try a shorter search or pick another category.</p><button id="clear">Show all games</button></div>`;
+    $('#clear').onclick=()=>{query='';q.value='';cat='all';sync();render()}; return;
   }
-
-  function starField(t){
-    ctx.clearRect(0,0,w,h);
-
-    for(const d of dust){
-      const alpha=d.a*(.75+.25*Math.sin(t*.00035+d.phase));
-
-      ctx.beginPath();
-      ctx.arc(d.x,d.y,d.r,0,Math.PI*2);
-      ctx.fillStyle=`rgba(124,92,191,${alpha})`;
-      ctx.fill();
-    }
-
-    for(const s of stars){
-      const pulse=.55+.45*Math.sin(t*.001*s.twinkle+s.phase);
-      const y=(s.y + (t-last)*s.drift*.08) % h;
-      const alpha=s.a*(.58+.42*pulse);
-
-      ctx.beginPath();
-      ctx.arc(s.x,y,s.r,0,Math.PI*2);
-      ctx.fillStyle=`rgba(212,208,232,${alpha})`;
-      ctx.fill();
-
-      if(s.r>.88 && pulse>.93){
-        ctx.beginPath();
-        ctx.moveTo(s.x-s.r*3,y);
-        ctx.lineTo(s.x+s.r*3,y);
-        ctx.moveTo(s.x,y-s.r*3);
-        ctx.lineTo(s.x,y+s.r*3);
-        ctx.strokeStyle=`rgba(232,201,122,${alpha*.34})`;
-        ctx.lineWidth=.5;
-        ctx.stroke();
-      }
-    }
-
-    if(Math.random()<.0018) spawnShooting();
-
-    shooting=shooting.filter(m=>{
-      m.x+=m.vx;
-      m.y+=m.vy;
-      m.life-=1;
-
-      const g=ctx.createLinearGradient(
-        m.x,
-        m.y,
-        m.x-m.vx*12,
-        m.y-m.vy*12
-      );
-
-      g.addColorStop(
-        0,
-        `rgba(232,201,122,${Math.max(0,m.life/m.maxLife)*.9})`
-      );
-
-      g.addColorStop(1,'rgba(232,201,122,0)');
-
-      ctx.beginPath();
-      ctx.moveTo(m.x,m.y);
-      ctx.lineTo(m.x-m.vx*12,m.y-m.vy*12);
-      ctx.strokeStyle=g;
-      ctx.lineWidth=1.2;
-      ctx.stroke();
-
-      return m.life>0;
-    });
+  let html='';
+  if(!filtering){
+    const f = GAMES[Math.floor(Date.now()/864e5) % GAMES.length];
+    html += `<section class="feature" aria-label="Pick of the day"><div class="art">${art(f.slug)}</div><div class="txt">
+      <span class="tagline">Pick of the day</span><h1>${esc(f.title)}</h1><p>${esc(f.blurb)}</p>
+      <a class="cta" href="${f.href}">Play now</a><span class="tagline">${whoLine(f)}</span></div></section>`;
+    const own = list.filter(g=>g.own), oss = list.filter(g=>!g.own);
+    html += `<section class="sec"><h2>Made by Arnav <small>${own.length} original games</small></h2><div class="grid">${own.map(tile).join('')}</div></section>`;
+    html += `<section class="sec"><h2>Open-source favorites <small>${oss.length} games, each credited</small></h2><div class="grid">${oss.map(tile).join('')}</div></section>`;
+  } else {
+    const label = cat==='all' ? 'Search results' : CATS.find(c=>c[0]===cat)[1];
+    html += `<section class="sec"><h2>${label} <small>${list.length} ${list.length===1?'game':'games'}</small></h2><div class="grid">${list.map(tile).join('')}</div></section>`;
   }
+  main.innerHTML = html;
+}
+function renderCats(){
+  $('#cats').innerHTML = CATS.map(([id,name,glyph])=>{
+    const n = id==='all'?GAMES.length:GAMES.filter(g=>g.cat===id).length;
+    return `<li><button class="cat" data-cat="${id}" aria-pressed="${id===cat}"><span class="g" aria-hidden="true">${glyph}</span>${name}<span class="n">${n}</span></button></li>`}).join('');
+}
+function sync(){ renderCats(); try{ history.replaceState(null,'',cat==='all'?location.pathname:'#'+cat) }catch{} }
 
-  function spawnShooting(){
-    const fromLeft=Math.random()>.5;
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('.cat');if(!b)return;cat=b.dataset.cat;sync();render()});
+q.addEventListener('input',()=>{query=q.value.trim().toLowerCase();render()});
+addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==q&&!e.metaKey&&!e.ctrlKey){e.preventDefault();q.focus()}else if(e.key==='Escape'&&document.activeElement===q){q.blur()}});
 
-    shooting.push({
-      x:fromLeft?rand(-40,w*.55):rand(w*.45,w+40),
-      y:rand(20,h*.42),
-      vx:fromLeft?rand(5,8):rand(-8,-5),
-      vy:rand(2.5,4.2),
-      life:rand(28,52),
-      maxLife:52
-    });
-  }
+/* about dialog */
+const dlg=$('#dlg');
+main.addEventListener('click',e=>{
+  const b=e.target.closest('.info');if(!b)return;
+  const g=GAMES.find(x=>x.slug===b.dataset.slug);
+  $('#dlgBody').innerHTML = `<h2 id="dlgTitle">${esc(g.title)}</h2><p class="by">${g.own?'An original game by Arnav Gupta.':'Open-source game by '+esc(g.by)+'.'}</p>
+    <dl><dt>About</dt><dd>${esc(g.blurb)}</dd>
+    ${g.own?'':`<dt>License</dt><dd>${g.license}</dd><dt>Source</dt><dd><a href="${g.src}" rel="noopener" target="_blank">${g.src.replace('https://','')}</a></dd><dt>Changes</dt><dd>${g.note?esc(g.note):'Hosted unmodified.'} The license text is in the game’s folder.</dd>`}
+    <dt>Privacy</dt><dd>No ads and no tracking. Saves stay in your browser.</dd></dl>
+    <div class="row"><button class="btn2" id="dclose">Close</button><a class="cta" href="${g.href}">Play now</a></div>`;
+  dlg.showModal(); $('#dclose').onclick=()=>dlg.close();
+});
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 
-  function animate(t){
-    starField(t);
-    last=t;
-    requestAnimationFrame(animate);
-  }
+const h=location.hash.slice(1); if(CATS.some(c=>c[0]===h)) cat=h;
+sync(); render();
 
-  window.addEventListener('resize',resize,{passive:true});
-
-  resize();
-  requestAnimationFrame(animate);
+/* starfield (kept from the original hub, trimmed) */
+(()=>{const c=$('#space'),x=c.getContext('2d');let w,h,st=[];
+ const R=(a,b)=>a+Math.random()*(b-a);
+ function size(){const d=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);
+  st=Array.from({length:Math.min(300,Math.floor(w*h/6500))},()=>({x:R(0,w),y:R(0,h),r:R(.3,1.1),a:R(.2,.7),p:R(0,6.28),s:R(.4,1.1)}))}
+ function draw(t){x.clearRect(0,0,w,h);for(const s of st){x.beginPath();x.arc(s.x,s.y,s.r,0,6.283);x.fillStyle=`rgba(212,208,232,${s.a*(.6+.4*Math.sin(t*.001*s.s+s.p))})`;x.fill()}}
+ addEventListener('resize',size,{passive:true});size();
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches){draw(0)}else{(function f(t){draw(t);requestAnimationFrame(f)})(0)}
 })();
 </script>
-
 </body>
 </html>
