@@ -185,6 +185,10 @@ const GAMES = [
     blurb:'The first code Arnav ever wrote: upgrades, automation, prestige, achievements and a lot of clicking.',
     tags:'incremental idle clicker prestige achievements', href:'/arcade/ultimate-clicker/' },
 
+  { slug:'dash-cube', title:'Dash Cube', cat:'platformer', own:true,
+    blurb:'A rhythm runner: the cube never stops, so time every jump to the beat across three levels.',
+    tags:'rhythm geometry dash jump spikes music runner one-button', href:'/arcade/dash-cube/' },
+
   { slug:'2048', title:'2048', cat:'puzzle',
     blurb:'Slide tiles, merge matching numbers and chase the 2048 tile.',
     tags:'numbers merge tiles swipe math', href:'/arcade/2048/',
@@ -214,7 +218,7 @@ const GAMES = [
 ];
 const CATS = [
   ['all','All games','✦'], ['adventure','Adventure','⚔️'], ['puzzle','Puzzle','🧩'], ['action','Action','⚡'],
-  ['racing','Racing','🏁'], ['sandbox','Sandbox','⚗️'], ['idle','Idle','🌀']
+  ['platformer','Platformer','🟨'], ['racing','Racing','🏁'], ['sandbox','Sandbox','⚗️'], ['idle','Idle','🌀']
 ];
 
 /* ---------- cover art (drawn, one per game) ---------- */
@@ -240,6 +244,15 @@ const A = {
     return `<defs><radialGradient id="c1"><stop offset="0" stop-color="#e8c97a" stop-opacity=".55"/><stop offset=".5" stop-color="#7c5cbf" stop-opacity=".25"/><stop offset="1" stop-color="#7c5cbf" stop-opacity="0"/></radialGradient></defs>
     <rect width="400" height="300" fill="#0b0818"/><circle cx="200" cy="150" r="150" fill="url(#c1)"/>${dots}${rings}
     <path d="M200 92 L212 138 L258 150 L212 162 L200 208 L188 162 L142 150 L188 138Z" fill="#e8c97a"/><circle cx="200" cy="150" r="9" fill="#fff6d8"/>`;
+  },
+  'dash-cube'(){
+    let sp='';[[250,0],[282,0],[350,0]].forEach(([x])=>sp+=`<path d="M${x} 232 L${x+16} 196 L${x+32} 232Z" fill="#0a0716" stroke="#c07de8" stroke-width="3"/>`);
+    const r=rng(9);let st='';for(let i=0;i<26;i++)st+=`<rect x="${r()*400}" y="${r()*190}" width="2" height="2" fill="#d4d0e8" opacity=".6"/>`;
+    return `<defs><linearGradient id="k1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140a30"/><stop offset="1" stop-color="#5a2a6e"/></linearGradient></defs>
+    <rect width="400" height="300" fill="url(#k1)"/>${st}<circle cx="80" cy="70" r="46" fill="#7c5cbf" opacity=".25"/><circle cx="310" cy="90" r="30" fill="#e8c97a" opacity=".16"/>
+    <rect y="232" width="400" height="68" fill="#16102e"/><rect y="230" width="400" height="3" fill="#e8c97a"/>${sp}
+    <path d="M40 150 Q80 120 118 150" fill="none" stroke="#a68be0" stroke-opacity=".45" stroke-width="10" stroke-linecap="round"/>
+    <g transform="rotate(-24 150 190)"><rect x="124" y="164" width="52" height="52" fill="#e8c97a" stroke="#1a1306" stroke-width="4"/><rect x="138" y="178" width="8" height="8" fill="#1a1306"/><rect x="156" y="178" width="8" height="8" fill="#1a1306"/><rect x="140" y="198" width="22" height="4" fill="#1a1306"/></g>`;
   },
   '2048'(){
     const v=[2,4,8,16,32,64,128,256,512,1024,2048,0,4,2,8,0],col=['#3a2a66','#4a3680','#5d43a0','#7c5cbf','#9a6fc4','#c0805e','#d6a94a','#e0b84e','#e8c97a','#efd48e','#f6e3b0'];

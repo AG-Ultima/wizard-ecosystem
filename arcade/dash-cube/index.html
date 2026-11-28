@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#080612">
+<title>Dash Cube — Wizard Arcade</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@500;700&display=swap');
+:root{--ink:#080612;--gold:#e8c97a;--gold2:#c9a84c;--violet:#7c5cbf;--silver:#d4d0e8;--muted:rgba(212,208,232,.55)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--ink);color:var(--silver);font-family:'DM Sans',system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;left:0;right:0;top:0;padding:max(14px,env(safe-area-inset-top)) 18px 0;display:flex;align-items:center;gap:14px;pointer-events:none}
+.bar{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--violet),var(--gold));border-radius:99px}
+.pct{min-width:48px;text-align:right;font-weight:700;font-size:15px}
+.att{font-size:13px;color:var(--muted);min-width:84px}
+.btns{position:fixed;right:14px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:8px}
+.btns button,.menu button.lv{font:inherit;cursor:pointer}
+.ic{width:42px;height:42px;border-radius:50%;border:1px solid rgba(201,168,76,.3);background:rgba(8,6,18,.6);color:var(--silver);font-size:16px;backdrop-filter:blur(6px)}
+.ic:hover{border-color:var(--gold);color:var(--gold)}
+.ic:focus-visible,.lv:focus-visible,.go:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;background:radial-gradient(ellipse at 50% 30%,rgba(124,92,191,.28),rgba(8,6,18,.94) 70%);text-align:center}
+.menu.hide{display:none}
+.menu h1{font:700 clamp(46px,9vw,84px)/.9 'Cormorant Garamond',Georgia,serif;letter-spacing:-.03em;color:var(--gold)}
+.menu p.sub{max-width:380px;font-size:14px;line-height:1.6;color:var(--muted)}
+.levels{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.lv{width:170px;padding:18px 16px;border-radius:20px;border:1px solid rgba(201,168,76,.25);background:rgba(255,255,255,.04);color:var(--silver);text-align:left;transition:transform .2s,border-color .2s}
+.lv:hover{transform:translateY(-4px);border-color:var(--gold)}
+.lv b{display:block;font:700 24px 'Cormorant Garamond',serif;color:var(--gold);margin-bottom:2px}
+.lv span{display:block;font-size:12.5px;color:var(--muted)}
+.lv em{display:block;margin-top:10px;font-style:normal;font-size:12px;font-weight:700}
+.lv .sw{height:6px;border-radius:9px;margin-bottom:12px}
+.keys{font-size:12.5px;color:var(--muted)}
+.go{margin-top:6px;padding:12px 28px;border:0;border-radius:99px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1306;font:700 14px 'DM Sans',sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud" id="hud"><span class="att" id="att">Attempt 1</span><div class="bar"><i id="fill"></i></div><span class="pct" id="pct">0%</span></div>
+<div class="btns"><button class="ic" id="mute" aria-label="Toggle sound" title="Sound">♪</button><button class="ic" id="menuBtn" aria-label="Level menu" title="Levels (Esc)">☰</button></div>
+
+<div class="menu" id="menu" role="dialog" aria-label="Choose a level">
+  <h1 id="mTitle">Dash Cube</h1>
+  <p class="sub" id="mSub">Tap, click or press Space to jump. The cube never stops, so time every jump to the beat.</p>
+  <div class="levels" id="levels"></div>
+  <p class="keys">Space, ↑ or click to jump · hold to keep jumping · Esc for this menu</p>
+</div>
+
+<script>
+(() => {
+'use strict';
+/* ---------- levels: speed in tiles per second, bpm, length in seconds ---------- */
+const LEVELS = [
+  { name:'Moonrise',  note:'Easy · 128 BPM', speed:8.2,  bpm:128, secs:34, gap:3, seed:11, hue:[262,40], sky:['#140a30','#2a1458'] },
+  { name:'Gold Rush', note:'Medium · 140 BPM', speed:9.6, bpm:140, secs:42, gap:2, seed:29, hue:[42,262],  sky:['#1d0f2a','#4a2410'] },
+  { name:'Stardust',  note:'Hard · 152 BPM', speed:11,   bpm:152, secs:50, gap:2, seed:47, hue:[200,320], sky:['#061230','#1b2a6b'] }
+];
+const G = 38, V0 = 13;          // gravity and jump speed in tiles/s²,/s  (jump peaks near 2.2 tiles)
+const GROUND = 0;               // world y of the floor, y grows upward
+const rnd = s => () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+
+/* build obstacles. Every pattern starts on a beat and never asks for more than a 2-tile climb. */
+function build(L) {
+  const r = rnd(L.seed), beat = L.speed * 60 / L.bpm, total = L.speed * L.secs;
+  const obs = []; let x = beat * 8;           // lead-in of 8 beats
+  const spike = (px, py = 0) => obs.push({ t:'s', x:px, y:py, w:1, h:1 });
+  const block = (px, h, w = 1) => obs.push({ t:'b', x:px, y:0, w, h });
+  const P = [
+    px => { spike(px); return 1; },
+    px => { spike(px); spike(px + 1); return 2; },
+    px => { spike(px); spike(px + 1); spike(px + 2); return 3; },
+    px => { block(px, 1, 2); return 2; },
+    px => { block(px, 1); spike(px + 4.6); return 5.6; },
+    px => { block(px, 1, 2); block(px + 2, 2, 2); return 4; },
+    px => { block(px, 1, 3); spike(px + 3.6); return 4.6; },
+    px => { spike(px); block(px + 4, 1, 2); spike(px + 8.4); return 9.4; },
+    px => { block(px, 1); block(px + 2, 2, 2); spike(px + 5); return 6; }
+  ];
+  const hard = L.speed > 10 ? 9 : L.speed > 9 ? 8 : 6;
+  while (x < total - beat * 8) {
+    let k = Math.floor(r() * hard);
+    if (k === 8 && L.speed < 9) k = 3;
+    const used = P[k](x);
+    x += Math.ceil((used + 4.2) / beat / 1) * beat;                     // snap the next pattern to a beat
+    x += (r() > .55 ? L.gap : L.gap + 1) * beat * .5;
+    x = Math.ceil(x / beat) * beat;
+  }
+  return { obs, total, beat };
+}
+
+/* ---------- audio: a small synthesized loop, started on first input ---------- */
+let actx = null, muted = false, nextBeat = 0, beatNo = 0, bpmNow = 128, audioOn = false;
+try { muted = localStorage.getItem('dashcube-muted') === '1'; } catch {}
+function audioStart() {
+  if (actx) { if (actx.state === 'suspended') actx.resume(); return; }
+  try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch { actx = null; }
+}
+function tone(f, t, d, type, vol, f2) {
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+  o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d + .02);
+}
+const NOTES = [55, 55, 65.4, 73.4, 55, 55, 82.4, 73.4];
+function scheduleAudio() {
+  if (!actx || muted || !audioOn || actx.state !== 'running') return;
+  const spb = 60 / bpmNow;
+  while (nextBeat < actx.currentTime + .25) {
+    const t = Math.max(nextBeat, actx.currentTime);
+    tone(120, t, .16, 'sine', .5, 40);                                  // kick
+    tone(NOTES[beatNo % 8], t, spb * .9, 'sawtooth', .07);              // bass
+    tone(NOTES[beatNo % 8] * 4, t + spb / 2, .09, 'square', .018);      // pluck on the off-beat
+    if (beatNo % 2) tone(7000, t, .04, 'square', .01);
+    nextBeat += spb; beatNo++;
+  }
+}
+function sfx(kind) {
+  if (!actx || muted || actx.state !== 'running') return;
+  const t = actx.currentTime;
+  if (kind === 'jump') tone(380, t, .09, 'triangle', .08, 700);
+  if (kind === 'die') { tone(220, t, .35, 'sawtooth', .16, 40); tone(90, t, .3, 'square', .1, 30); }
+  if (kind === 'win') [523, 659, 784, 1046].forEach((f, i) => tone(f, t + i * .11, .4, 'triangle', .1));
+}
+
+/* ---------- state ---------- */
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+let W, H, DPR, TILE, GY;                                        // GY: screen y of the floor
+let li = 0, L, lvl, px, py, vy, grounded, rot, dead, deadT, won, attempts, best, running, held, shake, parts, trail, clock, flash;
+let bests = {}; try { bests = JSON.parse(localStorage.getItem('dashcube-best') || '{}'); } catch {}
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function resize() {
+  DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  TILE = Math.max(34, Math.min(H / 9.5, W / 14)); GY = H * .76;
+}
+addEventListener('resize', resize); resize();
+
+function reset(newAttempt) {
+  px = 0; py = 0; vy = 0; grounded = true; rot = 0; dead = false; deadT = 0; won = false; parts = []; trail = []; shake = 0; flash = 0; clock = 0;
+  if (newAttempt) attempts++;
+  $('att').textContent = 'Attempt ' + attempts;
+  bpmNow = L.bpm; beatNo = 0; nextBeat = actx ? actx.currentTime + .05 : 0;
+}
+function startLevel(i) {
+  li = i; L = LEVELS[i]; lvl = build(L); attempts = 1; best = bests[i] || 0; running = true;
+  $('menu').classList.add('hide'); audioStart(); audioOn = true; reset(false);
+}
+function openMenu(title, sub) {
+  running = false; audioOn = false; $('menu').classList.remove('hide');
+  $('mTitle').textContent = title || 'Dash Cube'; $('mSub').textContent = sub || 'Tap, click or press Space to jump. The cube never stops, so time every jump to the beat.';
+  $('levels').innerHTML = LEVELS.map((l, i) => `<button class="lv" data-i="${i}"><div class="sw" style="background:linear-gradient(90deg,hsl(${l.hue[0]} 70% 55%),hsl(${l.hue[1]} 70% 55%))"></div><b>${l.name}</b><span>${l.note}</span><em style="color:${bests[i] >= 100 ? 'var(--gold)' : 'var(--muted)'}">${bests[i] >= 100 ? 'Complete ✓' : 'Best ' + (bests[i] || 0) + '%'}</em></button>`).join('');
+}
+$('levels').addEventListener('click', e => { const b = e.target.closest('.lv'); if (b) startLevel(+b.dataset.i); });
+$('menuBtn').onclick = () => openMenu();
+$('mute').onclick = () => { muted = !muted; try { localStorage.setItem('dashcube-muted', muted ? '1' : '0'); } catch {} $('mute').style.opacity = muted ? .45 : 1; audioStart(); };
+$('mute').style.opacity = muted ? .45 : 1;
+
+/* ---------- input ---------- */
+const down = e => { if (!running) return; if (e.target.closest && e.target.closest('.btns')) return; held = true; audioStart(); if (e.cancelable) e.preventDefault(); };
+const up = () => { held = false; };
+addEventListener('pointerdown', down); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+addEventListener('keydown', e => {
+  if (e.code === 'Escape') { openMenu(); return; }
+  if ((e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') && running) { held = true; audioStart(); e.preventDefault(); }
+});
+addEventListener('keyup', e => { if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') held = false; });
+addEventListener('blur', () => { held = false; });
+
+/* ---------- simulation at a fixed 120 Hz step ---------- */
+function die() {
+  dead = true; deadT = 0; shake = reduce ? 0 : 14; sfx('die');
+  const pct = Math.min(99, Math.floor(px / lvl.total * 100)); if (pct > best) { best = pct; bests[li] = pct; try { localStorage.setItem('dashcube-best', JSON.stringify(bests)); } catch {} }
+  for (let i = 0; i < 26; i++) { const a = Math.random() * 6.283, s = 3 + Math.random() * 8; parts.push({ x:px + .45, y:py + .45, vx:Math.cos(a) * s, vy:Math.sin(a) * s + 3, life:1 }); }
+}
+function step(dt) {
+  if (dead) { deadT += dt; parts.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy -= 20 * dt; p.life -= dt * 1.6; }); if (deadT > .65) reset(true); return; }
+  if (won) return;
+  clock += dt; const s = L.speed, prevY = py, prevX = px;
+  px += s * dt;
+  if (grounded && held) { vy = V0; grounded = false; sfx('jump'); }
+  vy -= G * dt; py += vy * dt; grounded = false;
+  let floor = GROUND;
+  const SZ = .9, cx0 = px + .05, cx1 = px + .05 + SZ;
+  for (const o of lvl.obs) {
+    if (o.x > px + 3 || o.x + o.w < px - 2) continue;
+    if (o.t === 'b') {
+      const top = o.y + o.h;
+      if (cx1 > o.x + .02 && cx0 < o.x + o.w - .02) {
+        if (prevY >= top - .12 && vy <= 0) floor = Math.max(floor, top);       // standing on it
+        else if (py < top - .02 && py + SZ > o.y + .02) return die();             // hit the side
+      }
+    } else {
+      const sx0 = o.x + .5 - .17, sx1 = o.x + .5 + .17, sy1 = o.y + .5;
+      if (cx1 > sx0 && cx0 < sx1 && py < sy1 && py + SZ > o.y + .05) return die();
+    }
+  }
+  if (py <= floor) { py = floor; vy = 0; grounded = true; rot = Math.round(rot / (Math.PI / 2)) * (Math.PI / 2); } else rot += 4.6 * dt;
+  if (px >= lvl.total) { won = true; bests[li] = 100; try { localStorage.setItem('dashcube-best', JSON.stringify(bests)); } catch {} sfx('win'); setTimeout(() => openMenu('Level complete', `${L.name} cleared in ${attempts} ${attempts === 1 ? 'attempt' : 'attempts'}. Pick another level or run it again.`), 900); }
+  if (clock * 60 % 1 < .5 && !reduce) trail.push({ x:px + .45, y:py + .45, life:1 }); trail = trail.filter(t => (t.life -= dt * 2.4) > 0);
+}
+let acc = 0, last = performance.now();
+function frame(t) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(.05, (t - last) / 1000); last = t;
+  if (running) { acc += dt; while (acc >= 1 / 120) { step(1 / 120); acc -= 1 / 120; } scheduleAudio(); }
+  draw(t);
+}
+
+/* ---------- drawing ---------- */
+const sx = wx => (wx - camX) * TILE + camOff, sy = wy => GY - wy * TILE;
+let camX = 0, camOff = 0;
+function draw(t) {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const l = L || LEVELS[0];
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, l.sky[0]); g.addColorStop(1, l.sky[1]); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const beatPhase = running && !dead ? (clock * l.bpm / 60) % 1 : 0, pulse = Math.pow(1 - beatPhase, 3);
+  camOff = W * .26; camX = running ? px : 0;
+  const sh = shake > 0.2 ? (Math.random() - .5) * shake : 0; if (shake > 0) shake *= .9;
+  ctx.save(); ctx.translate(sh, sh * .6);
+  // parallax: far glowing moons and drifting shapes
+  const hue = l.hue[0];
+  ctx.fillStyle = `hsla(${hue},70%,60%,${.10 + pulse * .08})`;
+  for (let i = 0; i < 7; i++) { const bx = ((i * 310 - camX * TILE * .18) % (W + 320) + W + 320) % (W + 320) - 160; const sz = 60 + (i * 37) % 70; ctx.beginPath(); ctx.arc(bx, GY - 150 - (i * 53) % 160, sz, 0, 6.283); ctx.fill(); }
+  ctx.fillStyle = `hsla(${l.hue[1]},70%,70%,.5)`;
+  for (let i = 0; i < 40; i++) { const bx = ((i * 97 - camX * TILE * .06) % W + W) % W; ctx.fillRect(bx, (i * 61) % (GY - 20), 2, 2); }
+  // floor
+  const fg = ctx.createLinearGradient(0, GY, 0, H); fg.addColorStop(0, `hsl(${hue} 45% ${14 + pulse * 5}%)`); fg.addColorStop(1, '#07050f'); ctx.fillStyle = fg; ctx.fillRect(-10, GY, W + 20, H - GY + 10);
+  ctx.fillStyle = `hsl(${hue} 80% ${62 + pulse * 10}%)`; ctx.fillRect(-10, GY - 2, W + 20, 3);
+  ctx.strokeStyle = `hsla(${hue},70%,70%,.12)`; ctx.lineWidth = 1;
+  for (let i = -1; i < W / TILE + 2; i++) { const gx = ((i * TILE - (camX * TILE) % TILE) + camOff % TILE); ctx.beginPath(); ctx.moveTo(gx, GY); ctx.lineTo(gx, H); ctx.stroke(); }
+  if (lvl) {
+    for (const o of lvl.obs) {
+      const x0 = sx(o.x); if (x0 > W + TILE || x0 + o.w * TILE < -TILE) continue;
+      if (o.t === 'b') {
+        const y0 = sy(o.y + o.h), w = o.w * TILE, h = o.h * TILE;
+        ctx.fillStyle = `hsl(${hue} 55% 22%)`; ctx.fillRect(x0, y0, w, h);
+        ctx.strokeStyle = `hsl(${hue} 90% 70%)`; ctx.lineWidth = 2; ctx.strokeRect(x0 + 1, y0 + 1, w - 2, h - 2);
+        ctx.strokeStyle = `hsla(${hue},80%,70%,.25)`; ctx.lineWidth = 1; for (let i = 1; i < o.w; i++) { ctx.beginPath(); ctx.moveTo(x0 + i * TILE, y0); ctx.lineTo(x0 + i * TILE, y0 + h); ctx.stroke(); } for (let j = 1; j < o.h; j++) { ctx.beginPath(); ctx.moveTo(x0, y0 + j * TILE); ctx.lineTo(x0 + w, y0 + j * TILE); ctx.stroke(); }
+      } else {
+        const yb = sy(o.y);
+        ctx.fillStyle = '#0a0716'; ctx.strokeStyle = `hsl(${l.hue[1]} 90% 68%)`; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(x0 + 3, yb); ctx.lineTo(x0 + TILE / 2, yb - TILE * .92); ctx.lineTo(x0 + TILE - 3, yb); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+    }
+    // finish line
+    const fx = sx(lvl.total); if (fx < W + 40) { ctx.fillStyle = 'rgba(232,201,122,.9)'; ctx.fillRect(fx, 0, 6, GY); ctx.fillStyle = 'rgba(232,201,122,.18)'; ctx.fillRect(fx, 0, W, GY); }
+  }
+  // trail + particles
+  for (const tr of trail) { ctx.fillStyle = `hsla(${l.hue[1]},90%,70%,${tr.life * .35})`; const s = TILE * .5 * tr.life; ctx.fillRect(sx(tr.x) - s / 2, sy(tr.y) - s / 2, s, s); }
+  for (const p of parts) { ctx.fillStyle = `rgba(232,201,122,${Math.max(0, p.life)})`; ctx.fillRect(sx(p.x), sy(p.y), 7, 7); }
+  // cube
+  if (running && !dead) {
+    const s = TILE * .9, cx = sx(px) + s / 2 + TILE * .05, cy = sy(py) - s / 2;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(-rot);
+    ctx.shadowColor = `hsl(${l.hue[1]} 90% 65%)`; ctx.shadowBlur = 16 + pulse * 10;
+    ctx.fillStyle = '#e8c97a'; ctx.fillRect(-s / 2, -s / 2, s, s); ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#1a1306'; ctx.lineWidth = 3; ctx.strokeRect(-s / 2 + 2, -s / 2 + 2, s - 4, s - 4);
+    ctx.fillStyle = '#1a1306'; ctx.fillRect(-s * .26, -s * .18, s * .16, s * .16); ctx.fillRect(s * .1, -s * .18, s * .16, s * .16); ctx.fillRect(-s * .22, s * .14, s * .44, s * .08);
+    ctx.restore();
+  }
+  ctx.restore();
+  if (lvl && running) { const p = Math.min(100, Math.floor(px / lvl.total * 100)); $('fill').style.width = p + '%'; $('pct').textContent = p + '%'; }
+}
+
+parts = []; trail = []; shake = 0; clock = 0; px = 0; py = 0; rot = 0; dead = false;
+openMenu();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
