@@ -170,10 +170,11 @@ a{color:inherit;text-decoration:none}
   <button class="pbtn" id="wQuit">Levels</button>
 </div></div>
 
-<script src="engine.js"></script>
+<script src="engine.js?v=3.2"></script>
 <script>
 (() => {
 'use strict';
+if (window.DashEngine.VERSION !== '3.2') { document.body.innerHTML = '<p style="color:#eee;font:16px sans-serif;padding:24px">Dash Cube is loading an old copy of its game files. Hard refresh (Ctrl+Shift+R) to fix it.</p>'; throw new Error('stale engine'); }
 const E = window.DashEngine, LEVELS = E.LEVELS, CEIL = E.CEIL;
 const $ = id => document.getElementById(id);
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };

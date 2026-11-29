@@ -309,5 +309,5 @@ function step(st, lvl, dt, held, press) {
 }
 
 function fromObs(L, obs, total) { const buckets = new Map(); obs.forEach((o, i) => { o.id = i; for (let t = Math.floor(o.x); t <= Math.floor(o.x + o.w); t++) { let a = buckets.get(t); if (!a) buckets.set(t, a = []); a.push(o); } }); return { obs, buckets, sections:[{ mode:'cube', x0:-1, x1:total, closed:false }], total, beat:L.speed * 60 / L.bpm, L }; }
-return { CEIL, LEVELS, build, fromObs, newState, clone, step, sectionAt, SIZE, GROUND };
+return { VERSION:"3.2", CEIL, LEVELS, build, fromObs, newState, clone, step, sectionAt, SIZE, GROUND };
 });
