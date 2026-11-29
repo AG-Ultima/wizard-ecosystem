@@ -7,79 +7,167 @@
 <title>Dash Cube — Wizard Arcade</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@500;700&display=swap');
-:root{--ink:#080612;--gold:#e8c97a;--gold2:#c9a84c;--violet:#7c5cbf;--silver:#d4d0e8;--muted:rgba(212,208,232,.55);--line:rgba(201,168,76,.28)}
+:root{--ink:#080612;--gold:#e8c97a;--gold2:#c9a84c;--violet:#7c5cbf;--silver:#d4d0e8;--muted:rgba(212,208,232,.6);--line:rgba(201,168,76,.3);--panel:rgba(12,9,26,.82)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:var(--ink);color:var(--silver);font-family:'DM Sans',system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;user-select:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
-button{font:inherit;color:inherit;cursor:pointer}
-:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:10px}
+.hide{display:none!important}
+/* in-level hud */
 .hud{position:fixed;left:0;right:0;top:0;padding:max(14px,env(safe-area-inset-top)) 18px 0;display:flex;align-items:center;gap:14px;pointer-events:none}
 .bar{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--violet),var(--gold));border-radius:99px}
 .pct{min-width:48px;text-align:right;font-weight:700;font-size:15px}
-.att{font-size:13px;color:var(--muted);min-width:110px}
+.att{font-size:13px;color:var(--muted);min-width:130px}
 .songname{position:fixed;left:18px;top:46px;font-size:12px;color:var(--muted);pointer-events:none;transition:opacity 1.2s}
 .btns{position:fixed;right:14px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:8px}
-.ic{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(8,6,18,.6);font-size:16px;backdrop-filter:blur(6px)}
+.ic{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(8,6,18,.6);font-size:16px;backdrop-filter:blur(6px)}
 .ic:hover{border-color:var(--gold);color:var(--gold)}
-.menu{position:fixed;inset:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:20px;padding:max(28px,6vh) 20px 40px;background:radial-gradient(ellipse at 50% 20%,rgba(124,92,191,.30),rgba(8,6,18,.95) 70%);text-align:center}
-.menu.hide,.skins.hide{display:none}
-.menu h1{font:700 clamp(46px,8vw,78px)/.9 'Cormorant Garamond',Georgia,serif;letter-spacing:-.03em;color:var(--gold)}
-.menu p.sub{max-width:420px;font-size:14px;line-height:1.6;color:var(--muted)}
-.levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:min(920px,100%)}
-.lv{padding:15px 14px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.04);text-align:left;transition:transform .2s,border-color .2s,background .2s}
-.lv:hover{transform:translateY(-3px);border-color:var(--gold);background:rgba(255,255,255,.07)}
-.lv .sw{height:5px;border-radius:9px;margin-bottom:11px}
-.lv b{display:block;font:700 21px/1.05 'Cormorant Garamond',serif;color:var(--gold)}
-.lv span{display:block;margin-top:3px;font-size:12px;color:var(--muted)}
-.lv .song{font-style:italic}
-.lv .modes{margin-top:8px;font-size:15px;letter-spacing:.14em;color:var(--silver)}
-.lv em{display:block;margin-top:8px;font-style:normal;font-size:12px;font-weight:700}
-.row{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
-.chip{padding:10px 18px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:13.5px;font-weight:600}
-.chip:hover{border-color:var(--gold);color:var(--gold)}
-.chip[aria-pressed="true"]{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1306;border-color:transparent}
-.keys{font-size:12.5px;color:var(--muted)}
-.skins{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,3,12,.86);backdrop-filter:blur(6px)}
-.sk{width:min(560px,100%);max-height:100%;overflow-y:auto;padding:24px;border-radius:24px;border:1px solid var(--line);background:#0e0b1e}
-.sk h2{font:700 30px 'Cormorant Garamond',serif;color:var(--gold);margin-bottom:4px}
-.sk p{font-size:13px;color:var(--muted);margin-bottom:14px}
-.sk h3{font-size:12.5px;color:var(--muted);font-weight:600;margin:16px 0 8px}
+/* screens */
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;overflow-y:auto}
+.topbar{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:max(16px,env(safe-area-inset-top)) 20px 0;z-index:2}
+.back{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font-size:13.5px;font-weight:600}
+.back:hover{border-color:var(--gold);color:var(--gold)}
+.stars{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font-weight:700;font-size:14px;color:var(--gold)}
+/* title */
+.logo{font:700 clamp(54px,11vw,118px)/.84 'Cormorant Garamond',Georgia,serif;letter-spacing:-.035em;text-align:center;color:var(--gold);text-shadow:0 4px 0 #6b4f15,0 0 50px rgba(201,168,76,.35)}
+.logo small{display:block;margin-top:14px;font:600 clamp(13px,1.6vw,16px) 'DM Sans',sans-serif;letter-spacing:0;color:var(--muted);text-shadow:none}
+.big3{display:flex;align-items:center;gap:clamp(18px,4vw,44px);margin-top:min(7vh,56px)}
+.round{display:grid;place-items:center;border-radius:50%;border:3px solid #2a1d05;box-shadow:0 6px 0 rgba(0,0,0,.45),0 0 30px rgba(201,168,76,.18);transition:transform .15s}
+.round:hover{transform:translateY(-4px) scale(1.04)}
+.round:active{transform:translateY(2px)}
+.r-play{width:clamp(120px,17vw,168px);height:clamp(120px,17vw,168px);background:radial-gradient(circle at 35% 30%,#fff1b8,var(--gold) 40%,var(--gold2));color:#2a1d05;font-size:clamp(54px,8vw,78px);padding-left:.08em}
+.r-side{width:clamp(76px,10vw,96px);height:clamp(76px,10vw,96px);background:radial-gradient(circle at 35% 30%,#a68be0,var(--violet) 60%,#4b2f8a);font-size:34px;position:relative}
+.r-side canvas{width:70%;height:70%}
+.cap{display:block;margin-top:9px;text-align:center;font-size:13px;font-weight:600;color:var(--muted)}
+.hint{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));font-size:12.5px;color:var(--muted)}
+/* level carousel */
+.lvwrap{display:flex;align-items:center;gap:clamp(8px,2.5vw,26px);width:min(780px,100%)}
+.arrow{flex:0 0 auto;width:60px;height:60px;border-radius:50%;border:3px solid #2a1d05;background:radial-gradient(circle at 35% 30%,#fff1b8,var(--gold) 45%,var(--gold2));color:#2a1d05;font-size:34px;line-height:1;box-shadow:0 5px 0 rgba(0,0,0,.45);padding-bottom:5px}
+.arrow:hover{transform:scale(1.07)}
+.arrow:disabled{opacity:.25;cursor:default;transform:none}
+.card{flex:1;min-width:0;padding:22px 24px 20px;border-radius:26px;border:2px solid var(--line);background:var(--panel);backdrop-filter:blur(10px);text-align:center;animation:cardIn .28s cubic-bezier(.2,.8,.2,1)}
+.card.l{--dx:-40px}.card.r{--dx:40px}
+@keyframes cardIn{from{opacity:0;transform:translateX(var(--dx,0))}to{opacity:1;transform:none}}
+.card .face{font-size:46px;line-height:1}
+.card h2{margin-top:6px;font:700 clamp(32px,5vw,46px)/1 'Cormorant Garamond',serif;color:var(--gold)}
+.card .meta{margin-top:6px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:13.5px;font-weight:600;color:var(--silver)}
+.card .meta b{color:var(--gold)}
+.song{margin-top:10px;font-size:13px;font-style:italic;color:var(--muted)}
+.vehicles{margin-top:8px;font-size:20px;letter-spacing:.2em}
+.prog{margin:16px auto 0;max-width:420px;display:grid;gap:11px;text-align:left}
+.prog div.l{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:5px}
+.prog .t{height:11px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.prog .t i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3aa66a,#8ee6a8)}
+.prog .t.p i{background:linear-gradient(90deg,#2aa6b8,#6fe0e8)}
+.playbtn{margin-top:20px;padding:13px 54px;border-radius:99px;border:3px solid #2a1d05;background:radial-gradient(circle at 35% 30%,#fff1b8,var(--gold) 45%,var(--gold2));color:#2a1d05;font-weight:700;font-size:17px;box-shadow:0 5px 0 rgba(0,0,0,.45);transition:transform .15s}
+.playbtn:hover{transform:translateY(-3px)}
+.dots{display:flex;gap:9px;margin-top:20px}
+.dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.22);transition:background .2s,transform .2s}
+.dots i.on{background:var(--gold);transform:scale(1.35)}
+/* garage and settings */
+.panel{width:min(600px,100%);max-height:100%;overflow-y:auto;padding:26px;border-radius:26px;border:2px solid var(--line);background:var(--panel);backdrop-filter:blur(10px)}
+.panel h2{font:700 34px 'Cormorant Garamond',serif;color:var(--gold);margin-bottom:4px}
+.panel p.s{font-size:13px;color:var(--muted);margin-bottom:14px}
+.panel h3{font-size:12.5px;color:var(--muted);font-weight:600;margin:18px 0 9px}
 .preview{display:block;margin:0 auto 6px;width:120px;height:120px;border-radius:20px;background:#140f2c;border:1px solid var(--line)}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .opt{position:relative;aspect-ratio:1;border-radius:16px;border:1px solid var(--line);background:#140f2c;padding:0;overflow:hidden}
 .opt canvas{width:100%;height:100%;display:block}
 .opt[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 2px rgba(232,201,122,.35)}
 .opt[disabled]{cursor:not-allowed}
-.opt .lock{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:rgba(8,6,18,.82);font-size:10.5px;line-height:1.25;padding:4px;color:var(--muted)}
+.opt .lock{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:rgba(8,6,18,.84);font-size:10.5px;line-height:1.25;padding:4px;color:var(--muted)}
 .opt .lock b{font-size:16px}
 .swatches{display:flex;gap:10px;flex-wrap:wrap}
-.swatch{width:34px;height:34px;border-radius:50%;border:2px solid transparent;padding:0}
+.swatch{width:36px;height:36px;border-radius:50%;border:2px solid transparent;padding:0}
 .swatch[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.2)}
-.done{display:block;margin:20px auto 0;padding:11px 28px;border:0;border-radius:99px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1306;font-weight:700;font-size:14px}
-@media (max-width:760px){.levels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid rgba(255,255,255,.07);font-size:14.5px;font-weight:600}
+.setrow:first-of-type{border-top:0}
+.setrow input[type=range]{width:200px;accent-color:#e8c97a}
+.sw{position:relative;width:52px;height:30px;border-radius:99px;background:rgba(255,255,255,.14);transition:background .2s;flex:0 0 auto}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw[aria-checked="true"]{background:#3aa66a}.sw[aria-checked="true"]::after{transform:translateX(22px)}
+.danger{padding:10px 18px;border-radius:99px;border:1px solid rgba(240,110,110,.5);color:#f09a9a;font-size:13px;font-weight:600}
+/* overlays: pause and level complete */
+.ovl{position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,3,12,.62);backdrop-filter:blur(4px)}
+.pbox{width:min(420px,100%);padding:26px 26px 22px;border-radius:26px;border:2px solid var(--line);background:#0e0b1e;text-align:center;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+.pbox h2{font:700 34px/1 'Cormorant Garamond',serif;color:var(--gold)}
+.pbox .sub{margin:6px 0 18px;font-size:13px;color:var(--muted)}
+.pbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:13px;margin-top:10px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-weight:700;font-size:15px}
+.pbtn:hover{border-color:var(--gold);color:var(--gold)}
+.pbtn.main{border:3px solid #2a1d05;background:radial-gradient(circle at 35% 30%,#fff1b8,var(--gold) 45%,var(--gold2));color:#2a1d05;font-size:17px;box-shadow:0 4px 0 rgba(0,0,0,.45)}
+.pbtn.main:hover{color:#2a1d05;transform:translateY(-2px)}
+.prow{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:10px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.05);text-align:left}
+.prow b{display:block;font-size:15px}
+.prow span.d{display:block;margin-top:2px;font-size:12px;color:var(--muted);font-weight:500}
+.winstats{display:flex;justify-content:center;gap:22px;margin:4px 0 6px;font-size:13px;color:var(--muted)}
+.winstats b{display:block;font-size:22px;color:var(--silver)}
+.bigstars{font-size:34px;font-weight:700;color:var(--gold);margin:6px 0 2px}
+@media (max-width:600px){.setrow input[type=range]{width:120px}.arrow{width:46px;height:46px;font-size:26px}.card{padding:18px 14px}}
+.hud.mono .att,.hud.mono .pct{color:#111;text-shadow:none}.hud.mono.inv .att,.hud.mono.inv .pct{color:#eee}.hud.mono .bar{background:rgba(0,0,0,.25)}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div class="hud"><span class="att" id="att">Attempt 1</span><div class="bar"><i id="fill"></i></div><span class="pct" id="pct">0%</span></div>
-<div class="songname" id="song"></div>
-<div class="btns"><button class="ic" id="mute" aria-label="Toggle sound" title="Sound">♪</button><button class="ic" id="menuBtn" aria-label="Level menu" title="Levels (Esc)">☰</button></div>
 
-<div class="menu" id="menu" role="dialog" aria-label="Choose a level">
-  <h1 id="mTitle">Dash Cube</h1>
-  <p class="sub" id="mSub">Tap, click or press Space. The cube never stops, so time every move to the music. Eight levels, six vehicles, one song each.</p>
-  <div class="row"><button class="chip" id="practice" aria-pressed="false" title="Checkpoints every few seconds; progress is not saved">Practice mode</button><button class="chip" id="custom">Choose your avatar</button></div>
-  <div class="levels" id="levels"></div>
-  <p class="keys">Space, ↑ or click: jump / fly / flip · Esc: menu</p>
-</div>
+<div class="hud hide" id="hud"><span class="att" id="att">Attempt 1</span><div class="bar"><i id="fill"></i></div><span class="pct" id="pct">0%</span></div>
+<div class="songname hide" id="song"></div>
+<div class="btns hide" id="btns"><button class="ic" id="mute" aria-label="Toggle sound" title="Sound">♪</button><button class="ic" id="pauseBtn" aria-label="Pause" title="Pause (Esc)">⏸</button></div>
 
-<div class="skins hide" id="skins" role="dialog" aria-label="Choose your avatar"><div class="sk">
-  <h2>Your avatar</h2><p>Clear levels to unlock more faces. Colors are free.</p>
-  <canvas class="preview" id="pv" width="240" height="240"></canvas>
-  <h3>Face</h3><div class="grid" id="icons"></div>
-  <h3>Color</h3><div class="swatches" id="colors"></div>
-  <button class="done" id="skDone">Done</button>
+<section class="scr" id="title">
+  <div class="topbar"><a class="back" href="/arcade/">← Wizard Arcade</a><span class="stars">★ <span class="starTotal">0</span></span></div>
+  <h1 class="logo">DASH CUBE<small>A Wizard Arcade game</small></h1>
+  <div class="big3">
+    <div><button class="round r-side" id="goGarage" aria-label="Garage"><canvas id="garageThumb" width="120" height="120"></canvas></button><span class="cap">Garage</span></div>
+    <div><button class="round r-play" id="goPlay" aria-label="Play">▶</button><span class="cap">Play</span></div>
+    <div><button class="round r-side" id="goSettings" aria-label="Settings">⚙</button><span class="cap">Settings</span></div>
+  </div>
+  <p class="hint">Space or click to jump · Esc to pause</p>
+</section>
+
+<section class="scr hide" id="levels">
+  <div class="topbar"><button class="back" id="lvBack">‹ Menu</button><span class="stars">★ <span class="starTotal">0</span></span></div>
+  <div class="lvwrap"><button class="arrow" id="prevLv" aria-label="Previous level">‹</button><div class="card" id="card"></div><button class="arrow" id="nextLv" aria-label="Next level">›</button></div>
+  <div class="dots" id="dots"></div>
+</section>
+
+<section class="scr hide" id="garage">
+  <div class="topbar"><button class="back" data-back>‹ Menu</button><span class="stars">★ <span class="starTotal">0</span></span></div>
+  <div class="panel">
+    <h2>Garage</h2><p class="s">Clear levels to unlock more faces. Colors are free.</p>
+    <canvas class="preview" id="pv" width="240" height="240"></canvas>
+    <h3>Face</h3><div class="grid" id="icons"></div>
+    <h3>Color</h3><div class="swatches" id="colors"></div>
+  </div>
+</section>
+
+<section class="scr hide" id="settings">
+  <div class="topbar"><button class="back" data-back>‹ Menu</button><span class="stars">★ <span class="starTotal">0</span></span></div>
+  <div class="panel">
+    <h2>Settings</h2><p class="s">Saved on this device only.</p>
+    <div class="setrow"><label for="vMusic">Music</label><input type="range" id="vMusic" min="0" max="100"></div>
+    <div class="setrow"><label for="vSfx">Sound effects</label><input type="range" id="vSfx" min="0" max="100"></div>
+    <div class="setrow"><span id="shakeL">Screen shake</span><button class="sw" id="shakeSw" role="switch" aria-labelledby="shakeL"></button></div>
+    <div class="setrow"><span>Erase progress, stars and unlocks</span><button class="danger" id="reset">Erase</button></div>
+  </div>
+</section>
+
+<div class="ovl hide" id="pause" role="dialog" aria-modal="true" aria-label="Paused"><div class="pbox">
+  <h2 id="pName">Paused</h2><p class="sub" id="pSub"></p>
+  <button class="pbtn main" id="pResume">▶ Resume</button>
+  <div class="prow"><div><b id="pPracL">Practice mode</b><span class="d">Checkpoints every few seconds. Progress isn’t saved.</span></div><button class="sw" id="pPrac" role="switch" aria-labelledby="pPracL"></button></div>
+  <button class="pbtn" id="pRestart">↻ Restart level</button>
+  <button class="pbtn" id="pQuit">Quit to levels</button>
+</div></div>
+
+<div class="ovl hide" id="win" role="dialog" aria-modal="true" aria-label="Level complete"><div class="pbox">
+  <h2 id="wName">Level complete</h2><div class="bigstars" id="wStars"></div><p class="sub" id="wSub"></p>
+  <div class="winstats"><div><b id="wAtt">1</b>attempts</div><div><b id="wTime">0:00</b>time</div></div>
+  <button class="pbtn main" id="wNext">Next level ›</button>
+  <button class="pbtn" id="wAgain">↻ Play again</button>
+  <button class="pbtn" id="wQuit">Levels</button>
 </div></div>
 
 <script src="engine.js"></script>
@@ -105,6 +193,11 @@ const SONGS = [
     bass:{ pat:'0..0.2.0..1.0.3.', wave:'triangle', vol:.30, oct:-1, dec:.16 },
     arp:{ pat:'..2...3...2.1...', wave:'square', vol:.05, dec:.12, oct:1 },
     lead:{ wave:'square', vol:.06, dec:.2, oct:1, dens:.5 } },
+  { name:'Black and White', genre:'minimal techno', root:45, scale:[0,2,3,5,7,8,10],
+    prog:[[0,'m'],[0,'m'],[8,'M'],[10,'M']],
+    drums:{ kick:'x...x...x...x...', hat:'..x...x...x...x.', hatVol:.03, clap:'' },
+    bass:{ pat:'0.0.0.1.0.0.0.2.', wave:'square', vol:.2, oct:-1, dec:.14, lp:480 },
+    arp:{ pat:'0...2...3...2...', wave:'square', vol:.045, dec:.18, oct:1, lp:2200 } },
   { name:'Stardust Drive', genre:'synthwave', root:54, scale:[0,2,3,5,7,8,10],
     prog:[[0,'m'],[8,'M'],[3,'M'],[10,'M']],
     drums:{ kick:'x...x...x...x...', snare:'....x.......x...', hat:'..x...x...x...x.', hatVol:.03 },
@@ -143,21 +236,30 @@ const SONGS = [
     arp:{ pat:'0.2.3.5.3.2.0.2.', wave:'square', vol:.04, dec:.08, oct:1, lp:3800 },
     lead:{ wave:'sawtooth', vol:.065, dec:.3, oct:1, dens:.5, lp:3600 } }
 ];
+const LOBBY = { name:'Wizard Lobby', genre:'lobby', root:57, scale:[0,2,3,5,7,8,10], bpm:92,
+  prog:[[0,'m'],[8,'M'],[3,'M'],[10,'M']],
+  drums:{ kick:'x.......x.......', kickVol:.3, hat:'....x.......x...', hatVol:.012 },
+  bass:{ pat:'0.......0.....1.', wave:'sine', vol:.24, oct:-1, dec:.9 },
+  arp:{ pat:'0.1.2.1.0.1.2.3.', wave:'triangle', vol:.06, dec:.7, oct:1 },
+  pad:{ wave:'sawtooth', lp:760, att:.7, vol:.045, detune:[-9,9] },
+  lead:{ wave:'sine', vol:.065, dec:1.1, oct:1, dens:.22 } };
 const CHORD = { M:[0,4,7], m:[0,3,7] };
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 
-let actx = null, bus = null, master = null, noiseBuf = null, muted = load('dashcube2-muted', false);
+let actx = null, bus = null, master = null, musicG = null, sfxG = null, noiseBuf = null, muted = load('dashcube3-muted', false);
+const settings = Object.assign({ music:.85, sfx:.85, shake:true }, load('dashcube3-settings', {}));
 function audioInit() {
   if (actx) { if (actx.state === 'suspended') actx.resume(); return; }
   try {
     actx = new (window.AudioContext || window.webkitAudioContext)();
     master = actx.createGain(); master.gain.value = muted ? 0 : .85;
     const comp = actx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5;
-    master.connect(comp); comp.connect(actx.destination);
+    musicG = actx.createGain(); musicG.gain.value = settings.music; sfxG = actx.createGain(); sfxG.gain.value = settings.sfx;
+    musicG.connect(master); sfxG.connect(master); master.connect(comp); comp.connect(actx.destination);
     noiseBuf = actx.createBuffer(1, actx.sampleRate, actx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   } catch { actx = null; }
 }
-function newBus() { if (!actx) return; if (bus) { try { bus.gain.setTargetAtTime(0, actx.currentTime, .03); } catch {} } bus = actx.createGain(); bus.gain.value = 1; bus.connect(master); }
+function newBus() { if (!actx) return; if (bus) { try { bus.gain.setTargetAtTime(0, actx.currentTime, .03); } catch {} } bus = actx.createGain(); bus.gain.value = 1; bus.connect(musicG); }
 function osc(type, f, t, d, v, o = {}) {
   const g = actx.createGain(); let out = g;
   if (o.lp) { const fl = actx.createBiquadFilter(); fl.type = 'lowpass'; fl.Q.value = o.q || 2; fl.frequency.setValueAtTime(o.lp, t); if (o.lpEnd) fl.frequency.exponentialRampToValueAtTime(o.lpEnd, t + d * .8); g.connect(fl); out = fl; }
@@ -181,25 +283,45 @@ const clap = (t, v = .3) => { noise(t, .06, v, 1500); noise(t + .015, .06, v * .
 const hat = (t, v, open) => noise(t, open ? .16 : .04, v, 7000);
 
 /* where the song sits on the level timeline: music is tied to distance travelled, so speed portals change tempo with the geometry */
-let step16 = 0, song = SONGS[0], songRng = null, leadLine = [], chordAt = () => [0, 'M'];
-function songSetup(i) {
-  song = SONGS[i]; let s = 7919 + i * 131; songRng = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
-  // a fixed two-bar hook per song: strong beats land on chord tones, in-between notes walk the scale
-  leadLine = []; let deg = 2;
-  for (let k = 0; k < 32; k++) { const on = k % 4 === 0 ? songRng() < .85 : k % 2 === 0 ? songRng() < (song.lead ? song.lead.dens : .3) : songRng() < .08; if (!on) { leadLine.push(null); continue; } deg = Math.max(0, Math.min(11, deg + Math.floor(songRng() * 5) - 2)); leadLine.push(deg); }
+let step16 = 0, song = SONGS[0];
+function makeHook(S, seed) {                                // a fixed two-bar hook: strong beats land on chord tones, the rest walks the scale
+  let q = seed; const rr = () => ((q = (q * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const line = []; let deg = 2;
+  for (let k = 0; k < 32; k++) { const on = k % 4 === 0 ? rr() < .85 : k % 2 === 0 ? rr() < (S.lead ? S.lead.dens : .3) : rr() < .08; if (!on) { line.push(null); continue; } deg = Math.max(0, Math.min(11, deg + Math.floor(rr() * 5) - 2)); line.push(deg); }
+  return line;
 }
-function chordOfBar(bar) { const p = song.prog[bar % song.prog.length]; return { root: song.root + p[0], tones: CHORD[p[1]] }; }
-function playStep(k, t) {
-  const L = song, bar = Math.floor(k / 16), s = k % 16, c = chordOfBar(bar), D = L.drums || {};
-  if (D.kick && D.kick[s] === 'x') kick(t, .85);
+SONGS.forEach((S, i) => { S.hook = makeHook(S, 7919 + i * 131); }); LOBBY.hook = makeHook(LOBBY, 4242);
+function songSetup(i) { song = SONGS[i]; }
+function chordOfBar(bar, S = song) { const p = S.prog[bar % S.prog.length]; return { root: S.root + p[0], tones: CHORD[p[1]] }; }
+function playStep(k, t, S = song, bpm = curBpm()) {
+  const L = S, bar = Math.floor(k / 16), s = k % 16, c = chordOfBar(bar, S), D = L.drums || {};
+  if (D.kick && D.kick[s] === 'x') kick(t, D.kickVol || .85);
   if (D.snare && D.snare[s] === 'x') snare(t);
   if (D.clap && D.clap[s] === 'x') clap(t);
   if (D.hat && D.hat[s] === 'x') hat(t, D.hatVol || .03, false);
   if (D.open && D.open[s] === 'x') hat(t, (D.hatVol || .03) * 1.2, true);
   if (L.bass && L.bass.pat[s] !== '.') { const deg = +L.bass.pat[s], semis = [0, 7, 12, 10][deg] || 0; const f = mtof(c.root + semis + 12 * (L.bass.oct || 0)); osc(L.bass.wave, f, t, (L.bass.dec || .2), L.bass.vol, { lp: L.bass.lp, lpEnd: L.bass.lpEnd, detune: L.bass.detune }); if (L.bass.wave === 'sawtooth') osc('sine', f, t, L.bass.dec || .2, L.bass.vol * .6); }
   if (L.arp && L.arp.pat[s] !== '.') { const idx = +L.arp.pat[s], tone = c.tones[idx % 3] + 12 * Math.floor(idx / 3); osc(L.arp.wave, mtof(c.root + 12 + tone + 12 * (L.arp.oct || 0)), t, L.arp.dec, L.arp.vol, { lp: L.arp.lp }); }
-  if (L.pad && s === 0) for (const tn of c.tones) osc(L.pad.wave, mtof(c.root + 12 + tn), t, 60 / (curBpm()) * 4.2, L.pad.vol, { lp: L.pad.lp, att: L.pad.att, detune: L.pad.detune || [-7, 7] });
-  if (L.lead) { const d = leadLine[k % 32]; if (d != null) { const sc = L.scale, n = sc[d % 7] + 12 * Math.floor(d / 7), tone = k % 4 === 0 ? c.tones[d % 3] : n; osc(L.lead.wave, mtof(c.root + 12 * (L.lead.oct || 1) + tone), t, L.lead.dec, L.lead.vol, { lp: L.lead.lp }); } }
+  if (L.pad && s === 0) for (const tn of c.tones) osc(L.pad.wave, mtof(c.root + 12 + tn), t, 60 / bpm * 4.2, L.pad.vol, { lp: L.pad.lp, att: L.pad.att, detune: L.pad.detune || [-7, 7] });
+  if (L.lead) { const d = L.hook[k % 32]; if (d != null) { const sc = L.scale, n = sc[d % 7] + 12 * Math.floor(d / 7), tone = k % 4 === 0 ? c.tones[d % 3] : n; osc(L.lead.wave, mtof(c.root + 12 * (L.lead.oct || 1) + tone), t, L.lead.dec, L.lead.vol, { lp: L.lead.lp }); } }
+}
+
+/* lobby music: a calm loop while you are in the menus. Browsers only allow sound after a click or key press, so it starts on the first one. */
+let lobbyBus = null, lobbyOn = false, lobbyK = 0, lobbyNext = 0;
+function lobbyStart() {
+  if (!actx || actx.state !== 'running' || lobbyOn) return;
+  if (!lobbyBus) { lobbyBus = actx.createGain(); lobbyBus.gain.value = 0; lobbyBus.connect(musicG); }
+  lobbyBus.gain.cancelScheduledValues(actx.currentTime); lobbyBus.gain.setTargetAtTime(1, actx.currentTime, .6);
+  lobbyOn = true; lobbyK = 0; lobbyNext = actx.currentTime + .15;
+}
+function lobbyStop(fast) { if (!lobbyOn) return; lobbyOn = false; if (lobbyBus && actx) lobbyBus.gain.setTargetAtTime(0, actx.currentTime, fast ? .08 : .4); }
+function lobbyTick() {
+  if (!lobbyOn || !actx || actx.state !== 'running') return;
+  const spb16 = 60 / LOBBY.bpm / 4, prev = bus;
+  if (lobbyNext < actx.currentTime - .2) lobbyNext = actx.currentTime + .05;
+  bus = lobbyBus;
+  while (lobbyNext < actx.currentTime + .3) { playStep(lobbyK, lobbyNext, LOBBY, LOBBY.bpm); lobbyNext += spb16; lobbyK++; }
+  bus = prev;
 }
 const curBpm = () => (lvl ? lvl.L.bpm : 128);
 
@@ -210,30 +332,35 @@ function noteForAction(kind) {
   const lt = now - startAt, grid = Math.ceil(lt / secPer16) * secPer16, t = (grid - lt) < .06 ? startAt + grid : now;
   const k = Math.floor((t - startAt) / secPer16), c = chordOfBar(Math.floor(k / 16));
   const pick = kind === 'jump' ? c.tones[Math.floor(Math.random() * 3)] + 12 : kind === 'flip' ? c.tones[2] + 12 : c.tones[1] + 24;
-  osc(song.lead ? song.lead.wave : 'triangle', mtof(c.root + 24 + pick - 12), t, .22, .09, { dest: master, lp: 3500 });
+  osc(song.lead ? song.lead.wave : 'triangle', mtof(c.root + 24 + pick - 12), t, .22, .09, { dest: sfxG, lp: 3500 });
 }
-function sfxDie() { if (!actx) return; const t = actx.currentTime; if (bus) bus.gain.setTargetAtTime(0, t, .02); noise(t, .35, .35, 400, master); osc('sawtooth', 300, t, .4, .18, { slide: 40, dest: master }); osc('square', 110, t, .35, .12, { slide: 30, dest: master }); }
-function sfxWin() { if (!actx) return; const t = actx.currentTime, c = chordOfBar(0); [0, 4, 7, 12, 16, 19].forEach((n, i) => osc('triangle', mtof(song.root + 24 + n), t + i * .09, .9, .1, { dest: master })); }
-function sfxPortal() { if (!actx) return; const t = actx.currentTime; osc('sine', 400, t, .25, .1, { slide: 1200, dest: master }); }
+function sfxDie() { if (!actx) return; const t = actx.currentTime; if (bus) bus.gain.setTargetAtTime(0, t, .02); noise(t, .35, .35, 400, sfxG); osc('sawtooth', 300, t, .4, .18, { slide: 40, dest: sfxG }); osc('square', 110, t, .35, .12, { slide: 30, dest: sfxG }); }
+function sfxWin() { if (!actx) return; const t = actx.currentTime, c = chordOfBar(0); [0, 4, 7, 12, 16, 19].forEach((n, i) => osc('triangle', mtof(song.root + 24 + n), t + i * .09, .9, .1, { dest: sfxG })); }
+function sfxPortal() { if (!actx) return; const t = actx.currentTime; osc('sine', 400, t, .25, .1, { slide: 1200, dest: sfxG }); }
 
 /* ====================================================== timeline: distance to seconds ====================================================== */
 let timeBreaks = [];
-function buildTime(lvl) {
-  const marks = lvl.obs.filter(o => o.t === 'p' && (o.kind === 'fast' || o.kind === 'slow' || o.kind === 'normal')).sort((a, b) => a.x - b.x);
-  timeBreaks = [{ x:0, t:0, sp:lvl.L.speed }]; let sm = 1;
-  for (const m of marks) { const p = timeBreaks[timeBreaks.length - 1]; const t = p.t + (m.x - p.x) / p.sp; sm = m.kind === 'fast' ? 1.25 : m.kind === 'slow' ? .8 : 1; timeBreaks.push({ x:m.x, t, sp:lvl.L.speed * sm }); }
+function breaksFor(lv) {
+  const marks = lv.obs.filter(o => o.t === 'p' && (o.kind === 'fast' || o.kind === 'slow' || o.kind === 'normal')).sort((a, b) => a.x - b.x);
+  const br = [{ x:0, t:0, sp:lv.L.speed }];
+  for (const m of marks) { const p = br[br.length - 1]; br.push({ x:m.x, t:p.t + (m.x - p.x) / p.sp, sp:lv.L.speed * (m.kind === 'fast' ? 1.25 : m.kind === 'slow' ? .8 : 1) }); }
+  return br;
 }
-function timeAt(px) { let b = timeBreaks[0]; for (const m of timeBreaks) { if (m.x <= px) b = m; else break; } return b.t + (px - b.x) / b.sp; }
+function timeIn(br, px) { let b = br[0]; for (const m of br) { if (m.x <= px) b = m; else break; } return b.t + (px - b.x) / b.sp; }
+const buildTime = lv => { timeBreaks = breaksFor(lv); };
+const timeAt = px => timeIn(timeBreaks, px);
 
 /* ====================================================== avatars ====================================================== */
 const COLORS = [['Gold','#e8c97a','#c9a84c'],['Violet','#a68be0','#7c5cbf'],['Cyan','#6fe0e8','#2aa6b8'],['Rose','#f08bb0','#c24b7c'],['Mint','#8ee6a8','#3aa66a'],['Ember','#f3a45e','#d6602a'],['Ice','#dbe9ff','#8aa8d8'],['Shadow','#6e6a88','#3a3656']];
-const ICONS = [
-  ['Classic', 0, 'Free'], ['Wizard', 1, 'Clear Moonrise'], ['Ghost', 2, 'Clear Gold Rush'], ['Robot', 3, 'Clear Stardust'],
-  ['Cat', 4, 'Clear Neon Drift'], ['Fang', 5, 'Clear Obsidian'], ['Star', 6, 'Clear Voltage'], ['Crown', 7, 'Clear Eclipse']
-];
-let skin = Object.assign({ icon:0, color:0 }, load('dashcube2-skin', {}));
-let bests = load('dashcube2-best', {});
-const unlocked = i => i === 0 || (bests[i - 1] || 0) >= 100;
+const ICON_NAMES = ['Classic', 'Wizard', 'Ghost', 'Robot', 'Cat', 'Fang', 'Star', 'Crown'];
+const ICONS = ICON_NAMES.map((n, i) => [n, i, i === 0 ? 'Free' : 'Clear ' + LEVELS[i - 1].name]);
+let skin = Object.assign({ icon:0, color:0 }, load('dashcube3-skin', {}));
+let progress = load('dashcube3-progress', {});
+const prog = i => progress[i] || (progress[i] = { n:0, p:0 });
+const cleared = i => (progress[i] && progress[i].n >= 100);
+const unlocked = i => i === 0 || cleared(i - 1);
+const totalStars = () => LEVELS.reduce((n, l, i) => n + (cleared(i) ? l.stars : 0), 0);
+function star(c, x, y, r) { c.save(); c.fillStyle = '#ffe28a'; c.beginPath(); for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * .45 : r, an = -Math.PI / 2 + i * Math.PI / 5; c.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr); } c.closePath(); c.fill(); c.restore(); }
 // draws an avatar face centered at the origin, s wide
 function face(c, id, s, col) {
   const [, f, edge] = COLORS[col], h = s / 2, u = s / 10, dark = '#15101f';
@@ -243,9 +370,11 @@ function face(c, id, s, col) {
   const eyes = (y, w = 1.6, g = 3.2) => { c.fillRect(-g * u - w * u / 2, y * u, w * u, w * u); c.fillRect(g * u - w * u / 2, y * u, w * u, w * u); };
   switch (id) {
     case 0: eyes(-1.6); c.fillRect(-2.4 * u, 2 * u, 4.8 * u, .9 * u); break;
-    case 1: c.fillStyle = '#4b2f8a'; c.beginPath(); c.moveTo(-3.6 * u, -1.4 * u); c.lineTo(0, -8.6 * u); c.lineTo(3.6 * u, -1.4 * u); c.closePath(); c.fill(); c.fillStyle = '#e8c97a'; c.fillRect(-4.2 * u, -1.9 * u, 8.4 * u, .8 * u); c.fillStyle = dark; eyes(.4, 1.5, 2.6); c.fillRect(-1.6 * u, 3.1 * u, 3.2 * u, .8 * u); break;
+    case 1: c.fillStyle = '#4b2f8a'; c.beginPath(); c.moveTo(-3.8 * u, -1.2 * u); c.lineTo(0, -9 * u); c.lineTo(3.8 * u, -1.2 * u); c.closePath(); c.fill(); c.fillStyle = '#e8c97a'; c.fillRect(-4.4 * u, -1.8 * u, 8.8 * u, .9 * u);
+      star(c, 0, -8.7 * u, 1.15 * u); star(c, -.9 * u, -4.9 * u, .95 * u); star(c, 1.5 * u, -3.1 * u, .8 * u); star(c, .4 * u, -6.5 * u, .55 * u);
+      c.fillStyle = dark; eyes(.6, 1.5, 2.6); c.fillRect(-1.6 * u, 3.3 * u, 3.2 * u, .8 * u); break;
     case 2: c.fillStyle = dark; c.beginPath(); c.ellipse(-2.6 * u, -1 * u, .9 * u, 1.5 * u, 0, 0, 6.3); c.ellipse(2.6 * u, -1 * u, .9 * u, 1.5 * u, 0, 0, 6.3); c.fill(); c.beginPath(); c.ellipse(0, 2.6 * u, 1.1 * u, 1.4 * u, 0, 0, 6.3); c.fill(); break;
-    case 3: c.fillRect(-.35 * u, -h - 1.4 * u, .7 * u, 1.8 * u); c.beginPath(); c.arc(0, -h - 1.5 * u, .9 * u, 0, 6.3); c.fill(); c.fillRect(-3.8 * u, -2.2 * u, 2.6 * u, 2.2 * u); c.fillRect(1.2 * u, -2.2 * u, 2.6 * u, 2.2 * u); c.fillRect(-3 * u, 2.2 * u, 6 * u, 1.4 * u); c.fillStyle = f; for (let i = -2; i <= 2; i++) c.fillRect(i * 1.2 * u - .2 * u, 2.2 * u, .4 * u, 1.4 * u); break;
+    case 3: c.fillRect(-.45 * u, -h - 3.1 * u, .9 * u, 3.3 * u); c.fillRect(-1.5 * u, -h - .5 * u, 3 * u, .7 * u); c.fillStyle = '#ff4d5e'; c.shadowColor = '#ff4d5e'; c.shadowBlur = u * 2.2; c.beginPath(); c.arc(0, -h - 3.6 * u, 1.25 * u, 0, 6.3); c.fill(); c.shadowBlur = 0; c.fillStyle = '#fff'; c.beginPath(); c.arc(-.4 * u, -h - 4 * u, .4 * u, 0, 6.3); c.fill(); c.fillStyle = dark; c.fillRect(-h - .5 * u, -1.5 * u, .9 * u, 2 * u); c.fillRect(h - .4 * u, -1.5 * u, .9 * u, 2 * u); c.fillRect(-3.8 * u, -2.2 * u, 2.6 * u, 2.2 * u); c.fillRect(1.2 * u, -2.2 * u, 2.6 * u, 2.2 * u); c.fillRect(-3 * u, 2.2 * u, 6 * u, 1.4 * u); c.fillStyle = f; for (let i = -2; i <= 2; i++) c.fillRect(i * 1.2 * u - .2 * u, 2.2 * u, .4 * u, 1.4 * u); break;
     case 4: c.beginPath(); c.moveTo(-h, -h); c.lineTo(-h + 3.4 * u, -h); c.lineTo(-h, -h + 3.6 * u); c.closePath(); c.moveTo(h, -h); c.lineTo(h - 3.4 * u, -h); c.lineTo(h, -h + 3.6 * u); c.closePath(); c.fill(); eyes(-1.8, 1.4, 2.8); c.fillRect(-.5 * u, 1.1 * u, u, .8 * u); c.lineWidth = Math.max(1, u * .22); [[-1, -.5], [-1, .6], [1, -.5], [1, .6]].forEach(([d, a]) => { c.beginPath(); c.moveTo(d * 1.4 * u, 2.3 * u); c.lineTo(d * 4.4 * u, 2.3 * u + a * 1.6 * u); c.stroke(); }); break;
     case 5: c.lineWidth = Math.max(2, u * .6); c.beginPath(); c.moveTo(-4.4 * u, -3.2 * u); c.lineTo(-1.4 * u, -1.8 * u); c.moveTo(4.4 * u, -3.2 * u); c.lineTo(1.4 * u, -1.8 * u); c.stroke(); eyes(-1.2, 1.3, 2.8); c.fillRect(-3 * u, 2.2 * u, 6 * u, 1.2 * u); c.fillStyle = '#fff'; for (const x of [-2.2, 1.2]) { c.beginPath(); c.moveTo(x * u, 3.4 * u); c.lineTo((x + 1) * u, 3.4 * u); c.lineTo((x + .5) * u, 4.8 * u); c.closePath(); c.fill(); } break;
     case 6: c.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 1.9 * u : 4.2 * u, a = -Math.PI / 2 + i * Math.PI / 5; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); c.fill(); break;
@@ -256,10 +385,13 @@ function face(c, id, s, col) {
 /* ====================================================== game state ====================================================== */
 const cv = $('c'), ctx = cv.getContext('2d');
 let W, H, DPR, TILE, GY, camX = 0;
-let lvl = null, st = null, li = 0, attempts = 1, best = 0, running = false, held = false, pressed = false, practice = false, checkpoint = null, nextCp = 0;
+let scene = 'menu', screen = 'title', menuLevel = Math.min(LEVELS.length - 1, load('dashcube3-last', 0));
+let lvl = null, st = null, li = 0, attempts = 1, practice = false, checkpoint = null, nextCp = 0, paused = false, ended = false;
+let held = false, pressed = false, startAt = 0, useAudio = false, pausedAt = 0;
+let shake = 0, parts = [], trail = [], dieT = 0, flashes = [], waveTrail = [];
 let prevMode = 'cube', prevG = 1, prevSm = 1;
-let startAt = 0, wallStart = 0, shake = 0, parts = [], trail = [], dieT = 0, flashes = [], waveTrail = [];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const saveProgress = () => save('dashcube3-progress', progress);
 
 function resize() {
   DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
@@ -268,68 +400,162 @@ function resize() {
 }
 addEventListener('resize', resize); resize();
 
-const clockNow = () => actx && actx.state === 'running' ? actx.currentTime : performance.now() / 1000;
+const clockNow = () => useAudio ? actx.currentTime : performance.now() / 1000;
+const px16 = k => k * lvl.beat / 4;
 function syncTo(t0) {                    // music and physics both restart from level time t0
   startAt = clockNow() + .45 - t0; step16 = Math.max(0, Math.ceil(t0 / (60 / lvl.L.bpm / 4)));
-  while (step16 > 0 && px16(step16) / 1 > 0 && timeAt(px16(step16)) < t0) step16++;
+  while (step16 > 0 && timeAt(px16(step16)) < t0) step16++;
   if (actx) newBus();
 }
-const px16 = k => k * lvl.beat / 4;
 function resetRun(newAttempt, fromCp) {
-  if (fromCp && checkpoint) { st = E.clone(checkpoint.s); } else { st = E.newState(); checkpoint = null; nextCp = lvl.beat * 8; }
+  if (fromCp && checkpoint) st = E.clone(checkpoint.s); else { st = E.newState(); checkpoint = null; nextCp = lvl.beat * 8; }
   parts = []; trail = []; waveTrail = []; shake = 0; dieT = 0; held = false; pressed = false; prevMode = st.mode; prevSm = st.sm; prevG = st.g;
   if (newAttempt) attempts++;
-  $('att').textContent = (practice ? 'Practice · ' : '') + 'Attempt ' + attempts;
+  labelAttempt();
   syncTo(fromCp && checkpoint ? checkpoint.s.t : 0);
-  $('song').style.opacity = 1; if (attempts === 1) setTimeout(() => { $('song').style.opacity = 0; }, 3500);
 }
-function startLevel(i) {
-  li = i; lvl = E.build(LEVELS[i]); buildTime(lvl); attempts = 1; best = bests[i] || 0; running = true;
-  audioInit(); songSetup(i); $('menu').classList.add('hide'); $('skins').classList.add('hide');
-  $('song').textContent = '♪ ' + song.name + ' · ' + song.genre;
-  resetRun(false);
-}
+const labelAttempt = () => { $('att').textContent = (practice ? 'Practice · ' : '') + 'Attempt ' + attempts; };
 
-/* ====================================================== menu ====================================================== */
+/* ====================================================== screens ====================================================== */
+const SCREENS = ['title', 'levels', 'garage', 'settings'];
+function showScreen(name) {
+  screen = name; scene = 'menu'; paused = false; ended = false; lobbyStart();
+  SCREENS.forEach(s => $(s).classList.toggle('hide', s !== name));
+  ['hud', 'song', 'btns', 'pause', 'win'].forEach(id => $(id).classList.add('hide'));
+  document.querySelectorAll('.starTotal').forEach(el => { el.textContent = totalStars(); });
+  if (name === 'garage') renderSkins();
+  if (name === 'levels') renderCard(0);
+  if (name === 'title') paintIcon($('garageThumb').getContext('2d'), skin.icon, skin.color, 120);
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+}
 const MODE_GLYPH = { cube:'▢', ship:'◣', ball:'●', wave:'◢', ufo:'⏢', spider:'✱' };
-function openMenu(title, sub) {
-  running = false; $('menu').classList.remove('hide');
-  if (bus) { try { bus.gain.setTargetAtTime(0, actx.currentTime, .05); } catch {} }
-  $('mTitle').textContent = title || 'Dash Cube';
-  $('mSub').textContent = sub || 'Tap, click or press Space. The cube never stops, so time every move to the music. Eight levels, six vehicles, one song each.';
-  $('levels').innerHTML = LEVELS.map((l, i) => {
-    const modes = [...new Set(l.plan.map(p => p[0]))].map(m => MODE_GLYPH[m]).join(' ');
-    return `<button class="lv" data-i="${i}"><div class="sw" style="background:linear-gradient(90deg,hsl(${l.hue[0]} 70% 55%),hsl(${l.hue[1]} 70% 55%))"></div><b>${l.name}</b><span>${l.diff} · ${l.bpm} BPM</span><span class="song">${SONGS[i].genre}</span><div class="modes">${modes}</div><em style="color:${bests[i] >= 100 ? 'var(--gold)' : 'var(--muted)'}">${bests[i] >= 100 ? 'Complete ✓' : 'Best ' + (bests[i] || 0) + '%'}</em></button>`;
-  }).join('');
+const secCache = {};
+function levelSecs(i) { if (secCache[i] == null) { const l = E.build(LEVELS[i]); secCache[i] = timeIn(breaksFor(l), l.total); } return secCache[i]; }
+const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+function renderCard(dir) {
+  const L = LEVELS[menuLevel], p = prog(menuLevel), card = $('card');
+  const modes = [...new Set(L.plan.map(x => x[0]))].map(m => MODE_GLYPH[m]).join(' ');
+  card.style.setProperty('--dx', dir < 0 ? '-40px' : '40px'); card.style.borderColor = `hsl(${L.hue[0]} 60% 45% / .6)`;
+  card.innerHTML = `<div class="face" aria-hidden="true">${L.face}</div><h2>${L.name}</h2>
+    <div class="meta"><span>${L.diff}</span><span>★ <b>${L.stars}</b></span><span>${L.bpm} BPM</span><span>${mmss(levelSecs(menuLevel))}</span></div>
+    <div class="song">♪ ${SONGS[menuLevel].name} · ${SONGS[menuLevel].genre}</div><div class="vehicles" aria-label="Vehicles in this level">${modes}</div>
+    <div class="prog"><div><div class="l"><span>Normal mode</span><span>${p.n}%</span></div><div class="t"><i style="width:${p.n}%"></i></div></div>
+    <div><div class="l"><span>Practice mode</span><span>${p.p}%</span></div><div class="t p"><i style="width:${p.p}%"></i></div></div></div>
+    <button class="playbtn" id="playLv">Play</button>`;
+  card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
+  $('playLv').onclick = () => startLevel(menuLevel);
+  $('dots').innerHTML = LEVELS.map((_, i) => `<i class="${i === menuLevel ? 'on' : ''}"></i>`).join('');
+  $('prevLv').disabled = menuLevel === 0; $('nextLv').disabled = menuLevel === LEVELS.length - 1;
+  save('dashcube3-last', menuLevel);
 }
-$('levels').addEventListener('click', e => { const b = e.target.closest('.lv'); if (b) startLevel(+b.dataset.i); });
-$('menuBtn').onclick = () => openMenu();
-$('practice').onclick = e => { practice = !practice; e.currentTarget.setAttribute('aria-pressed', practice); };
-$('mute').onclick = () => { muted = !muted; save('dashcube2-muted', muted); $('mute').style.opacity = muted ? .45 : 1; audioInit(); if (master) master.gain.setTargetAtTime(muted ? 0 : .85, actx.currentTime, .03); };
-$('mute').style.opacity = muted ? .45 : 1;
+const nav = d => { const n = menuLevel + d; if (n < 0 || n >= LEVELS.length) return; menuLevel = n; renderCard(d); };
+$('prevLv').onclick = () => nav(-1); $('nextLv').onclick = () => nav(1);
+$('goPlay').onclick = () => showScreen('levels'); $('goGarage').onclick = () => showScreen('garage'); $('goSettings').onclick = () => showScreen('settings');
+$('lvBack').onclick = () => showScreen('title'); document.querySelectorAll('[data-back]').forEach(b => { b.onclick = () => showScreen('title'); });
+let swipeX = null;
+$('levels').addEventListener('pointerdown', e => { swipeX = e.clientX; });
+$('levels').addEventListener('pointerup', e => { if (swipeX != null && Math.abs(e.clientX - swipeX) > 60) nav(e.clientX < swipeX ? 1 : -1); swipeX = null; });
 
-/* avatar picker */
-function paintIcon(c, id, col, size) { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, size, size); c.translate(size / 2, size / 2 + size * .02); face(c, id, size * .56, col); }
+/* garage */
+function paintIcon(c, id, col, size) { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, size, size); c.translate(size / 2, size / 2 + size * .04); face(c, id, size * .56, col); }
 function renderSkins() {
   $('icons').innerHTML = ICONS.map(([name, id, how]) => `<button class="opt" data-id="${id}" aria-pressed="${skin.icon === id}" aria-label="${name}" ${unlocked(id) ? '' : 'disabled'}><canvas width="120" height="120"></canvas>${unlocked(id) ? '' : `<div class="lock"><b>🔒</b>${how}</div>`}</button>`).join('');
   $('icons').querySelectorAll('.opt').forEach(b => paintIcon(b.querySelector('canvas').getContext('2d'), +b.dataset.id, skin.color, 120));
   $('colors').innerHTML = COLORS.map(([n, f], i) => `<button class="swatch" data-c="${i}" aria-pressed="${skin.color === i}" aria-label="${n}" title="${n}" style="background:${f}"></button>`).join('');
   paintIcon($('pv').getContext('2d'), skin.icon, skin.color, 240);
 }
-$('custom').onclick = () => { renderSkins(); $('skins').classList.remove('hide'); };
-$('skDone').onclick = () => $('skins').classList.add('hide');
-$('icons').addEventListener('click', e => { const b = e.target.closest('.opt'); if (!b || b.disabled) return; skin.icon = +b.dataset.id; save('dashcube2-skin', skin); renderSkins(); });
-$('colors').addEventListener('click', e => { const b = e.target.closest('.swatch'); if (!b) return; skin.color = +b.dataset.c; save('dashcube2-skin', skin); renderSkins(); });
+$('icons').addEventListener('click', e => { const b = e.target.closest('.opt'); if (!b || b.disabled) return; skin.icon = +b.dataset.id; save('dashcube3-skin', skin); renderSkins(); });
+$('colors').addEventListener('click', e => { const b = e.target.closest('.swatch'); if (!b) return; skin.color = +b.dataset.c; save('dashcube3-skin', skin); renderSkins(); });
 if (!unlocked(skin.icon)) skin.icon = 0;
 
+/* settings */
+$('vMusic').value = settings.music * 100; $('vSfx').value = settings.sfx * 100;
+$('vMusic').oninput = e => { settings.music = e.target.value / 100; if (musicG) musicG.gain.value = settings.music; save('dashcube3-settings', settings); };
+$('vSfx').oninput = e => { settings.sfx = e.target.value / 100; if (sfxG) sfxG.gain.value = settings.sfx; save('dashcube3-settings', settings); };
+const shakeSw = $('shakeSw'); shakeSw.setAttribute('aria-checked', settings.shake);
+shakeSw.onclick = () => { settings.shake = !settings.shake; shakeSw.setAttribute('aria-checked', settings.shake); save('dashcube3-settings', settings); };
+let eraseArmed = 0;
+$('reset').onclick = e => {
+  if (!eraseArmed) { eraseArmed = 1; e.target.textContent = 'Tap again to confirm'; setTimeout(() => { eraseArmed = 0; e.target.textContent = 'Erase'; }, 3000); return; }
+  progress = {}; skin = { icon:0, color:0 }; saveProgress(); save('dashcube3-skin', skin); eraseArmed = 0; e.target.textContent = 'Erased'; document.querySelectorAll('.starTotal').forEach(el => { el.textContent = 0; });
+};
+$('mute').onclick = () => { muted = !muted; save('dashcube3-muted', muted); $('mute').style.opacity = muted ? .45 : 1; audioInit(); if (master) master.gain.setTargetAtTime(muted ? 0 : .85, actx.currentTime, .03); };
+$('mute').style.opacity = muted ? .45 : 1;
+
+/* ====================================================== starting, pausing, finishing ====================================================== */
+function startLevel(i) {
+  li = i; menuLevel = i; lvl = E.build(LEVELS[i]); buildTime(lvl); attempts = 1; practice = false; ended = false; paused = false; checkpoint = null;
+  audioInit(); songSetup(i); lobbyStop(true);
+  const go = () => {
+    useAudio = !!actx && actx.state === 'running';
+    SCREENS.forEach(s => $(s).classList.add('hide')); ['pause', 'win'].forEach(id => $(id).classList.add('hide')); ['hud', 'btns', 'song'].forEach(id => $(id).classList.remove('hide'));
+    $('song').textContent = '♪ ' + song.name + ' · ' + song.genre; $('song').style.opacity = 1; setTimeout(() => { $('song').style.opacity = 0; }, 3500);
+    scene = 'level'; resetRun(false);
+  };
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  if (actx && actx.state !== 'running') Promise.race([actx.resume(), new Promise(r => setTimeout(r, 400))]).then(go, go); else go();
+}
+function pauseGame() {
+  if (scene !== 'level' || paused || ended || !st) return;
+  paused = true; held = false; pausedAt = clockNow();
+  if (useAudio) actx.suspend().catch(() => {});
+  const pct = Math.min(99, Math.floor(st.px / lvl.total * 100));
+  $('pName').textContent = lvl.L.name; $('pSub').textContent = `${pct}% · attempt ${attempts}`;
+  $('pPrac').setAttribute('aria-checked', practice); $('pause').classList.remove('hide'); $('pResume').focus();
+}
+function leavePause(fn) {                                    // audio runs on its own clock, so wake it before doing anything else
+  $('pause').classList.add('hide');
+  const done = () => { paused = false; fn(); };
+  if (useAudio) actx.resume().then(done, done); else done();
+}
+const resumeGame = () => { if (paused) leavePause(() => { if (!useAudio) startAt += clockNow() - pausedAt; if (document.activeElement) document.activeElement.blur(); }); };
+function setPractice(on) {
+  practice = on; checkpoint = null; nextCp = on && st ? st.px : lvl.beat * 8; labelAttempt();
+  $('pPrac').setAttribute('aria-checked', on);
+}
+$('pResume').onclick = resumeGame;
+$('pPrac').onclick = () => setPractice(!practice);
+$('pRestart').onclick = () => leavePause(() => { checkpoint = null; resetRun(true, false); });
+$('pQuit').onclick = () => leavePause(() => { if (bus) { try { bus.gain.setTargetAtTime(0, actx.currentTime, .05); } catch {} } showScreen('levels'); });
+$('pauseBtn').onclick = pauseGame;
+['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => audioInit(), { passive: true }));
+addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
+
+function finishLevel() {
+  ended = true; sfxWin();
+  const first = !practice && !cleared(li), p = prog(li);
+  if (practice) p.p = 100; else p.n = 100; saveProgress();
+  const unlockedNow = first ? ICONS.filter(([, id]) => id === li + 1).map(x => x[0]) : [];
+  setTimeout(() => {
+    if (scene !== 'level' || !ended) return;
+    $('wName').textContent = practice ? 'Practice complete' : 'Level complete';
+    $('wStars').textContent = practice ? '' : (first ? `+${lvl.L.stars} ★` : '★'.repeat(Math.min(5, Math.ceil(lvl.L.stars / 3))));
+    $('wSub').textContent = practice ? 'Practice runs don’t count toward stars. Try it for real!' : unlockedNow.length ? `New avatar unlocked: ${unlockedNow[0]}!` : (first ? 'Stars added to your total.' : 'Cleared again.');
+    $('wAtt').textContent = attempts; $('wTime').textContent = mmss(st.t);
+    $('wNext').classList.toggle('hide', li + 1 >= LEVELS.length);
+    document.querySelectorAll('.starTotal').forEach(el => { el.textContent = totalStars(); });
+    $('win').classList.remove('hide'); $('wNext').classList.contains('hide') ? $('wAgain').focus() : $('wNext').focus();
+  }, 1000);
+}
+$('wNext').onclick = () => startLevel(li + 1);
+$('wAgain').onclick = () => startLevel(li);
+$('wQuit').onclick = () => showScreen('levels');
+
 /* ====================================================== input ====================================================== */
-const inUI = e => e.target.closest && e.target.closest('.btns,.menu,.skins');
-addEventListener('pointerdown', e => { if (!running || inUI(e)) return; if (!held) pressed = true; held = true; audioInit(); if (e.cancelable) e.preventDefault(); });
+const inUI = e => e.target.closest && e.target.closest('.btns,.ovl,.scr');
+addEventListener('pointerdown', e => { if (scene !== 'level' || paused || ended || inUI(e)) return; if (!held) pressed = true; held = true; audioInit(); if (e.cancelable) e.preventDefault(); });
 addEventListener('pointerup', () => { held = false; }); addEventListener('pointercancel', () => { held = false; });
 const isJump = e => e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW';
 addEventListener('keydown', e => {
-  if (e.code === 'Escape') { if (!$('skins').classList.contains('hide')) $('skins').classList.add('hide'); else openMenu(); return; }
-  if (isJump(e) && running) { if (!held && !e.repeat) pressed = true; held = true; audioInit(); e.preventDefault(); }
+  if (e.code === 'Escape') {
+    if (scene === 'level') { if (!ended) (paused ? resumeGame : pauseGame)(); }
+    else if (screen !== 'title') showScreen('title');
+    return;
+  }
+  if (scene === 'level') { if (isJump(e) && !paused && !ended) { if (!held && !e.repeat) pressed = true; held = true; audioInit(); e.preventDefault(); } return; }
+  const free = document.activeElement === document.body;
+  if (screen === 'levels') { if (e.code === 'ArrowLeft') nav(-1); else if (e.code === 'ArrowRight') nav(1); else if (free && (e.code === 'Enter' || e.code === 'Space')) { e.preventDefault(); startLevel(menuLevel); } }
+  else if (screen === 'title' && free && (e.code === 'Enter' || e.code === 'Space')) { e.preventDefault(); showScreen('levels'); }
 });
 addEventListener('keyup', e => { if (isJump(e)) held = false; });
 addEventListener('blur', () => { held = false; });
@@ -338,49 +564,43 @@ addEventListener('blur', () => { held = false; });
 const STEP = 1 / 120;
 function die() {
   sfxDie(); shake = reduce ? 0 : 14; dieT = 0;
-  const pct = Math.min(99, Math.floor(st.px / lvl.total * 100));
-  if (!practice && pct > best) { best = pct; bests[li] = pct; save('dashcube2-best', bests); }
+  const pct = Math.min(99, Math.floor(st.px / lvl.total * 100)), p = prog(li);
+  if (practice) { if (pct > p.p) p.p = pct; } else if (pct > p.n) p.n = pct; saveProgress();
   for (let i = 0; i < 28; i++) { const a = Math.random() * 6.283, s = 3 + Math.random() * 8; parts.push({ x:st.px + .45, y:st.py + .45, vx:Math.cos(a) * s, vy:Math.sin(a) * s + 3, life:1 }); }
 }
 function simulate(dt) {
   if (st.dead) { dieT += dt; parts.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy -= 20 * dt; p.life -= dt * 1.6; }); if (dieT > .6) resetRun(true, practice); return; }
-  if (st.won) return;
-  const before = { g:st.g, grounded:st.grounded, vy:st.vy, mode:st.mode };
+  const before = { g:st.g, grounded:st.grounded, vy:st.vy };
   const wasPressed = pressed; pressed = false;
   const r = E.step(st, lvl, dt, held, wasPressed);
   if (st.mode !== prevMode || st.sm !== prevSm) { sfxPortal(); flashes.push({ t:0, kind:'portal' }); }
-  if (wasPressed && ((st.mode === 'cube' && before.grounded && !st.grounded) || st.mode === 'ufo' || (st.mode === 'ball' && st.g !== before.g) || (st.mode === 'spider' && st.g !== before.g) || (st.vy > before.vy + 8))) { noteForAction(st.mode === 'ball' || st.mode === 'spider' ? 'flip' : 'jump'); flashes.push({ t:0, kind:'hit' }); }
+  if (wasPressed && ((st.mode === 'cube' && before.grounded && !st.grounded) || st.mode === 'ufo' || ((st.mode === 'ball' || st.mode === 'spider') && st.g !== before.g) || (st.vy > before.vy + 8))) { if (lvl.L.mono) invAt = performance.now(); noteForAction(st.mode === 'ball' || st.mode === 'spider' ? 'flip' : 'jump'); flashes.push({ t:0, kind:'hit' }); }
   prevMode = st.mode; prevG = st.g; prevSm = st.sm;
   if (st.mode === 'wave') waveTrail.push([st.px + .5, st.py + .15]); else if (waveTrail.length) waveTrail.length = 0;
   if (waveTrail.length > 90) waveTrail.shift();
   if (!reduce && st.mode !== 'wave' && Math.floor(st.t * 60) % 2 === 0) trail.push({ x:st.px + .45, y:st.py + .45, life:1 });
   trail = trail.filter(t => (t.life -= dt * 2.4) > 0);
   if (practice && st.px >= nextCp && st.grounded) { checkpoint = { s:E.clone(st) }; nextCp = st.px + lvl.beat * 8; }
-  if (r === 'dead') die();
-  else if (r === 'win') {
-    sfxWin(); if (!practice) { bests[li] = 100; save('dashcube2-best', bests); }
-    const newly = ICONS.filter(([, id]) => id === li + 1 && !practice).map(x => x[0]);
-    setTimeout(() => openMenu('Level complete', `${lvl.L.name} cleared in ${attempts} ${attempts === 1 ? 'attempt' : 'attempts'}.${newly.length ? ' New avatar unlocked: ' + newly[0] + '!' : ''}`), 1000);
-    running = false;
-  }
+  if (r === 'dead') die(); else if (r === 'win') finishLevel();
 }
 let last = 0;
 function frame(t) {
   requestAnimationFrame(frame);
+  if (scene === 'menu') { if (!lobbyOn) lobbyStart(); lobbyTick(); }
   const rdt = Math.min(.05, Math.max(0, (t - last) / 1000) || .016); last = t;
-  if (running && lvl && st) {
+  if (scene === 'level' && lvl && st && !paused && !ended) {
     if (st.dead) simulate(rdt);                                              // death animation runs in real time
-    else if (!st.won) {
+    else {
       const target = clockNow() - startAt;
-      if (target > st.t + .3) syncTo(st.t);                                  // tab was hidden: re-sync instead of fast-forwarding
-      else { let n = 0; while (st.t + STEP <= target && n++ < 40 && running && !st.dead) simulate(STEP); }
+      if (target > st.t + .3) syncTo(st.t);                                  // long stall: re-sync instead of fast-forwarding
+      else { let n = 0; while (st.t + STEP <= target && n++ < 40 && !paused && !ended && !st.dead) simulate(STEP); }
     }
     scheduleMusic();
   }
   draw(t);
 }
 function scheduleMusic() {
-  if (!actx || actx.state !== 'running' || !st || st.dead || st.won) return;
+  if (!useAudio || !actx || actx.state !== 'running' || !st || st.dead || st.won) return;
   const lookahead = actx.currentTime + .3;
   while (px16(step16) < lvl.total + 4) {
     const t = startAt + timeAt(px16(step16));
@@ -395,37 +615,46 @@ const sx = wx => (wx - camX) * TILE + W * .27, sy = wy => GY - wy * TILE;
 const PORTAL = { cube:['#e8c97a','▢'], ship:['#f08bb0','◣'], ball:['#f3a45e','●'], wave:['#6fe0e8','◢'], ufo:['#ffd95a','⏢'], spider:['#a68be0','✱'], fast:['#8ee6a8','»'], slow:['#f3a45e','‹'], normal:['#dbe9ff','›'], gup:['#6fa8ff','▲'], gdown:['#ffd95a','▼'] };
 function draw(time) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  const L = lvl ? lvl.L : LEVELS[0], hue = L.hue[0];
+  const inLevel = scene === 'level' && lvl && st;
+  const L = inLevel ? lvl.L : LEVELS[menuLevel], hue = L.hue[0], tsec = time / 1000;
   const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, L.sky[0]); g.addColorStop(1, L.sky[1]); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  const phase = lvl && st ? (st.px / lvl.beat) % 1 : 0, pulse = running && st && !st.dead ? Math.pow(1 - phase, 3) : 0;
-  camX = running && st ? st.px : 0;
-  const sh = shake > .2 ? (Math.random() - .5) * shake : 0; if (shake > 0) shake *= .9;
+  const phase = inLevel ? (st.px / lvl.beat) % 1 : (tsec * L.bpm / 60) % 1, pulse = !inLevel || !st.dead ? Math.pow(1 - phase, 3) : 0;
+  camX = inLevel ? st.px : tsec * 5.5;
+  const sh = shake > .2 && settings.shake ? (Math.random() - .5) * shake : 0; if (shake > 0) shake *= .9;
   ctx.save(); ctx.translate(sh, sh * .6);
   // parallax moons and stars
+  const MONO = !!L.mono; if (MONO !== monoHud) { monoHud = MONO; $('hud').classList.toggle('mono', MONO); }
+  // Monolith: every jump flips the whole screen to its negative for a moment (quick flip, short hold, soft fade back)
+  { const di = inLevel && MONO ? (performance.now() - invAt) / 1000 : 9, a = di < 0 ? 0 : di < .07 ? di / .07 : di < .3 ? 1 : di < .48 ? 1 - (di - .3) / .18 : 0, q = Math.round(a * 50) / 50;
+    if (q !== invPrev) { invPrev = q; cv.style.filter = q ? `invert(${q})` : ''; $('hud').classList.toggle('inv', q > .5); } }
   ctx.fillStyle = `hsla(${hue},70%,60%,${.09 + pulse * .09})`;
-  for (let i = 0; i < 7; i++) { const bx = ((i * 310 - camX * TILE * .18) % (W + 320) + W + 320) % (W + 320) - 160; ctx.beginPath(); ctx.arc(bx, GY - 150 - (i * 53) % 190, 60 + (i * 37) % 70, 0, 6.283); ctx.fill(); }
+  if (!MONO) for (let i = 0; i < 7; i++) { const bx = ((i * 310 - camX * TILE * .18) % (W + 320) + W + 320) % (W + 320) - 160; ctx.beginPath(); ctx.arc(bx, GY - 150 - (i * 53) % 190, 60 + (i * 37) % 70, 0, 6.283); ctx.fill(); }
   ctx.fillStyle = `hsla(${L.hue[1]},70%,75%,.5)`;
-  for (let i = 0; i < 44; i++) { const bx = ((i * 97 - camX * TILE * .06) % W + W) % W; ctx.fillRect(bx, (i * 61) % Math.max(10, GY - 20), 2, 2); }
+  if (!MONO) for (let i = 0; i < 44; i++) { const bx = ((i * 97 - camX * TILE * .06) % W + W) % W; ctx.fillRect(bx, (i * 61) % Math.max(10, GY - 20), 2, 2); }
   // floor
-  const fg = ctx.createLinearGradient(0, GY, 0, H); fg.addColorStop(0, `hsl(${hue} 45% ${14 + pulse * 6}%)`); fg.addColorStop(1, '#07050f'); ctx.fillStyle = fg; ctx.fillRect(-10, GY, W + 20, H - GY + 10);
-  ctx.fillStyle = `hsl(${hue} 80% ${62 + pulse * 12}%)`; ctx.fillRect(-10, GY - 2, W + 20, 3 + pulse * 2);
-  ctx.strokeStyle = `hsla(${hue},70%,70%,.12)`; ctx.lineWidth = 1;
+  const fg = ctx.createLinearGradient(0, GY, 0, H); fg.addColorStop(0, MONO ? '#111' : `hsl(${hue} 45% ${14 + pulse * 6}%)`); fg.addColorStop(1, MONO ? '#000' : '#07050f'); ctx.fillStyle = fg; ctx.fillRect(-10, GY, W + 20, H - GY + 10);
+  ctx.fillStyle = MONO ? '#f2f2f2' : `hsl(${hue} 80% ${62 + pulse * 12}%)`; ctx.fillRect(-10, GY - 2, W + 20, 3 + pulse * 2);
+  ctx.strokeStyle = MONO ? 'rgba(255,255,255,.07)' : `hsla(${hue},70%,70%,.12)`; ctx.lineWidth = 1;
   for (let i = -1; i < W / TILE + 2; i++) { const gx = i * TILE - ((camX * TILE) % TILE) + (W * .27) % TILE; ctx.beginPath(); ctx.moveTo(gx, GY); ctx.lineTo(gx, H); ctx.stroke(); }
-  if (lvl) {
+  if (!inLevel) drawAttract(tsec, pulse, L);
+  if (inLevel) {
     // ceiling lines in closed sections
-    for (const sec of lvl.sections) if (sec.closed) { const a = sx(sec.x0), b = sx(sec.x1); if (b < 0 || a > W) continue; ctx.fillStyle = `hsl(${hue} 80% ${60 + pulse * 10}%)`; ctx.fillRect(Math.max(-10, a), sy(CEIL) - 2, Math.min(W + 10, b) - Math.max(-10, a), 3); }
+    for (const sec of lvl.sections) if (sec.closed) { const a = sx(sec.x0), b = sx(sec.x1); if (b < 0 || a > W) continue; ctx.fillStyle = MONO ? '#111' : `hsl(${hue} 80% ${60 + pulse * 10}%)`; ctx.fillRect(Math.max(-10, a), sy(CEIL) - 2, Math.min(W + 10, b) - Math.max(-10, a), 3); }
     const visible = [], x0 = camX - W * .27 / TILE - 2, x1 = camX + W * .73 / TILE + 2;
     for (let t = Math.floor(x0); t <= Math.floor(x1); t++) { const a = lvl.buckets.get(t); if (a) for (const o of a) if (o.x >= t - 1 && !visible.includes(o)) visible.push(o); }
     for (const o of visible) {
       const ox = sx(o.x);
       if (o.t === 'b') {
         const y0 = sy(o.y + o.h), w = o.w * TILE, h = o.h * TILE;
-        ctx.fillStyle = `hsl(${hue} 55% ${20 + pulse * 4}%)`; ctx.fillRect(ox, y0, w + .6, h);
-        ctx.strokeStyle = `hsl(${hue} 90% 70%)`; ctx.lineWidth = 2; ctx.strokeRect(ox + 1, y0 + 1, w - 2, h - 2);
+        ctx.fillStyle = MONO ? '#151515' : `hsl(${hue} 55% ${20 + pulse * 4}%)`; ctx.fillRect(ox, y0, w + .6, h);
+        ctx.strokeStyle = MONO ? '#e6e6e6' : `hsl(${hue} 90% 70%)`; ctx.lineWidth = 2; ctx.strokeRect(ox + 1, y0 + 1, w - 2, h - 2);
       } else if (o.t === 's') {
         const yb = o.f ? sy(o.y + o.h) : sy(o.y), dir = o.f ? 1 : -1;
-        ctx.fillStyle = '#0a0716'; ctx.strokeStyle = `hsl(${L.hue[1]} 90% ${66 + pulse * 10}%)`; ctx.lineWidth = 2.5;
+        ctx.fillStyle = MONO ? '#000' : '#0a0716'; ctx.strokeStyle = MONO ? '#e6e6e6' : `hsl(${L.hue[1]} 90% ${66 + pulse * 10}%)`; ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.moveTo(ox + 3, yb); ctx.lineTo(ox + TILE / 2, yb + dir * TILE * .92); ctx.lineTo(ox + TILE - 3, yb); ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else if (o.t === 'deco') {
+        const y0 = sy(o.y + o.h), w = o.w * TILE, h = o.h * TILE; ctx.fillStyle = '#1a1a1a'; ctx.fillRect(ox, y0, w, h);
+        ctx.fillStyle = '#d8d8d8'; const q = Math.max(6, TILE * .25); for (let yy = 0; yy < h; yy += q) for (let xx = 0; xx < w; xx += q) if (((xx / q | 0) + (yy / q | 0)) % 2 === 0) ctx.fillRect(ox + xx, y0 + yy, Math.min(q, w - xx), Math.min(q, h - yy));
       } else if (o.t === 'pad') {
         ctx.fillStyle = '#ffd95a'; ctx.shadowColor = '#ffd95a'; ctx.shadowBlur = 10 + pulse * 10; ctx.fillRect(ox + 3, sy(0) - TILE * .24, TILE - 6, TILE * .24); ctx.shadowBlur = 0;
       } else if (o.t === 'orb') {
@@ -445,11 +674,12 @@ function draw(time) {
   for (const tr of trail) { ctx.fillStyle = col[1] + Math.floor(tr.life * 70).toString(16).padStart(2, '0'); const s = TILE * .45 * tr.life; ctx.fillRect(sx(tr.x) - s / 2, sy(tr.y) - s / 2, s, s); }
   if (waveTrail.length > 1) { ctx.strokeStyle = col[1]; ctx.lineWidth = TILE * .22; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.globalAlpha = .7; ctx.beginPath(); waveTrail.forEach(([x, y], i) => i ? ctx.lineTo(sx(x), sy(y)) : ctx.moveTo(sx(x), sy(y))); ctx.stroke(); ctx.globalAlpha = 1; }
   for (const p of parts) { ctx.fillStyle = `rgba(${parseInt(col[1].slice(1, 3), 16)},${parseInt(col[1].slice(3, 5), 16)},${parseInt(col[1].slice(5, 7), 16)},${Math.max(0, p.life)})`; ctx.fillRect(sx(p.x), sy(p.y), 7, 7); }
-  if (running && st && !st.dead) drawPlayer(pulse);
+  if (inLevel && practice && checkpoint) { const cx = sx(checkpoint.s.px) + TILE * .5; ctx.fillStyle = '#6fe08a'; ctx.beginPath(); ctx.moveTo(cx, sy(0) - TILE * 1.1); ctx.lineTo(cx + TILE * .22, sy(0) - TILE * .75); ctx.lineTo(cx, sy(0) - TILE * .4); ctx.lineTo(cx - TILE * .22, sy(0) - TILE * .75); ctx.closePath(); ctx.fill(); }
+  if (inLevel && !st.dead) drawPlayer(pulse);
   ctx.restore();
   flashes = flashes.filter(f => (f.t += .05) < 1);
   for (const f of flashes) if (f.kind === 'portal') { ctx.fillStyle = `rgba(255,255,255,${(1 - f.t) * .22})`; ctx.fillRect(0, 0, W, H); }
-  if (lvl && st && running) { const p = Math.min(100, Math.floor(st.px / lvl.total * 100)); $('fill').style.width = p + '%'; $('pct').textContent = p + '%'; }
+  if (inLevel) { const p = Math.min(100, Math.floor(st.px / lvl.total * 100)); $('fill').style.width = p + '%'; $('pct').textContent = p + '%'; }
 }
 function drawPlayer(pulse) {
   const m = st.mode, size = TILE * (m === 'wave' ? .5 : .9), cxp = sx(st.px) + TILE * .5, cyp = sy(st.py + E.SIZE[m] / 2);
@@ -465,8 +695,22 @@ function drawPlayer(pulse) {
   ctx.restore();
 }
 
+
+/* title and level-select backdrop: the level's own colors, a scrolling floor and an avatar bouncing along */
+function drawAttract(t, pulse, L) {
+  const hue = L.hue[1];
+  for (let k = Math.floor(camX / 11) - 4; k < camX / 11 + 14; k++) {
+    const wx = k * 11 + 3 + ((k * 7919) % 5), ox = sx(wx);
+    if (k % 3 === 0) { ctx.fillStyle = L.mono ? '#151515' : `hsl(${L.hue[0]} 55% ${20 + pulse * 4}%)`; ctx.fillRect(ox, sy(1), TILE * 2, TILE); ctx.strokeStyle = L.mono ? '#e6e6e6' : `hsl(${L.hue[0]} 90% 70%)`; ctx.lineWidth = 2; ctx.strokeRect(ox + 1, sy(1) + 1, TILE * 2 - 2, TILE - 2); }
+    else { ctx.fillStyle = L.mono ? '#000' : '#0a0716'; ctx.strokeStyle = L.mono ? '#e6e6e6' : `hsl(${hue} 90% ${66 + pulse * 10}%)`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(ox + 3, sy(0)); ctx.lineTo(ox + TILE / 2, sy(0) - TILE * .92); ctx.lineTo(ox + TILE - 3, sy(0)); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  }
+  const ph = (t * 1.25) % 1, y = Math.sin(ph * Math.PI) * 2.1, size = TILE * .9;
+  ctx.save(); ctx.translate(W * .27 + TILE * .5, sy(y + .45)); ctx.rotate(ph * Math.PI / 2 * -1); ctx.shadowColor = COLORS[skin.color][1]; ctx.shadowBlur = 16 + pulse * 10; face(ctx, skin.icon, size, skin.color); ctx.restore();
+}
+
+let monoHud = false, invAt = -1e9, invPrev = -1;
 parts = []; trail = []; st = null;
-openMenu();
+showScreen('title');
 requestAnimationFrame(frame);
 })();
 </script>
