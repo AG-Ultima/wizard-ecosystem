@@ -373,5 +373,25 @@ sync(); render();
  if(matchMedia('(prefers-reduced-motion:reduce)').matches){draw(0)}else{(function f(t){draw(t);requestAnimationFrame(f)})(0)}
 })();
 </script>
+<aside class="acct" id="acct" role="complementary" aria-label="Wizard account" hidden>
+  <p><b>Like the games?</b> One free Wizard account also opens AI, mail, notes and maps. No ads, no tracking.</p>
+  <div><a class="go" href="https://wizardecosystem.dev/?from=arcade">See what’s inside</a><button type="button" id="acctX" aria-label="Dismiss">Not now</button></div>
+</aside>
+<style>
+.acct{position:fixed;right:20px;bottom:20px;z-index:50;max-width:380px;padding:16px 18px;border:1px solid var(--border-strong);border-radius:18px;background:rgba(14,11,30,.94);backdrop-filter:blur(10px);box-shadow:0 18px 50px -18px #000;animation:acctIn .5s cubic-bezier(.2,.8,.2,1)}
+.acct p{font-size:14px;line-height:1.5;color:var(--silver-dim)}.acct b{color:#fff;font-weight:600}
+.acct div{display:flex;gap:10px;align-items:center;margin-top:12px}
+.acct .go{padding:8px 16px;border-radius:99px;background:linear-gradient(135deg,var(--gold),var(--gold-light));color:#1a1405;font-size:13px;font-weight:600;text-decoration:none}
+.acct button{padding:8px 10px;color:var(--muted);font:inherit;font-size:13px;background:none;border:0;cursor:pointer}.acct button:hover{color:var(--silver)}
+@keyframes acctIn{from{opacity:0;transform:translateY(12px)}}
+@media(max-width:640px){.acct{left:12px;right:12px;bottom:12px;max-width:none}}
+@media(prefers-reduced-motion:reduce){.acct{animation:none}}
+</style>
+<script>
+/* One quiet prompt, 30 seconds in, never again once dismissed. Remembered on this device only. */
+(()=>{const k='wz_acct_dismissed',a=document.getElementById('acct');let off=false;try{off=!!localStorage.getItem(k)}catch(e){}
+if(off)return;setTimeout(()=>{a.hidden=false},30000);
+document.getElementById('acctX').onclick=()=>{a.hidden=true;try{localStorage.setItem(k,'1')}catch(e){}}})();
+</script>
 </body>
 </html>
