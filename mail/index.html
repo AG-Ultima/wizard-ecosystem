@@ -445,6 +445,73 @@
         }
 
         .email-item{scroll-margin-top:40px;scroll-margin-bottom:8px}
+
+        /* ---------- v3: speed, phone reader, touch targets ---------- */
+        .email-item { content-visibility: auto; contain-intrinsic-size: auto 64px; }
+        body.compact .email-item { contain-intrinsic-size: auto 48px; }
+        .dock-actions, .more-btn { display: none; }
+        #close-settings { background: linear-gradient(135deg, var(--gold), var(--gold-deep)); color: var(--ink); border: none; font-weight: 600; }
+        #close-settings:hover { color: var(--ink); box-shadow: 0 4px 18px rgba(var(--gold-rgb),0.35); }
+        @media (max-width: 900px) {
+            body.reading .toolbar { display: none; }              /* the reader gets the whole screen */
+            body.reading .fab { display: none !important; }
+            .view-header { padding: calc(8px + env(safe-area-inset-top)) 12px 10px; }
+            .view-topbar { flex-wrap: nowrap; margin-bottom: 8px; }
+            .view-actions { margin-left: auto; flex-wrap: nowrap; }
+            .view-actions [data-act="reply"], .view-actions [data-act="replyall"], .view-actions [data-act="forward"],
+            .view-actions [data-act="aidraft"], .view-actions [data-act="unread"], .view-actions [data-act="spam"] { display: none; }
+            .more-btn { display: inline-flex; }
+            .sender-name .sender-addr { display: block; margin-left: 0; overflow-wrap: anywhere; }
+            .reply-row { display: none; }                          /* replaced by the bottom bar */
+            .dock-actions { display: flex; gap: 8px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); }
+            .dock-actions .action-btn { flex: none; justify-content: center; }
+            .dock-actions .action-btn.primary { flex: 1; }
+            .ai-dock:not(.open) .ai-chips, .ai-dock:not(.open) .ai-bar, .ai-dock:not(.open) .ai-response { display: none; }
+            .ai-dock.open .dock-actions { border-top: 1px solid var(--border); }
+            #dock-ai[aria-expanded="true"] { background: var(--gold-dim); color: var(--gold-light); border-color: var(--border-strong); }
+        }
+        @media (pointer: coarse) {
+            .icon-btn, .icon-btn.sm { width: 44px; height: 44px; }
+            .action-btn { min-height: 44px; padding: 8px 16px; }
+            .action-btn.icon { min-width: 44px; padding: 8px; justify-content: center; }
+            .pill-filter { padding: 11px 16px; font-size: 13px; }
+            .email-star { width: 44px; height: 44px; }
+            .chip { padding: 11px 16px; font-size: 13px; }
+            .details-toggle { padding: 12px 10px; }
+            .att-chip { min-height: 44px; }
+            .fmt-btn { min-width: 40px; height: 40px; }
+            .tmsg-head { padding: 12px; }
+            .tmsg-remote button { padding: 8px 14px; }
+            .dock-btns .mini-btn { width: 44px; height: 44px; }
+            .dock-head { padding-top: calc(4px + env(safe-area-inset-top)); padding-bottom: 4px; }
+            .send-btn { min-height: 44px; padding: 10px 26px; }
+            #compose-ai-btn, .ai-btn { min-height: 44px; }
+            .font-select { min-height: 40px; padding: 6px 10px; }
+            .rcpt-extra { min-height: 40px; padding: 8px 10px; }
+        }
+        .thread-count { margin: 0 auto 0 6px; padding: 0 6px; border-radius: 100px; font-size: 10.5px; font-weight: 700; line-height: 17px; color: var(--gold-light); background: rgba(var(--gold-rgb),0.14); border: 1px solid var(--border); flex: none; align-self: center; }
+        .email-view.threaded .sender-row, .email-view.threaded #att-row, .email-view.threaded #body-host, .email-view.threaded #remote-banner { display: none !important; }
+        .thread-stack { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+        .thread-stack:empty { display: none; }
+        .thread-meta { font-size: 12px; color: var(--muted); padding: 0 2px 2px; }
+        .tmsg { border: 1px solid var(--border); border-radius: 14px; background: rgba(255,255,255,0.02); overflow: hidden; transition: border-color .15s, background .15s; }
+        .tmsg.open { border-color: var(--border-strong); background: rgba(255,255,255,0.035); }
+        .tmsg-head { display: flex; gap: 10px; align-items: center; padding: 10px 12px; cursor: pointer; }
+        .tmsg-head:hover, .tmsg-head:focus-visible { background: rgba(var(--gold-rgb),0.06); outline: none; }
+        .tmsg-head .avatar { width: 32px; height: 32px; font-size: 12.5px; }
+        .tmsg-who { min-width: 0; flex: 1; }
+        .tmsg-name { font-size: 13px; font-weight: 600; color: var(--silver-dim); }
+        .tmsg.unread .tmsg-name { color: var(--gold-light); font-weight: 700; }
+        .tmsg-snip { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tmsg.open .tmsg-snip { display: none; }
+        .tmsg-date { font-size: 11.5px; color: var(--muted); flex: none; }
+        .tmsg-open { padding: 0 12px 12px; }
+        .tmsg-open:empty { display: none; }
+        .tmsg-meta { font-size: 12px; color: var(--muted); margin: -4px 0 8px 42px; }
+        .tmsg-remote { display: flex; align-items: center; gap: 10px; justify-content: space-between; flex-wrap: wrap; background: rgba(251,191,36,0.07); border: 1px solid rgba(251,191,36,0.25); border-radius: 12px; padding: 6px 12px; font-size: 12px; color: var(--warning); margin-bottom: 10px; }
+        .tmsg-remote button { background: none; border: 1px solid rgba(251,191,36,0.4); border-radius: 100px; padding: 2px 12px; font-size: 12px; color: var(--warning); }
+        .tmsg-atts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .tmsg-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
         body.lite #starfield, body.lite .amb { display: none; }
         body.lite *, body.lite *::before, body.lite *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
         body.lite .sidebar, body.lite .toolbar { background: var(--ink-2); }
@@ -564,6 +631,7 @@
                                     <button class="action-btn icon" data-act="spam" aria-label="Report spam" title="Report spam (!)"><span class="ic" data-icon="spam"></span></button>
                                     <button class="action-btn icon" data-act="inbox" aria-label="Move to inbox" title="Move to inbox" hidden><span class="ic" data-icon="inbox"></span></button>
                                     <button class="action-btn icon danger" data-act="delete" aria-label="Delete" title="Delete (#)"><span class="ic" data-icon="trash"></span></button>
+                                    <button class="action-btn icon more-btn" data-act="more" aria-label="More actions" title="More actions"><span aria-hidden="true" style="font-size:18px;line-height:1;">&#8943;</span></button>
                                 </div>
                             </div>
                             <h2 class="email-subject-lg" id="email-subject"></h2>
@@ -582,6 +650,7 @@
                                 <span>Remote images are blocked to protect your privacy.</span>
                                 <span class="btns"><button id="load-images">Load images</button><button id="trust-sender">Always from this sender</button></span>
                             </div>
+                            <div id="thread-stack" class="thread-stack"></div>
                             <div id="att-row" class="att-row"></div>
                             <div id="body-host"></div>
                             <div class="reply-row">
@@ -601,6 +670,12 @@
                             <div class="ai-bar">
                                 <input type="text" id="ai-question" class="ai-input" placeholder="Ask the wizard about this email…" aria-label="Ask about this email">
                                 <button id="ai-ask-btn" class="ai-btn">Ask</button>
+                            </div>
+                            <div class="dock-actions">
+                                <button class="action-btn primary" data-act="reply" title="Reply"><span class="ic" data-icon="reply"></span><span class="lbl">Reply</span></button>
+                                <button class="action-btn icon" data-act="replyall" aria-label="Reply all" title="Reply all"><span class="ic" data-icon="replyall"></span></button>
+                                <button class="action-btn icon" data-act="forward" aria-label="Forward" title="Forward"><span class="ic" data-icon="forward"></span></button>
+                                <button class="action-btn icon" id="dock-ai" aria-label="Ask the wizard" aria-expanded="false" title="Ask the wizard"><span class="ic" data-icon="sparkle"></span></button>
                             </div>
                         </div>
                     </div>
@@ -728,6 +803,8 @@
                 <select id="set-accent" aria-label="Accent colour"><option value="gold">Wizard gold</option><option value="violet">Arcane violet</option><option value="emerald">Emerald</option><option value="rose">Rose</option><option value="azure">Azure</option></select></div>
             <div class="set-row"><div><div class="l">Reduce effects</div><div class="d">Turns off the starfield and blur for speed</div></div>
                 <select id="set-lite" aria-label="Reduce effects"><option value="0">Off</option><option value="1">On</option></select></div>
+            <div class="set-row"><div><div class="l">Group conversations</div><div class="d">Show replies together as one conversation</div></div>
+                <select id="set-threads" aria-label="Group conversations"><option value="1">On</option><option value="0">Off</option></select></div>
             <div class="set-row"><div><div class="l">Desktop notifications</div><div class="d" id="set-notif-d">New mail alerts while this tab is open</div></div>
                 <button class="pill-btn" style="margin:0;" id="set-notif">Enable</button></div>
             <div class="set-block">
@@ -913,7 +990,7 @@
             set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
             del(k) { try { localStorage.removeItem(k); } catch (e) {} }
         };
-        const settings = Object.assign({ density: 'comfortable', undoSend: 8000, signature: '', accent: 'gold', lite: false }, store.get(LS.settings, {}));
+        const settings = Object.assign({ density: 'comfortable', undoSend: 8000, signature: '', accent: 'gold', lite: (navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 2, threads: true }, store.get(LS.settings, {}));
         const ACCENTS = { gold: ['201,168,76', '#c9a84c', '#e8c97a', '#a8751e'], violet: ['167,139,250', '#a78bfa', '#c4b5fd', '#6d4bd1'], emerald: ['52,211,153', '#34d399', '#86efac', '#0f8a5f'], rose: ['244,114,182', '#f472b6', '#f9a8d4', '#be185d'], azure: ['96,165,250', '#60a5fa', '#93c5fd', '#1d4ed8'] };
         function applySettings() {
             document.body.classList.toggle('compact', settings.density === 'compact');
@@ -1051,6 +1128,7 @@
         let inboxUnread = 0, histPushed = false, suppressClick = false;
         const listCache = new Map();
         const bodyCache = makeLRU(40), inflight = new Map(), queued = new Map();
+        const threadCache = makeLRU(20), threadInflight = new Map();
         let fetchActive = 0;
         const seenIds = new Set(), knownIds = new Set();
         let inboxPrimed = false;
@@ -1074,12 +1152,67 @@
         const rowEl = id => $('email-list').querySelector('[data-id="' + CSS.escape(String(id)) + '"]');
         const isMobileLayout = () => window.matchMedia('(max-width: 900px)').matches;
         const canNotify = () => 'Notification' in window;
-        function vis() {
-            if (filter === 'unread') return currentEmails.filter(e => e.unread);
-            if (filter === 'starred') return currentEmails.filter(e => e.is_starred);
-            return currentEmails;
+        // Conversations: the list stays one-entry-per-message underneath; vis() returns one head (newest message) per thread.
+        const groupOn = () => settings.threads !== false && currentFolder !== 'DRAFTS';
+        let tinfo = new Map(), tHead = new Map();
+        function buildThreads() {
+            const by = new Map(), heads = [];
+            tinfo = new Map(); tHead = new Map();
+            for (const e of currentEmails) {
+                const k = e.thread || ('m' + e.id);
+                let t = by.get(k);
+                if (!t) { t = { head: e, ids: [], unread: 0, starred: 0, from: [] }; by.set(k, t); heads.push(e); tinfo.set(e.id, t); }
+                t.ids.push(e.id); tHead.set(e.id, t.head.id); t.from.push(e.from);
+                if (e.unread) t.unread++;
+                if (e.is_starred) t.starred++;
+            }
+            return heads;
         }
-        function visibleFor(folder, list) { return list.filter(e => !pendingDel.has(folder + ':' + e.id)); }
+        function vis() {
+            if (!groupOn()) {
+                tinfo = new Map(); tHead = new Map();
+                if (filter === 'unread') return currentEmails.filter(e => e.unread);
+                if (filter === 'starred') return currentEmails.filter(e => e.is_starred);
+                return currentEmails;
+            }
+            let hs = buildThreads();
+            if (filter === 'unread') hs = hs.filter(h => tinfo.get(h.id).unread > 0);
+            else if (filter === 'starred') hs = hs.filter(h => tinfo.get(h.id).starred > 0);
+            return hs;
+        }
+        function expandIds(ids) {
+            if (!groupOn()) return ids.slice();
+            vis();
+            const out = new Set();
+            for (const id of ids) { const t = tinfo.get(tHead.get(id) || id); if (t) t.ids.forEach(x => out.add(x)); else out.add(id); }
+            return [...out];
+        }
+        function participants(t) {
+            const seen = new Set(), names = [];
+            for (let i = t.from.length - 1; i >= 0; i--) {
+                const p = parseAddr(t.from[i]), k = (p.email || p.name).toLowerCase();
+                if (seen.has(k)) continue; seen.add(k);
+                names.push(k === myEmail ? 'me' : (p.name || p.email));
+            }
+            return names.length <= 3 ? names.join(', ') : names[0] + ' … ' + names.slice(-2).join(', ');
+        }
+        function wantsThread(id) {
+            if (!groupOn()) return false;
+            const em = currentEmails.find(e => e.id === id), t = tinfo.get(id);
+            return !!(em && ((t && t.ids.length > 1) || em.reply));
+        }
+        function fetchThread(id, folder, prio) {
+            const key = bk(id, folder), hit = threadCache.get(key);
+            if (hit && Date.now() - hit.t < 60000) return Promise.resolve({ ok: true, data: hit.data });
+            if (threadInflight.has(key)) return threadInflight.get(key);
+            const p = api('/api/mail/thread/' + id + '?folder=' + encodeURIComponent(folder), { quiet: !prio }).then(r => {
+                if (r.ok) threadCache.set(key, { t: Date.now(), data: r.data });
+                threadInflight.delete(key); return r;
+            });
+            threadInflight.set(key, p); return p;
+        }
+        function prefetchRow(id) { if (wantsThread(id)) fetchThread(id, currentFolder, false); else fetchBody(id, currentFolder, false); }
+                function visibleFor(folder, list) { return list.filter(e => !pendingDel.has(folder + ':' + e.id)); }
         function invalidateCache(folder) { for (const k of [...listCache.keys()]) if (k.startsWith(folder + '|')) listCache.delete(k); }
         function syncCache() {
             listCache.set(cacheKey(), { emails: currentEmails.slice(), hasMore });
@@ -1089,7 +1222,7 @@
             store.set(LS.inbox, { acct: myEmail, ts: Date.now(), hasMore, emails: currentEmails.slice(0, 50).map(e => ({ id: e.id, from: e.from, subject: e.subject, date: e.date, is_starred: e.is_starred, is_read: e.is_read, unread: e.unread, folder: e.folder })) });
         }
         function resetAccountState() {
-            listCache.clear(); bodyCache.clear(); knownIds.clear(); seenIds.clear(); contacts.clear();
+            listCache.clear(); bodyCache.clear(); threadCache.clear(); knownIds.clear(); seenIds.clear(); contacts.clear();
             inboxPrimed = false; currentEmails = []; inboxUnread = 0; selected.clear(); cursorId = null;
             store.del(LS.inbox); store.del(LS.contacts); store.del(LS.draft);
             updateBadges();
@@ -1142,7 +1275,7 @@
             $('list-count').textContent = '';
         }
         async function checkConnection() {
-            const r = await api('/api/mail/status');
+            const r = await (early && early.status ? takeEarly('status') : api('/api/mail/status'));
             if (r.ok && r.data.connected) {
                 const em = (r.data.email || '').toLowerCase();
                 if (myEmail && myEmail !== em) resetAccountState();
@@ -1152,7 +1285,7 @@
                 $('connection-status').innerHTML = '<div class="connected-badge" title="' + esc(r.data.email) + '"><span class="status-dot"></span><span class="addr">' + esc(r.data.email) + '</span><button class="link-btn" id="disconnect-btn">Disconnect</button></div>';
                 $('disconnect-btn').onclick = disconnect;
                 offerDraft();
-                await loadEmails();
+                await loadEmails({ early: true });
             } else showConnectPrompt();
         }
         async function connectEmail() {
@@ -1196,7 +1329,7 @@
             if (!silent) $('refresh-btn').classList.add('spinning');
             const qs = new URLSearchParams({ folder, page: String(nextPage) });
             if (query) qs.set('q', query);
-            const r = await api('/api/mail/emails?' + qs.toString(), { quiet: silent });
+            const r = await ((o.early && early && early.list && folder === 'INBOX' && !query && !append) ? takeEarly('list') : api('/api/mail/emails?' + qs.toString(), { quiet: silent }));
             if (append) loadingMore = false;
             $('refresh-btn').classList.remove('spinning');
             if (seq !== loadSeq) return; // a newer request superseded this one
@@ -1242,18 +1375,20 @@
         }
         function rowHtml(e, i) {
             const a = parseAddr(e.from), sel = selected.has(e.id), isNew = !seenIds.has(fk(e.id));
-            const cls = ['email-item', e.unread ? 'unread' : '', sel ? 'selected' : '', openMsg && openMsg.id === e.id ? 'open' : '', cursorId === e.id ? 'cursor' : '', isNew ? 'enter' : ''].filter(Boolean).join(' ');
+            const ti = tinfo.get(e.id), unread = ti ? ti.unread > 0 : e.unread, starred = ti ? ti.starred > 0 : e.is_starred;
+            const multi = ti && ti.ids.length > 1, who = multi ? participants(ti) : a.name;
+            const cls = ['email-item', unread ? 'unread' : '', sel ? 'selected' : '', openMsg && openMsg.id === e.id ? 'open' : '', cursorId === e.id ? 'cursor' : '', isNew ? 'enter' : ''].filter(Boolean).join(' ');
             return '<div class="' + cls + '"' + (isNew ? ' style="--i:' + Math.min(i || 0, 14) + '"' : '') + ' data-id="' + esc(e.id) + '" role="listitem" tabindex="0">' +
                 '<input type="checkbox" class="email-checkbox" aria-label="Select message"' + (sel ? ' checked' : '') + '>' +
                 avatarHtml(a.name) +
-                '<div class="row-main"><div class="row-top"><span class="email-from">' + esc(a.name) + '</span><span class="email-date">' + esc(formatDate(e.date)) + '</span></div>' +
+                '<div class="row-main"><div class="row-top"><span class="email-from">' + esc(who) + '</span>' + (multi ? '<span class="thread-count" title="' + ti.ids.length + ' messages">' + ti.ids.length + '</span>' : '') + '<span class="email-date">' + esc(formatDate(e.date)) + '</span></div>' +
                 '<div class="email-subject">' + esc(e.subject) + '</div></div>' +
-                '<button class="email-star' + (e.is_starred ? ' starred' : '') + '" aria-label="' + (e.is_starred ? 'Unstar' : 'Star') + '">' + icon('star') + '</button>' +
-                '<div class="row-hover"><button class="mini-btn" data-row="read" aria-label="' + (e.unread ? 'Mark as read' : 'Mark as unread') + '" title="' + (e.unread ? 'Mark as read' : 'Mark as unread') + '">' + icon('mail') + '</button>' +
+                '<button class="email-star' + (starred ? ' starred' : '') + '" aria-label="' + (starred ? 'Unstar' : 'Star') + '">' + icon('star') + '</button>' +
+                '<div class="row-hover"><button class="mini-btn" data-row="read" aria-label="' + (unread ? 'Mark as read' : 'Mark as unread') + '" title="' + (unread ? 'Mark as read' : 'Mark as unread') + '">' + icon('mail') + '</button>' +
                 '<button class="mini-btn" data-row="move" aria-label="' + (OUT() ? 'Move to inbox' : 'Archive') + '" title="' + (OUT() ? 'Move to inbox' : 'Archive') + '">' + icon(OUT() ? 'inbox' : 'archive') + '</button>' +
                 '<button class="mini-btn danger" data-row="del" aria-label="Delete" title="Delete">' + icon('trash') + '</button></div></div>';
         }
-        function renderList() {
+                function renderList() {
             const el = $('email-list'), list = vis();
             updateCount();
             if (!list.length) { el.innerHTML = emptyState(); return; }
@@ -1271,10 +1406,12 @@
         }
         function updateCount() {
             const n = vis().length;
-            $('list-count').textContent = n ? n + (hasMore && filter === 'all' ? '+' : '') + (n === 1 ? ' message' : ' messages') : '';
+            const word = groupOn() ? 'conversation' : 'message';
+            $('list-count').textContent = n ? n + (hasMore && filter === 'all' ? '+' : '') + ' ' + word + (n === 1 ? '' : 's') : '';
         }
         function refreshRow(id) {
-            const em = currentEmails.find(x => x.id === id), row = rowEl(id);
+            vis();
+            const hid = tHead.get(id) || id, em = currentEmails.find(x => x.id === hid), row = rowEl(hid);
             if (em && row) row.outerHTML = rowHtml(em);
         }
         let io = null;
@@ -1286,7 +1423,10 @@
             io.observe(b);
         }
         function recountUnread() {
-            if (currentFolder === 'INBOX' && !currentQuery) inboxUnread = currentEmails.filter(e => e.unread).length;
+            if (currentFolder === 'INBOX' && !currentQuery) {
+                if (groupOn()) { vis(); inboxUnread = [...tinfo.values()].filter(t => t.unread > 0).length; }
+                else inboxUnread = currentEmails.filter(e => e.unread).length;
+            }
             updateBadges();
         }
         function updateBadges() {
@@ -1315,19 +1455,26 @@
         // ---------- read / star ----------
         function syncReaderStar() {
             if (!openMsg) return;
-            const em = currentEmails.find(x => x.id === openMsg.id), on = !!(em && em.is_starred), b = $('star-current');
+            vis();
+            const em = currentEmails.find(x => x.id === openMsg.id), t = tinfo.get(tHead.get(openMsg.id) || openMsg.id), on = t ? t.starred > 0 : !!(em && em.is_starred), b = $('star-current');
             b.classList.toggle('starred', on); b.setAttribute('aria-label', on ? 'Unstar' : 'Star');
         }
         async function toggleStar(id) {
-            const em = currentEmails.find(x => x.id === id);
-            if (!em) return;
-            const next = !em.is_starred, folder = currentFolder;
-            em.is_starred = next; refreshRow(id); syncReaderStar();
-            if (next) { const b = rowEl(id) && rowEl(id).querySelector('.email-star'); if (b) b.classList.add('pop'); }
-            const r = await api('/api/mail/star/' + id + '?folder=' + encodeURIComponent(folder), { method: 'POST', json: { starred: next } });
-            if (!r.ok) { em.is_starred = !next; refreshRow(id); syncReaderStar(); toast('Could not update star', 'err'); return; }
+            vis();
+            const hid = tHead.get(id) || id, t = tinfo.get(hid);
+            const members = (t ? t.ids : [hid]).map(m => currentEmails.find(e => e.id === m)).filter(Boolean);
+            if (!members.length) return;
+            const starredMembers = members.filter(e => e.is_starred);
+            const next = !starredMembers.length, folder = currentFolder;
+            const targets = next ? [members.find(e => e.id === hid) || members[0]] : starredMembers;
+            targets.forEach(e => { e.is_starred = next; });
+            refreshRow(hid); syncReaderStar();
+            if (next) { const b = rowEl(hid) && rowEl(hid).querySelector('.email-star'); if (b) b.classList.add('pop'); }
+            const r = await api('/api/mail/batch', { method: 'POST', json: { action: next ? 'star' : 'unstar', ids: targets.map(e => e.id), folder } });
+            if (!r.ok) { targets.forEach(e => { e.is_starred = !next; }); refreshRow(hid); syncReaderStar(); toast('Could not update star', 'err'); return; }
             if (folder === 'STARRED' && !next && currentFolder === 'STARRED') {
-                currentEmails = currentEmails.filter(x => x.id !== id); selected.delete(id); renderList(); updateBatchBar();
+                const gone = new Set(targets.map(e => e.id));
+                currentEmails = currentEmails.filter(x => !gone.has(x.id)); gone.forEach(g => selected.delete(g)); renderList(); updateBatchBar();
             }
             syncCache();
         }
@@ -1343,28 +1490,36 @@
             }
             syncCache(); toast('Starred');
         }
-        function setRead(id, read, quiet) {
-            const em = currentEmails.find(x => x.id === id);
-            if (!em || em.unread === !read) return;
-            em.unread = !read; em.is_read = read; refreshRow(id); recountUnread(); syncCache();
-            api('/api/mail/read/' + id + '?folder=' + encodeURIComponent(currentFolder), { method: 'POST', json: { read }, quiet: true }).then(r => {
-                if (!r.ok) { em.unread = read; em.is_read = !read; refreshRow(id); recountUnread(); if (!quiet) toast('Could not update read state', 'err'); }
-            });
-        }
-        function toggleRead(id) { const em = currentEmails.find(x => x.id === id); if (em) setRead(id, em.unread); }
-        function markUnread(id) { setRead(id, false); if (openMsg && openMsg.id === id) closeReader(); toast('Marked as unread'); }
-        async function batchRead() {
-            const ids = [...selected]; if (!ids.length) return;
-            const anyUnread = ids.some(id => { const e = currentEmails.find(x => x.id === id); return e && e.unread; });
-            const folder = currentFolder, prev = new Map();
-            ids.forEach(id => { const em = currentEmails.find(x => x.id === id); if (em) { prev.set(id, em.unread); em.unread = !anyUnread; em.is_read = anyUnread; } });
-            recountUnread(); renderList(); updateBatchBar();
-            const r = await api('/api/mail/batch', { method: 'POST', json: { action: anyUnread ? 'read' : 'unread', ids: ids.slice(0, 200), folder } });
+        async function setReadMany(ids, read, quiet) {
+            const folder = currentFolder;
+            const changed = [...new Set(ids)].map(id => currentEmails.find(x => x.id === id)).filter(em => em && em.unread === read);
+            if (!changed.length) return true;
+            const paint = () => { if (changed.length > 3) { renderList(); updateBatchBar(); } else changed.forEach(em => refreshRow(em.id)); };
+            changed.forEach(em => { em.unread = !read; em.is_read = read; });
+            recountUnread(); syncCache(); paint();
+            const r = await api('/api/mail/batch', { method: 'POST', json: { action: read ? 'read' : 'unread', ids: changed.map(e => e.id).slice(0, 200), folder }, quiet: true });
             if (!r.ok) {
-                prev.forEach((v, id) => { const em = currentEmails.find(x => x.id === id); if (em) { em.unread = v; em.is_read = !v; } });
-                recountUnread(); renderList(); updateBatchBar(); toast('Could not update messages', 'err'); return;
+                changed.forEach(em => { em.unread = read; em.is_read = !read; });
+                recountUnread(); syncCache(); paint();
+                if (!quiet) toast('Could not update read state', 'err');
+                return false;
             }
-            syncCache(); toast(anyUnread ? 'Marked as read' : 'Marked as unread');
+            return true;
+        }
+        function setRead(id, read, quiet) { vis(); return setReadMany(read ? expandIds([id]) : [tHead.get(id) || id], read, quiet); }
+        function toggleRead(id) {
+            vis();
+            const hid = tHead.get(id) || id, t = tinfo.get(hid), em = currentEmails.find(x => x.id === hid);
+            if (!em) return;
+            if (t ? t.unread > 0 : em.unread) setReadMany(t ? t.ids : [hid], true); else setReadMany([hid], false);
+        }
+        function markUnread(id) { vis(); setReadMany([tHead.get(id) || id], false); if (openMsg && openMsg.id === id) closeReader(); toast('Marked as unread'); }
+        async function batchRead() {
+            const heads = [...selected]; if (!heads.length) return;
+            const members = expandIds(heads);
+            const anyUnread = members.some(id => { const e = currentEmails.find(x => x.id === id); return e && e.unread; });
+            if (anyUnread) await setReadMany(members, true); else await setReadMany(heads, false);
+            toast(anyUnread ? 'Marked as read' : 'Marked as unread');
         }
 
         // ---------- delete (with undo) ----------
@@ -1378,6 +1533,7 @@
         function queueDelete(ids) { queueAction(ids, 'delete'); }
         function queueAction(ids, kind) {
             if (!ids.length) return;
+            ids = expandIds(ids);
             const folder = currentFolder, idset = new Set(ids);
             const items = currentEmails.filter(e => idset.has(e.id));
             if (!items.length) return;
@@ -1393,10 +1549,10 @@
             syncCache(); recountUnread(); updateBatchBar();
             setTimeout(() => { if (currentFolder === folder) renderList(); }, 200);
             if (openGone) { if (nextId) openEmail(nextId); else closeReader(); }
-            const n = items.length;
+            const n = groupOn() ? new Set(items.map(e => e.thread || e.id)).size : items.length, unit = groupOn() ? 'conversation' : 'message';
             const ms = permanent ? 3500 : UNDO_DELETE_MS;
             batch.timer = setTimeout(() => commitDelete(batch), ms);
-            const label = permanent ? (n > 1 ? n + ' messages deleted' : 'Message deleted') : (n > 1 ? n + ' messages ' + ACTION_TEXT[kind][1] : ACTION_TEXT[kind][0]);
+            const label = permanent ? (n > 1 ? n + ' ' + unit + 's deleted' : (groupOn() ? 'Conversation deleted' : 'Message deleted')) : (n > 1 ? n + ' ' + unit + 's ' + ACTION_TEXT[kind][1] : ACTION_TEXT[kind][0]);
             showSnack(label, 'Undo', () => undoDelete(batch), ms);
         }
         async function commitDelete(batch) {
@@ -1452,16 +1608,16 @@
         function prefetchNeighbors(id) {
             const list = vis(), i = list.findIndex(e => e.id === id);
             if (i < 0) return;
-            [list[i + 1], list[i + 2], list[i - 1]].forEach(e => { if (e) fetchBody(e.id, currentFolder, false); });
+            [list[i + 1], list[i + 2], list[i - 1]].forEach(e => { if (e && !wantsThread(e.id)) fetchBody(e.id, currentFolder, false); });
         }
 
         // ---------- reader ----------
         function closeReader(fromPop) {
             openMsg = null; openSeq++;
-            $('content').classList.remove('open');
+            $('content').classList.remove('open'); document.body.classList.remove('reading');
             $('email-view').classList.remove('show');
             $('reader-empty').style.display = '';
-            $('body-host').innerHTML = '';
+            $('body-host').innerHTML = ''; $('thread-stack').replaceChildren(); $('email-view').classList.remove('threaded');
             document.querySelectorAll('.email-item.open').forEach(r => r.classList.remove('open'));
             if (histPushed) { histPushed = false; if (!fromPop) { try { history.back(); } catch (e) {} } }
         }
@@ -1482,11 +1638,8 @@
         }
         // Message bodies render inside a sandboxed iframe: no scripts, no remote loads (CSP), links open in a new tab.
         // The sanitizer is a second layer, not the only one.
-        function renderBody(html, allowRemote) {
-            const clean = sanitize(html, {});
-            if (openMsg) openMsg.bodyClean = clean;
-            const hasRemote = /(src|background)\s*=\s*["']?https?:|url\(\s*["']?https?:/i.test(clean);
-            $('remote-banner').style.display = (hasRemote && !allowRemote) ? 'flex' : 'none';
+        const remoteIn = clean => /(src|background)\s*=\s*["']?https?:|url\(\s*["']?https?:/i.test(clean);
+        function buildFrame(clean, allowRemote) {
             const csp = "default-src 'none'; img-src data: " + (allowRemote ? 'https: http:' : '') + "; style-src 'unsafe-inline'; form-action 'none'";
             const css = 'body{margin:0;padding:18px 20px;font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1c1b2e;background:#fff;overflow-wrap:anywhere}' +
                 'img{max-width:100%;height:auto}a{color:#5b3fa8}blockquote{border-left:3px solid #c9a84c;margin:12px 0;padding-left:12px;color:#555}pre{white-space:pre-wrap}table{max-width:100%}';
@@ -1502,7 +1655,13 @@
                 } catch (e) {}
             };
             f.srcdoc = doc;
-            $('body-host').replaceChildren(f);
+            return f;
+        }
+        function renderBody(html, allowRemote) {
+            const clean = sanitize(html, {});
+            if (openMsg) openMsg.bodyClean = clean;
+            $('remote-banner').style.display = (remoteIn(clean) && !allowRemote) ? 'flex' : 'none';
+            $('body-host').replaceChildren(buildFrame(clean, allowRemote));
         }
         function attIcon(t) {
             t = t || '';
@@ -1513,11 +1672,11 @@
             const list = (openMsg && openMsg.attachments) || [];
             $('att-row').innerHTML = list.map(a => '<button class="att-chip" data-index="' + a.index + '" data-name="' + esc(a.filename) + '"><span aria-hidden="true">' + attIcon(a.content_type) + '</span><span class="name">' + esc(a.filename) + '</span><span class="size">' + fmtSize(a.size) + '</span></button>').join('');
         }
-        async function downloadAttachment(idx, name) {
+        async function downloadAttachment(idx, name, mid, mfolder) {
             if (!openMsg) return;
             busy(1);
             try {
-                const res = await fetch(API + '/api/mail/email/' + openMsg.id + '/attachment/' + idx + '?folder=' + encodeURIComponent(openMsg.folder), { credentials: 'include' });
+                const res = await fetch(API + '/api/mail/email/' + (mid || openMsg.id) + '/attachment/' + idx + '?folder=' + encodeURIComponent(mfolder || openMsg.folder), { credentials: 'include' });
                 if (!res.ok) { toast('Download failed', 'err'); return; }
                 const url = URL.createObjectURL(await res.blob());
                 const a = document.createElement('a'); a.href = url; a.download = name || 'attachment';
@@ -1534,28 +1693,112 @@
             renderBody(d.body || 'No content', trusted.has(parseAddr(openMsg.from).email.toLowerCase()));
             renderAttachments();
         }
+        function activateThreadMsg(i) {
+            const m = openMsg && openMsg.thread && openMsg.thread[i];
+            if (!m) return;
+            Object.assign(openMsg, { from: m.from, to: m.to || '', cc: m.cc || '', subject: m.subject || openMsg.subject, date: m.date,
+                message_id: m.message_id || '', references: m.references || '', bodyClean: m._clean || (m._clean = sanitize(m.body || '', {})) });
+        }
+        function tmsgEl(m, i, expanded) {
+            const a = parseAddr(m.from), mine = a.email.toLowerCase() === myEmail;
+            const el = document.createElement('div');
+            el.className = 'tmsg' + (m.is_read ? '' : ' unread'); el.dataset.i = i;
+            el.innerHTML = '<div class="tmsg-head" tabindex="0" role="button" aria-expanded="false">' + avatarHtml(a.name) +
+                '<div class="tmsg-who"><div class="tmsg-name">' + esc(mine ? 'Me' : a.name) + '</div><div class="tmsg-snip">' + esc(m.snippet || '') + '</div></div>' +
+                '<div class="tmsg-date">' + esc(formatDate(m.date)) + '</div></div><div class="tmsg-open"></div>';
+            if (expanded) fillTmsg(el, m);
+            return el;
+        }
+        function fillTmsg(card, m, forceRemote) {
+            const a = parseAddr(m.from), clean = m._clean || (m._clean = sanitize(m.body || '', {}));
+            const allow = !!forceRemote || trusted.has(a.email.toLowerCase());
+            const atts = (m.attachments || []).map(x => '<button class="att-chip" data-index="' + x.index + '" data-name="' + esc(x.filename) + '"><span aria-hidden="true">' + attIcon(x.content_type) + '</span><span class="name">' + esc(x.filename) + '</span><span class="size">' + fmtSize(x.size) + '</span></button>').join('');
+            card.querySelector('.tmsg-open').innerHTML =
+                '<div class="tmsg-meta">' + esc(toSummary(m.to, myEmail)) + ' · ' + esc(fullDate(m.date)) + '</div>' +
+                (remoteIn(clean) && !allow ? '<div class="tmsg-remote"><span>Remote images are blocked to protect your privacy.</span><button type="button" data-ta="images">Load images</button></div>' : '') +
+                '<div class="tmsg-frame"></div>' +
+                (atts ? '<div class="tmsg-atts">' + atts + '</div>' : '') +
+                '<div class="tmsg-actions"><button class="action-btn" data-ta="reply"><span class="ic" data-icon="reply"></span> Reply</button><button class="action-btn" data-ta="replyall"><span class="ic" data-icon="replyall"></span> Reply all</button><button class="action-btn" data-ta="forward"><span class="ic" data-icon="forward"></span> Forward</button></div>';
+            card.querySelector('.tmsg-frame').appendChild(buildFrame(clean, allow));
+            hydrateIcons(card);
+            card.classList.add('open'); card.querySelector('.tmsg-head').setAttribute('aria-expanded', 'true');
+        }
+        function toggleTmsg(card, m) {
+            if (card.classList.contains('open')) { card.querySelector('.tmsg-open').innerHTML = ''; card.classList.remove('open'); card.querySelector('.tmsg-head').setAttribute('aria-expanded', 'false'); }
+            else fillTmsg(card, m);
+        }
+        function applyThread(d) {
+            if (!openMsg) return;
+            const msgs = d.messages, last = msgs[msgs.length - 1];
+            openMsg.thread = msgs;
+            learn(msgs.flatMap(m => [m.from, m.to, m.cc]), 0.5);
+            activateThreadMsg(msgs.length - 1);
+            let budget = 6000; const parts = [];
+            for (let i = msgs.length - 1; i >= 0 && budget > 0; i--) {
+                const t = (msgs[i].text || '').slice(0, Math.min(1500, budget));
+                parts.unshift('From: ' + msgs[i].from + ' (' + msgs[i].date + ')\n' + t); budget -= t.length + 60;
+            }
+            openMsg.threadText = parts.join('\n\n---\n\n');
+            paintHeader();
+            const host = $('thread-stack'); host.replaceChildren();
+            const meta = document.createElement('div'); meta.className = 'thread-meta';
+            meta.textContent = msgs.length + ' messages in this conversation' + (d.truncated ? ' (showing the latest)' : '');
+            host.appendChild(meta);
+            const open = new Set([msgs.length - 1]);
+            msgs.forEach((m, i) => { if (!m.is_read && open.size < 6) open.add(i); });
+            msgs.forEach((m, i) => host.appendChild(tmsgEl(m, i, open.has(i))));
+            const lastCard = host.lastElementChild; if (lastCard && msgs.length > 1) { /* keep the newest in view */ lastCard.scrollIntoView({ block: 'nearest' }); }
+        }
+        function threadClick(e) {
+            if (!openMsg || !openMsg.thread) return;
+            const card = e.target.closest('.tmsg'); if (!card) return;
+            const i = Number(card.dataset.i), m = openMsg.thread[i]; if (!m) return;
+            const ta = e.target.closest('[data-ta]');
+            if (ta) {
+                const k = ta.dataset.ta;
+                if (k === 'images') { fillTmsg(card, m, true); return; }
+                activateThreadMsg(i);
+                if (k === 'reply') openReply(false); else if (k === 'replyall') openReply(true); else if (k === 'forward') openForward();
+                activateThreadMsg(openMsg.thread.length - 1);
+                return;
+            }
+            const att = e.target.closest('.att-chip[data-index]');
+            if (att) { downloadAttachment(att.dataset.index, att.dataset.name, m.id, m.folder); return; }
+            if (e.target.closest('.tmsg-head')) toggleTmsg(card, m);
+        }
         async function openEmail(id) {
             const em = currentEmails.find(e => e.id === id);
             if (!em) return;
             const seq = ++openSeq, folder = currentFolder;
             cursorId = id;
             openMsg = { id, folder, from: em.from, subject: em.subject, date: em.date, to: '', cc: '', message_id: '', references: '', bodyClean: '', attachments: [] };
-            if (em.unread) setRead(id, true, true);
+            setReadMany(expandIds([id]), true, true);
             document.querySelectorAll('.email-item.open,.email-item.cursor').forEach(r => r.classList.remove('open', 'cursor'));
             const row = rowEl(id); if (row) { row.classList.add('open', 'cursor'); row.scrollIntoView({ block: 'nearest' }); }
             paintHeader();
             $('details-box').hidden = true; $('details-toggle').setAttribute('aria-expanded', 'false');
-            $('att-row').innerHTML = ''; $('quick-replies').innerHTML = ''; $('ai-response-box').style.display = 'none'; $('remote-banner').style.display = 'none';
-            $('reader-empty').style.display = 'none'; $('email-view').classList.add('show'); $('content').classList.add('open');
+            $('att-row').innerHTML = ''; $('thread-stack').replaceChildren(); $('email-view').classList.remove('threaded'); $('quick-replies').innerHTML = ''; $('ai-response-box').style.display = 'none'; $('remote-banner').style.display = 'none';
+            $('reader-empty').style.display = 'none'; $('email-view').classList.add('show'); $('content').classList.add('open'); document.body.classList.add('reading'); { const d = document.querySelector('.ai-dock'); if (d) { d.classList.remove('open'); $('dock-ai').setAttribute('aria-expanded', 'false'); } }
             if (isMobileLayout() && !histPushed) { try { history.pushState({ wm: 1 }, ''); histPushed = true; } catch (e) {} }
-            const cached = bodyCache.get(bk(id, folder));
-            if (cached) applyBody(cached);
-            else {
-                $('body-host').innerHTML = '<div style="text-align:center;padding:40px;"><span class="spinner"></span></div>';
-                const r = await fetchBody(id, folder, true);
-                if (seq !== openSeq) return; // user opened something else meanwhile
-                if (!r.ok) { $('body-host').innerHTML = '<div class="state-box"><div class="big">⚠️</div><p>Failed to load this message.</p></div>'; return; }
-                applyBody(r.data);
+            let done = false;
+            if (wantsThread(id)) {
+                $('email-view').classList.add('threaded');
+                $('thread-stack').innerHTML = '<div style="text-align:center;padding:40px;"><span class="spinner"></span></div>';
+                const tr = await fetchThread(id, folder, true);
+                if (seq !== openSeq) return;
+                if (tr.ok && tr.data.messages && tr.data.messages.length > 1) { applyThread(tr.data); done = true; }
+                else { $('email-view').classList.remove('threaded'); $('thread-stack').replaceChildren(); }
+            }
+            if (!done) {
+                const cached = bodyCache.get(bk(id, folder));
+                if (cached) applyBody(cached);
+                else {
+                    $('body-host').innerHTML = '<div style="text-align:center;padding:40px;"><span class="spinner"></span></div>';
+                    const r = await fetchBody(id, folder, true);
+                    if (seq !== openSeq) return; // user opened something else meanwhile
+                    if (!r.ok) { $('body-host').innerHTML = '<div class="state-box"><div class="big">⚠️</div><p>Failed to load this message.</p></div>'; return; }
+                    applyBody(r.data);
+                }
             }
             prefetchNeighbors(id);
         }
@@ -1789,7 +2032,7 @@
         function getBodyText() {
             const f = $('body-host').querySelector('iframe');
             try { if (f && f.contentDocument && f.contentDocument.body) return f.contentDocument.body.innerText || ''; } catch (e) {}
-            return htmlToText(openMsg ? openMsg.bodyClean : '');
+            return openMsg ? (openMsg.threadText || htmlToText(openMsg.bodyClean)) : '';
         }
         async function askAI(preset) {
             const q = (typeof preset === 'string' ? preset : $('ai-question').value).trim();
@@ -2002,9 +2245,9 @@
         let hoverRow = null, hoverT = 0;
         $('email-list').addEventListener('mouseover', e => {
             const row = e.target.closest('.email-item'); if (!row || row === hoverRow) return;
-            hoverRow = row; clearTimeout(hoverT); hoverT = setTimeout(() => fetchBody(row.dataset.id, currentFolder, false), 140);
+            hoverRow = row; clearTimeout(hoverT); hoverT = setTimeout(() => prefetchRow(row.dataset.id), 140);
         });
-        $('email-list').addEventListener('touchstart', e => { const row = e.target.closest('.email-item'); if (row) fetchBody(row.dataset.id, currentFolder, false); }, { passive: true });
+        $('email-list').addEventListener('touchstart', e => { const row = e.target.closest('.email-item'); if (row) prefetchRow(row.dataset.id); }, { passive: true });
 
         $('select-all').addEventListener('change', e => {
             selected = e.target.checked ? new Set(vis().map(x => x.id)) : new Set();
@@ -2028,11 +2271,14 @@
         $('email-view').addEventListener('click', e => {
             const b = e.target.closest('[data-act]'); if (b && openMsg) {
                 const id = openMsg.id;
-                ({ reply: () => openReply(false), replyall: () => openReply(true), forward: openForward, star: () => toggleStar(id), unread: () => markUnread(id), delete: () => queueDelete([id]), archive: () => queueAction([id], 'archive'), spam: () => queueAction([id], 'spam'), inbox: () => queueAction([id], 'inbox'), aidraft: () => { aiReplyContext = true; $('ai-draft-result').style.display = 'none'; openModal('ai-draft-modal'); } })[b.dataset.act]();
+                ({ reply: () => openReply(false), replyall: () => openReply(true), forward: openForward, star: () => toggleStar(id), unread: () => markUnread(id), delete: () => queueDelete([id]), archive: () => queueAction([id], 'archive'), spam: () => queueAction([id], 'spam'), inbox: () => queueAction([id], 'inbox'), more: () => openPalette(), aidraft: () => { aiReplyContext = true; $('ai-draft-result').style.display = 'none'; openModal('ai-draft-modal'); } })[b.dataset.act]();
                 return;
             }
+            if (e.target.closest('#thread-stack')) { threadClick(e); return; }
             const att = e.target.closest('#att-row .att-chip'); if (att) downloadAttachment(att.dataset.index, att.dataset.name);
         });
+        $('dock-ai').onclick = () => { const d = document.querySelector('.ai-dock'), o = d.classList.toggle('open'); $('dock-ai').setAttribute('aria-expanded', String(o)); if (o) $('ai-question').focus(); };
+        $('thread-stack').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('tmsg-head')) { e.preventDefault(); e.target.click(); } });
         $('load-images').onclick = () => { if (openMsg) renderBody(openMsg.bodyClean, true); };
         $('trust-sender').onclick = () => {
             if (!openMsg) return;
@@ -2115,7 +2361,7 @@
 
         // settings
         $('settings-btn').onclick = () => {
-            $('set-density').value = settings.density; $('set-accent').value = settings.accent; $('set-lite').value = settings.lite ? '1' : '0'; $('set-undo').value = String(settings.undoSend); $('set-signature').value = settings.signature;
+            $('set-density').value = settings.density; $('set-accent').value = settings.accent; $('set-lite').value = settings.lite ? '1' : '0'; $('set-threads').value = settings.threads === false ? '0' : '1'; $('set-undo').value = String(settings.undoSend); $('set-signature').value = settings.signature;
             updateNotifUi(); closeSidebar(); openModal('settings-modal');
         };
         $('close-settings').onclick = () => closeModal('settings-modal');
@@ -2123,6 +2369,7 @@
         $('set-undo').onchange = e => { settings.undoSend = Number(e.target.value); saveSettings(); };
         $('set-accent').onchange = e => { settings.accent = e.target.value; saveSettings(); applySettings(); };
         $('set-lite').onchange = e => { settings.lite = e.target.value === '1'; saveSettings(); applySettings(); };
+        $('set-threads').onchange = e => { settings.threads = e.target.value === '1'; saveSettings(); closeReader(); selected.clear(); recountUnread(); renderList(); updateBatchBar(); };
         $('set-signature').addEventListener('input', debounce(e => { settings.signature = e.target.value; saveSettings(); }, 300));
         $('set-notif').onclick = enableNotifications;
         $('notif-btn').onclick = enableNotifications;
@@ -2292,7 +2539,12 @@
         })();
 
         // ---------- boot ----------
+        // Startup requests are fired together so auth, account status and the first inbox load overlap
+        // instead of queueing behind each other (three round trips become roughly one).
+        let early = null;
+        function takeEarly(k) { const p = early && early[k]; if (early) early[k] = null; return p; }
         function boot() {
+            early = { status: api('/api/mail/status', { quiet: true }), list: api('/api/mail/emails?folder=INBOX&page=0', { quiet: true }) };
             hydrateIcons(); applySettings(); updateActionUi(); netState(); updateNotifUi();
             $('palette-kbd').textContent = IS_MAC ? '⌘ K' : 'Ctrl K';
             $('help-mod').textContent = IS_MAC ? '⌘' : 'Ctrl'; $('help-mod2').textContent = IS_MAC ? '⌘' : 'Ctrl';
@@ -2305,7 +2557,7 @@
                 currentEmails = sortByDate(p.emails); hasMore = !!p.hasMore;
                 currentEmails.forEach(e => knownIds.add(e.id)); inboxPrimed = true;
                 listCache.set('INBOX|', { emails: currentEmails.slice(), hasMore });
-                inboxUnread = currentEmails.filter(e => e.unread).length;
+                recountUnread();
                 renderList(); updateBadges();
             }
             checkAuth();
