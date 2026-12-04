@@ -446,6 +446,28 @@
 
         .email-item{scroll-margin-top:40px;scroll-margin-bottom:8px}
 
+        /* ---------- v4: search operators, folder banners ---------- */
+        .search-wrap { position: relative; }
+        .search-hints { position: absolute; top: calc(100% + 8px); left: 0; right: 0; min-width: 280px; z-index: 95; background: var(--ink-2, #0d0a1a); border: 1px solid var(--border-strong); border-radius: 16px; padding: 12px 14px 12px; box-shadow: 0 18px 50px rgba(0,0,0,.55); color: var(--silver-dim); animation: fadeUp .18s var(--ease); }
+        .search-hints[hidden] { display: none; }
+        .sh-title { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+        .sh-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+        .sh-chips button { background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 100px; padding: 5px 12px; font-size: 12px; color: var(--silver-dim); }
+        .sh-chips button:hover, .sh-chips button:focus-visible { background: var(--gold-dim); border-color: var(--border-strong); color: var(--gold-light); outline: none; }
+        .sh-eg { margin-top: 10px; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+        .sh-eg code { color: var(--gold-light); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; }
+        .folder-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; font-size: 12.5px; color: var(--muted); background: rgba(var(--gold-rgb),0.05); border-bottom: 1px solid var(--border); }
+        .folder-banner button { background: none; border: 1px solid var(--border-strong); border-radius: 100px; padding: 5px 14px; font-size: 12px; color: var(--gold-light); white-space: nowrap; }
+        .folder-banner button:hover { background: var(--gold-dim); }
+        .folder-banner button:disabled { opacity: .5; }
+        .help-row .keys { flex-wrap: wrap; justify-content: flex-end; }
+        @media (max-width: 700px) {
+            .toolbar { position: relative; z-index: 60; }
+            .search-wrap { position: static; }
+            .search-hints { left: 12px; right: 12px; min-width: 0; top: calc(100% + 6px); }
+        }
+        @media (pointer: coarse) { .folder-banner button { min-height: 40px; padding: 8px 16px; } .sh-chips button { min-height: 40px; padding: 8px 14px; } }
+
         /* ---------- v3: speed, phone reader, touch targets ---------- */
         .email-item { content-visibility: auto; contain-intrinsic-size: auto 64px; }
         body.compact .email-item { contain-intrinsic-size: auto 48px; }
@@ -517,6 +539,111 @@
         body.lite .sidebar, body.lite .toolbar { background: var(--ink-2); }
         body.lite .logo-glyph, body.lite .state-box .big, body.lite .reader-empty .big { animation: none; }
 
+        /* ---------- v5: redesign — flat surfaces, sans titles, calmer gold ---------- */
+        :root { --ink:#0b0a14; --ink-2:#100e1c; --ink-3:#171428; --ink-4:#1e1a33; --border:rgba(255,255,255,0.07); --border-strong:rgba(var(--gold-rgb),0.45); --muted:rgba(212,208,232,0.52); --r:14px; }
+        body { background: var(--ink); letter-spacing: -0.003em; }
+        .sidebar { background: var(--ink-2); backdrop-filter: none; border-right: 1px solid var(--border); }
+        .toolbar, .view-header { background: var(--ink); backdrop-filter: none; }
+        .reader-empty h3 { font-family: 'DM Sans', system-ui, sans-serif; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+        .logo-name, .folder-title, .email-subject-lg, .state-box h3 { font-family: 'DM Sans', system-ui, sans-serif; letter-spacing: -0.02em; }
+        .logo-name { font-size: 19px; font-weight: 700; }
+        .folder-title { font-size: 21px; font-weight: 700; }
+        .email-subject-lg { font-size: 24px; font-weight: 650; line-height: 1.25; }
+        .compose-btn { border-radius: 16px; padding: 14px 16px; font-size: 14px; justify-content: flex-start; gap: 12px; box-shadow: 0 2px 10px rgba(var(--gold-rgb),0.22); }
+        .compose-btn:hover { transform: none; box-shadow: 0 4px 18px rgba(var(--gold-rgb),0.34); }
+        .folder-item { border-radius: 0 100px 100px 0; margin: 1px 0; padding: 9px 14px 9px 16px; border: 0; }
+        .folder-item:hover { background: rgba(255,255,255,0.05); }
+        .folder-item.active { background: var(--gold-dim); border: 0; box-shadow: inset 3px 0 0 var(--gold); }
+        .folder-item.active .folder-name { color: var(--gold-light); }
+        .folder-count { background: none; color: var(--gold-light); font-size: 12px; padding: 0; }
+        .search-wrap { background: var(--ink-3); border: 1px solid transparent; border-radius: 14px; padding: 10px 10px 10px 16px; }
+        .search-wrap:focus-within { background: var(--ink-4); border-color: var(--border-strong); box-shadow: 0 6px 24px rgba(0,0,0,.4); }
+        .list-pane { border-right: 1px solid var(--border); background: var(--ink); }
+        .pill-filter { border-radius: 8px; font-weight: 500; }
+        .pill-filter.active { background: var(--ink-4); color: var(--silver); border-color: transparent; }
+        .email-item { border-bottom: 1px solid rgba(255,255,255,0.045); }
+        .email-item.unread { background: transparent; }
+        .email-item.unread::before { left: 6px; width: 7px; height: 7px; margin-top: -3.5px; box-shadow: none; }
+        .email-item:hover { background: var(--ink-3); }
+        .email-item.open { background: var(--ink-4); box-shadow: inset 3px 0 0 var(--gold); }
+        .email-item.unread .email-from { color: var(--silver); font-weight: 700; }
+        .email-item.unread .email-subject { color: var(--silver); font-weight: 600; }
+        .avatar { border-radius: 12px; }
+        .folder-banner { background: var(--ink-3); border-radius: 12px; margin: 10px 12px; border: 1px solid var(--border); }
+        .search-hints, .modal, .palette { border-radius: 18px; }
+        .action-btn, .icon-btn { border-radius: 12px; }
+        .fab { border-radius: 18px; }
+        .reader-scroll { background: var(--ink); }
+        @media (max-width: 900px) { .compose-btn { justify-content: center; } .folder-item { border-radius: 100px; margin: 2px 8px; width: calc(100% - 16px); } }
+
+        /* ---------- v6: themes + motion ---------- */
+        .compose-btn, .fab { background-size: 200% 100%; background-image: linear-gradient(110deg, var(--gold-deep), var(--gold), var(--gold-light), var(--gold), var(--gold-deep)); transition: background-position .6s var(--ease), box-shadow .2s, transform .2s; }
+        .compose-btn:hover, .fab:hover { background-position: 100% 0; }
+        .email-item { transition: background .15s, transform .15s var(--ease); }
+        .avatar { background: linear-gradient(145deg, hsl(var(--h) 48% 30%), hsl(calc(var(--h) + 40) 50% 20%)); box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+        .folder-item .ic { transition: transform .2s var(--ease); } .folder-item:hover .ic { transform: scale(1.12); }
+        @keyframes auroraShift { 0%,100% { background-position: 0% 0%, 100% 0%, 50% 100%; } 50% { background-position: 20% 30%, 80% 20%, 40% 80%; } }
+
+        /* Aurora: glass panels floating over a drifting colour mesh */
+        body.theme-aurora { background: radial-gradient(60% 50% at 15% 10%, rgba(var(--gold-rgb),.28), transparent 70%), radial-gradient(55% 55% at 90% 5%, rgba(124,92,191,.38), transparent 70%), radial-gradient(60% 60% at 55% 105%, rgba(52,160,220,.26), transparent 70%), #07060f; background-size: 160% 160%, 160% 160%, 160% 160%; animation: auroraShift 24s ease-in-out infinite; }
+        body.theme-aurora.lite { animation: none; }
+        body.theme-aurora .sidebar, body.theme-aurora .toolbar, body.theme-aurora .list-pane, body.theme-aurora .view-header, body.theme-aurora .reader-scroll { background: rgba(16,13,32,0.52); backdrop-filter: blur(22px) saturate(1.4); border-color: rgba(255,255,255,0.09); }
+        body.theme-aurora.lite .sidebar, body.theme-aurora.lite .toolbar, body.theme-aurora.lite .list-pane, body.theme-aurora.lite .view-header, body.theme-aurora.lite .reader-scroll { background: rgba(16,13,32,0.86); backdrop-filter: none; }
+        body.theme-aurora .email-item:hover { background: rgba(255,255,255,0.07); }
+        body.theme-aurora .email-item.open { background: rgba(var(--gold-rgb),0.14); }
+        body.theme-aurora .search-wrap { background: rgba(255,255,255,0.07); }
+        body.theme-aurora .folder-banner { background: rgba(255,255,255,0.06); }
+
+        /* Paper: light theme */
+        body.theme-paper { --ink:#f6f4fb; --ink-2:#ffffff; --ink-3:#eeeaf7; --ink-4:#e4def2; --silver:#1d1a2e; --silver-dim:rgba(29,26,46,.74); --muted:rgba(29,26,46,.55); --border:rgba(29,26,46,.1); --border-strong:rgba(var(--gold-rgb),.7); --gold-dim:rgba(var(--gold-rgb),.16); --violet-dim:rgba(124,92,191,.14); color-scheme: light; }
+        body.theme-paper #starfield, body.theme-paper .amb { display: none; }
+        body.theme-paper .logo-name { background: none; -webkit-text-fill-color: var(--gold-deep); color: var(--gold-deep); }
+        body.theme-paper .sidebar { background: var(--ink-2); }
+        body.theme-paper .email-item { border-bottom-color: rgba(29,26,46,.07); }
+        body.theme-paper .email-item:hover, body.theme-paper .folder-item:hover { background: rgba(29,26,46,.045); }
+        body.theme-paper .folder-item.active .folder-name, body.theme-paper .folder-count { color: var(--gold-deep); }
+        body.theme-paper .email-item.unread .email-from, body.theme-paper .email-item.unread .email-subject { color: #12101f; }
+        body.theme-paper .avatar { background: linear-gradient(145deg, hsl(var(--h) 60% 80%), hsl(calc(var(--h) + 40) 60% 70%)); color: hsl(var(--h) 55% 22%); box-shadow: none; }
+        body.theme-paper .search-wrap, body.theme-paper .pill-filter.active { background: var(--ink-3); }
+        body.theme-paper .compose-btn, body.theme-paper .fab { color: #fff; }
+        body.theme-paper .search-hints, body.theme-paper .modal, body.theme-paper .palette { box-shadow: 0 18px 50px rgba(29,26,46,.18); }
+        body.theme-paper .sh-chips button { background: var(--ink-3); }
+        body.theme-paper .sh-eg code { color: var(--gold-deep); }
+        body.theme-paper .gold-text, body.theme-paper .sh-title { color: var(--gold-deep); }
+        .group-head { background: var(--ink); backdrop-filter: none; }
+        body.theme-aurora .group-head { background: rgba(16,13,32,0.6); backdrop-filter: blur(14px); }
+        body.theme-paper .avatar { border-color: hsl(var(--h) 50% 62% / .5); }
+        /* ---------- v7: Cards layout (desktop) — floating panels on a quiet canvas ---------- */
+        @media (min-width: 901px) {
+            body.layout-cards { --pane: var(--ink-2); --pane-line: rgba(255,255,255,0.075); }
+            body.layout-cards.theme-paper { --pane: #ffffff; --pane-line: rgba(29,26,46,.09); }
+            body.layout-cards.theme-aurora { --pane: rgba(18,14,36,0.5); }
+            body.layout-cards .mail-shell { padding: 12px; gap: 12px; }
+            body.layout-cards .main { gap: 12px; overflow: visible; }
+            body.layout-cards .content { gap: 12px; }
+            body.layout-cards .sidebar, body.layout-cards .toolbar, body.layout-cards .list-pane, body.layout-cards .reader {
+                background: var(--pane); border: 1px solid var(--pane-line); border-radius: 22px; box-shadow: 0 10px 30px rgba(0,0,0,.22); }
+            body.layout-cards.theme-paper .sidebar, body.layout-cards.theme-paper .toolbar, body.layout-cards.theme-paper .list-pane, body.layout-cards.theme-paper .reader { box-shadow: 0 6px 24px rgba(29,26,46,.08); }
+            body.layout-cards.theme-aurora:not(.lite) .sidebar, body.layout-cards.theme-aurora:not(.lite) .toolbar, body.layout-cards.theme-aurora:not(.lite) .list-pane, body.layout-cards.theme-aurora:not(.lite) .reader { backdrop-filter: blur(22px) saturate(1.4); }
+            body.layout-cards .toolbar { height: 60px; padding: 0 14px; border-radius: 18px; }
+            body.layout-cards .list-pane { overflow: hidden; }
+            body.layout-cards .reader { overflow: hidden; }
+            body.layout-cards .view-header, body.layout-cards .reader-scroll, body.layout-cards .group-head { background: transparent; backdrop-filter: none; }
+            body.layout-cards .group-head { background: var(--pane); }
+            body.layout-cards.theme-aurora .group-head { background: rgba(18,14,36,.55); }
+            body.layout-cards .list-head { padding: 12px 14px; border-bottom: 0; }
+            body.layout-cards .email-list { padding: 4px 8px 10px; }
+            body.layout-cards .email-item { margin: 2px 0; border-radius: 16px; border-bottom: 0; padding-left: 20px; }
+            body.layout-cards .email-item:hover { background: rgba(255,255,255,0.055); }
+            body.layout-cards.theme-paper .email-item:hover { background: rgba(29,26,46,.05); }
+            body.layout-cards .email-item.open { background: rgba(var(--gold-rgb),0.13); box-shadow: inset 0 0 0 1px rgba(var(--gold-rgb),0.35); }
+            body.layout-cards .email-item.unread::before { left: 8px; }
+            body.layout-cards .folder-item { border-radius: 14px; margin: 2px 0; }
+            body.layout-cards .folder-item.active { box-shadow: none; background: rgba(var(--gold-rgb),0.15); }
+            body.layout-cards .sidebar.collapsed .folder-item { border-radius: 14px; }
+            body.layout-cards .folder-banner { margin: 6px 4px 8px; }
+            body.layout-cards .reader-empty { background: radial-gradient(circle at 50% 42%, rgba(var(--gold-rgb),0.09), transparent 60%); }
+        }
     </style>
 </head>
 <body>
@@ -576,6 +703,15 @@
                         <label for="search-input" class="sr-only">Search mail</label>
                         <input type="search" id="search-input" placeholder="Search mail…" autocomplete="off">
                         <button class="kbd-btn" id="palette-btn" aria-label="Open command palette" title="Command palette"><kbd id="palette-kbd">Ctrl K</kbd></button>
+                        <div class="search-hints" id="search-hints" hidden>
+                            <div class="sh-title">Narrow your search</div>
+                            <div class="sh-chips">
+                                <button type="button" data-ins="from:">from:</button><button type="button" data-ins="to:">to:</button><button type="button" data-ins="subject:">subject:</button>
+                                <button type="button" data-ins="has:attachment">has:attachment</button><button type="button" data-ins="is:unread">is:unread</button><button type="button" data-ins="is:starred">is:starred</button>
+                                <button type="button" data-ins="after:">after:</button><button type="button" data-ins="before:">before:</button>
+                            </div>
+                            <div class="sh-eg">Try <code>from:alice has:attachment after:2026-01-01</code>. Put <code>-</code> in front to exclude, like <code>-is:read</code>.</div>
+                        </div>
                     </div>
                     <button class="icon-btn" id="refresh-btn" title="Refresh" aria-label="Refresh"><span class="ic" data-icon="refresh"></span></button>
                 </div>
@@ -779,6 +915,7 @@
                     <h3>Anywhere</h3>
                     <div class="help-row"><span>Command palette</span><span class="keys"><kbd id="help-mod">Ctrl</kbd><kbd>K</kbd></span></div>
                     <div class="help-row"><span>Search</span><span class="keys"><kbd>/</kbd></span></div>
+                    <div class="help-row"><span>Search operators</span><span class="keys"><kbd>from:</kbd><kbd>to:</kbd><kbd>subject:</kbd><kbd>has:attachment</kbd><kbd>is:unread</kbd><kbd>after:</kbd><kbd>before:</kbd></span></div>
                     <div class="help-row"><span>Shortcuts</span><span class="keys"><kbd>?</kbd></span></div>
                 </div>
                 <div>
@@ -799,6 +936,10 @@
                 <select id="set-density" aria-label="Density"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></div>
             <div class="set-row"><div><div class="l">Undo send</div><div class="d">Time to cancel after pressing Send</div></div>
                 <select id="set-undo" aria-label="Undo send delay"><option value="0">Off</option><option value="5000">5 seconds</option><option value="8000">8 seconds</option><option value="12000">12 seconds</option><option value="20000">20 seconds</option></select></div>
+            <div class="set-row"><div><div class="l">Layout</div><div class="d">Floating cards, or the classic edge-to-edge panes (desktop)</div></div>
+                <select id="set-layout" aria-label="Layout"><option value="cards">Cards</option><option value="classic">Classic</option></select></div>
+            <div class="set-row"><div><div class="l">Theme</div><div class="d">Midnight, glassy Aurora, or light Paper</div></div>
+                <select id="set-theme" aria-label="Theme"><option value="midnight">Midnight</option><option value="aurora">Aurora</option><option value="paper">Paper (light)</option></select></div>
             <div class="set-row"><div><div class="l">Accent colour</div><div class="d">Tints the whole app</div></div>
                 <select id="set-accent" aria-label="Accent colour"><option value="gold">Wizard gold</option><option value="violet">Arcane violet</option><option value="emerald">Emerald</option><option value="rose">Rose</option><option value="azure">Azure</option></select></div>
             <div class="set-row"><div><div class="l">Reduce effects</div><div class="d">Turns off the starfield and blur for speed</div></div>
@@ -990,11 +1131,14 @@
             set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
             del(k) { try { localStorage.removeItem(k); } catch (e) {} }
         };
-        const settings = Object.assign({ density: 'comfortable', undoSend: 8000, signature: '', accent: 'gold', lite: (navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 2, threads: true }, store.get(LS.settings, {}));
+        const settings = Object.assign({ density: 'comfortable', undoSend: 8000, signature: '', accent: 'gold', theme: 'midnight', layout: 'cards', lite: (navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 2, threads: true }, store.get(LS.settings, {}));
         const ACCENTS = { gold: ['201,168,76', '#c9a84c', '#e8c97a', '#a8751e'], violet: ['167,139,250', '#a78bfa', '#c4b5fd', '#6d4bd1'], emerald: ['52,211,153', '#34d399', '#86efac', '#0f8a5f'], rose: ['244,114,182', '#f472b6', '#f9a8d4', '#be185d'], azure: ['96,165,250', '#60a5fa', '#93c5fd', '#1d4ed8'] };
         function applySettings() {
             document.body.classList.toggle('compact', settings.density === 'compact');
             document.body.classList.toggle('lite', !!settings.lite);
+            document.body.classList.toggle('layout-cards', settings.layout !== 'classic');
+            for (const t of ['aurora', 'paper']) document.body.classList.toggle('theme-' + t, settings.theme === t);
+            { const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = settings.theme === 'paper' ? '#f6f4fb' : '#0b0a14'; }
             const a = ACCENTS[settings.accent] || ACCENTS.gold, st = document.documentElement.style;
             st.setProperty('--gold-rgb', a[0]); st.setProperty('--gold', a[1]); st.setProperty('--gold-light', a[2]); st.setProperty('--gold-deep', a[3]);
         }
@@ -1392,7 +1536,7 @@
             const el = $('email-list'), list = vis();
             updateCount();
             if (!list.length) { el.innerHTML = emptyState(); return; }
-            let html = '', last = null, i = 0;
+            let html = folderBannerHtml(), last = null, i = 0;
             const now = new Date();
             for (const e of list) {
                 const g = groupLabel(e.date, now);
@@ -1403,6 +1547,40 @@
             el.innerHTML = html;
             list.forEach(e => seenIds.add(fk(e.id)));
             observeLoadMore();
+        }
+        function folderBannerHtml() {
+            if (currentQuery) return '';
+            if (currentFolder === 'TRASH' || currentFolder === 'SPAM') {
+                const n = esc(TITLES[currentFolder]);
+                return '<div class="folder-banner"><span>Remove everything in ' + n + ' for good.</span><button type="button" id="empty-folder">Empty ' + n + ' now</button></div>';
+            }
+            if (filter === 'unread') return '<div class="folder-banner"><span>Showing unread ' + (groupOn() ? 'conversations' : 'messages') + ' only.</span><button type="button" id="mark-all-read">Mark all as read</button></div>';
+            return '';
+        }
+        async function markAllRead() {
+            const folder = currentFolder, btn = $('mark-all-read');
+            if (btn) btn.disabled = true;
+            const r = await api('/api/mail/mark-all-read', { method: 'POST', json: { folder } });
+            if (btn) btn.disabled = false;
+            if (!r.ok) { toast('Could not mark everything as read', 'err'); return; }
+            if (currentFolder !== folder) return;
+            currentEmails.forEach(e => { e.unread = false; e.is_read = true; });
+            [...listCache.keys()].filter(k => k !== cacheKey()).forEach(k => listCache.delete(k));
+            recountUnread(); syncCache(); renderList(); updateBatchBar();
+            toast(r.data.count ? 'Marked ' + r.data.count + ' as read' : 'Nothing was unread');
+        }
+        async function emptyFolder() {
+            const folder = currentFolder;
+            if (folder !== 'TRASH' && folder !== 'SPAM') return;
+            if (!confirm('Permanently delete everything in ' + TITLES[folder] + '? This can\u2019t be undone.')) return;
+            const btn = $('empty-folder'); if (btn) btn.disabled = true;
+            const r = await api('/api/mail/empty', { method: 'POST', json: { folder } });
+            if (btn) btn.disabled = false;
+            if (!r.ok) { toast('Could not empty ' + TITLES[folder], 'err'); return; }
+            if (currentFolder !== folder) return;
+            currentEmails = []; hasMore = false; selected.clear(); closeReader();
+            syncCache(); renderList(); updateBatchBar();
+            toast(TITLES[folder] + ' emptied');
         }
         function updateCount() {
             const n = vis().length;
@@ -2167,6 +2345,8 @@
             c.push({ icon: 'pen', label: 'Compose new message', hint: 'C', run: openCompose });
             [['INBOX', 'inbox', 'G I'], ['STARRED', 'star', 'G S'], ['SENT', 'send', 'G T'], ['DRAFTS', 'draft', 'G D'], ['ARCHIVE', 'archive', ''], ['SPAM', 'spam', ''], ['TRASH', 'trash', '']].forEach(x => c.push({ icon: x[1], label: 'Go to ' + TITLES[x[0]], hint: x[2], run: () => setFolder(x[0]) }));
             c.push({ icon: 'refresh', label: 'Refresh', run: () => loadEmails() });
+            if (connected) c.push({ icon: 'mail', label: 'Mark all as read in ' + TITLES[currentFolder], run: markAllRead });
+            if (currentFolder === 'TRASH' || currentFolder === 'SPAM') c.push({ icon: 'trash', label: 'Empty ' + TITLES[currentFolder], run: emptyFolder });
             c.push({ icon: 'search', label: 'Search mail', hint: '/', run: () => $('search-input').focus() });
             c.push({ icon: 'sliders', label: 'Settings', run: () => openModal('settings-modal') });
             c.push({ icon: 'chevsleft', label: 'Toggle sidebar', run: toggleSidebar });
@@ -2227,6 +2407,8 @@
             if (e.target.closest('#load-more')) { loadEmails({ append: true }); return; }
             if (e.target.closest('[data-open-connect]')) { openModal('connect-modal'); return; }
             if (e.target.closest('.retry-btn')) { loadEmails(); return; }
+            if (e.target.closest('#empty-folder')) { emptyFolder(); return; }
+            if (e.target.closest('#mark-all-read')) { markAllRead(); return; }
             const row = e.target.closest('.email-item'); if (!row) return;
             const id = row.dataset.id;
             const cb = e.target.closest('.email-checkbox');
@@ -2361,12 +2543,14 @@
 
         // settings
         $('settings-btn').onclick = () => {
-            $('set-density').value = settings.density; $('set-accent').value = settings.accent; $('set-lite').value = settings.lite ? '1' : '0'; $('set-threads').value = settings.threads === false ? '0' : '1'; $('set-undo').value = String(settings.undoSend); $('set-signature').value = settings.signature;
+            $('set-density').value = settings.density; $('set-accent').value = settings.accent; $('set-theme').value = settings.theme || 'midnight'; $('set-layout').value = settings.layout === 'classic' ? 'classic' : 'cards'; $('set-lite').value = settings.lite ? '1' : '0'; $('set-threads').value = settings.threads === false ? '0' : '1'; $('set-undo').value = String(settings.undoSend); $('set-signature').value = settings.signature;
             updateNotifUi(); closeSidebar(); openModal('settings-modal');
         };
         $('close-settings').onclick = () => closeModal('settings-modal');
         $('set-density').onchange = e => { settings.density = e.target.value; saveSettings(); applySettings(); };
         $('set-undo').onchange = e => { settings.undoSend = Number(e.target.value); saveSettings(); };
+        $('set-layout').onchange = e => { settings.layout = e.target.value; saveSettings(); applySettings(); };
+        $('set-theme').onchange = e => { settings.theme = e.target.value; saveSettings(); applySettings(); };
         $('set-accent').onchange = e => { settings.accent = e.target.value; saveSettings(); applySettings(); };
         $('set-lite').onchange = e => { settings.lite = e.target.value === '1'; saveSettings(); applySettings(); };
         $('set-threads').onchange = e => { settings.threads = e.target.value === '1'; saveSettings(); closeReader(); selected.clear(); recountUnread(); renderList(); updateBatchBar(); };
@@ -2395,6 +2579,22 @@
         $('collapse-btn').onclick = toggleSidebar;
         const runSearch = debounce(() => { currentQuery = $('search-input').value.trim(); cursorId = null; closeReader(); loadEmails(); }, 400);
         $('search-input').addEventListener('input', runSearch);
+        {
+            const sh = $('search-hints'), sw = document.querySelector('.search-wrap'), inp = $('search-input');
+            const show = () => { sh.hidden = !(inp.value === '' || /\s$/.test(inp.value)); };
+            inp.addEventListener('focus', show); inp.addEventListener('input', show);
+            inp.addEventListener('keydown', e => { if (e.key === 'Escape') sh.hidden = true; });
+            sw.addEventListener('focusout', e => { if (!sw.contains(e.relatedTarget)) sh.hidden = true; });
+            sh.addEventListener('mousedown', e => e.preventDefault());   // keep the caret in the search box
+            sh.addEventListener('click', e => {
+                const b = e.target.closest('[data-ins]'); if (!b) return;
+                const tok = b.dataset.ins, needsValue = tok.endsWith(':');
+                inp.value = inp.value + (inp.value && !/\s$/.test(inp.value) ? ' ' : '') + tok + (needsValue ? '' : ' ');
+                inp.focus();
+                if (needsValue) sh.hidden = true;                          // the user types the value next
+                else { inp.dispatchEvent(new Event('input')); }            // complete operator: search straight away
+            });
+        }
 
         // keyboard
         let gPending = false, gT = 0;
