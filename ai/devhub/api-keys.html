@@ -15,12 +15,12 @@
                 <h1>Developer Hub</h1>
             </div>
             <div class="nav-links">
-                <a href="/devhub/" class="nav-link">Home</a>
-                <a href="/devhub/api-keys.html" class="nav-link active">API Keys</a>
-                <a href="/devhub/docs.html" class="nav-link">Documentation</a>
-                <a href="/devhub/examples.html" class="nav-link">Examples</a>
-                <a href="/devhub/analytics.html" class="nav-link">Analytics</a>
-                <a href="/" class="nav-link">← Back to App</a>
+                <a href="./" class="nav-link">Home</a>
+                <a href="api-keys.html" class="nav-link active">API Keys</a>
+                <a href="docs.html" class="nav-link">Documentation</a>
+                <a href="examples.html" class="nav-link">Examples</a>
+                <a href="analytics.html" class="nav-link">Analytics</a>
+                <a href="../" class="nav-link">← Back to App</a>
             </div>
         </div>
 
@@ -52,13 +52,13 @@
             </div>
             <p style="margin-bottom: 10px;">Use this base URL for all API requests:</p>
             <div class="code-block" style="background: rgba(0,0,0,0.5);">
-                <code style="color: var(--primary);">https://api.wizardai.dpdns.org/v1</code>
+                <code style="color: var(--primary);">https://arnav0928.pythonanywhere.com/v1</code>
             </div>
             <p style="margin-top: 15px; font-size: 14px; color: var(--text-muted);">Compatible with OpenAI's client libraries. Just change the base URL and use your API key!</p>
         </div>
 
         <div class="devhub-footer">
-            <p>✨ Wizard.AI Pro v12.0.0 - Developer Hub</p>
+            <p>✨ Wizard.AI - Developer Hub</p>
         </div>
     </div>
 
@@ -74,7 +74,7 @@
                     currentUser = data.user;
                     loadKeys();
                 } else {
-                    document.getElementById('keysList').innerHTML = '<div class="loading" style="text-align: center; padding: 40px;">🔐 Please login to view your API keys. <a href="/" style="color: var(--primary);">Go to Wizard.AI</a></div>';
+                    document.getElementById('keysList').innerHTML = '<div class="loading" style="text-align: center; padding: 40px;">🔐 Please login to view your API keys. <a href="../" style="color: var(--primary);">Go to Wizard.AI</a></div>';
                 }
             } catch (error) {
                 document.getElementById('keysList').innerHTML = '<div class="loading" style="text-align: center; padding: 40px;">Error loading. Please try again.</div>';
@@ -96,7 +96,7 @@
                             html += `
                                 <div class="api-key-item">
                                     <div>
-                                        <div class="api-key-name">${escapeHtml(key.name)}</div>
+                                        <div class="api-key-name">${escapeHtml(key.name)}${key.is_active ? '' : ' (revoked)'}</div>
                                         <div class="api-key-value">${maskedKey}</div>
                                         <div style="font-size: 12px; color: var(--text-muted); margin-top: 5px;">Created: ${new Date(key.created_at).toLocaleDateString()}</div>
                                     </div>
@@ -141,7 +141,7 @@
                 });
                 if (response.ok) {
                     const newKey = await response.json();
-                    alert(`✅ API Key Created!\n\nName: ${newKey.name}\nKey: ${newKey.key}\n\n⚠️ Save this key now! You won't be able to see it again.`);
+                    alert(`✅ API Key Created!\n\nName: ${newKey.name}\nKey: ${newKey.key}\n\nKeep it secret. You can copy it again from this page.`);
                     document.getElementById('createKeyForm').style.display = 'none';
                     document.getElementById('keyName').value = '';
                     loadKeys();

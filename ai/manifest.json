@@ -2,13 +2,13 @@
   "name": "Wizard.AI Pro",
   "short_name": "Wizard.AI",
   "description": "Your magical AI assistant with RAG, memory, web search, code execution, and image generation",
-  "id": "/",
-  "start_url": "/",
+  "id": "/ai/",
+  "start_url": "./",
   "display": "standalone",
-  "background_color": "#030614",
-  "theme_color": "#8b5cf6",
+  "background_color": "#0a0a12",
+  "theme_color": "#0a0a12",
   "orientation": "portrait-primary",
-  "scope": "/",
+  "scope": "./",
   "categories": ["productivity", "utilities"],
   "lang": "en-US",
   "dir": "ltr",
@@ -43,19 +43,19 @@
       "name": "New Chat",
       "short_name": "New",
       "description": "Start a new conversation",
-      "url": "/?new-chat"
+      "url": "./?new-chat"
     },
     {
       "name": "Generate Image",
       "short_name": "Image",
       "description": "Create AI images",
-      "url": "/?image"
+      "url": "./?image"
     },
     {
       "name": "View Memories",
       "short_name": "Memories",
       "description": "See what I remember about you",
-      "url": "/?memories"
+      "url": "./?memories"
     }
   ]
 }

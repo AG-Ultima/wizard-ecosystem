@@ -34,7 +34,7 @@
     }
     </script>
 
-    <link rel="manifest" href="ai/manifest.json">
+    <link rel="manifest" href="manifest.json">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -44,7 +44,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=21">
+    <link rel="stylesheet" href="style.css?v=23">
 </head>
 <body>
 <canvas id="starfield" aria-hidden="true"></canvas>
@@ -81,6 +81,17 @@
 
 <!-- ───────── App shell ───────── -->
 <div id="shell" class="shell" hidden>
+    <nav id="rail" class="rail" aria-label="Workspace">
+        <button data-rail="new" title="New chat"><i data-icon="plus"></i><span>New</span></button>
+        <button data-rail="search" title="Search (Ctrl+K)"><i data-icon="search"></i><span>Search</span></button>
+        <button data-rail="library" title="Saved replies and prompts"><i data-icon="book"></i><span>Library</span></button>
+        <button data-rail="image" title="Image studio"><i data-icon="image"></i><span>Images</span></button>
+        <button data-rail="code" title="Python sandbox"><i data-icon="terminal"></i><span>Code</span></button>
+        <button data-rail="memory" title="Memory"><i data-icon="user"></i><span>Memory</span></button>
+        <span class="spacer"></span>
+        <button data-rail="theme" title="Change theme"><i data-icon="sparkles"></i><span>Theme</span></button>
+        <button data-rail="focus" title="Focus mode (Ctrl+.)"><i data-icon="expand"></i><span>Focus</span></button>
+    </nav>
 
     <aside id="sidebar" class="sidebar" aria-label="Conversations">
         <div class="side-head">
@@ -123,6 +134,7 @@
                 <span id="model-emoji">✨</span><span id="model-name">Auto</span><i data-icon="chevron-down"></i>
             </button>
             <span class="spacer"></span>
+            <button class="icon-btn" id="outline-btn" aria-label="Jump to a question" title="Jump to a question in this chat"><i data-icon="more"></i></button>
             <span class="conn" id="conn" title="Connection status"><span class="dot"></span><span id="conn-text">Connected</span></span>
             <button class="icon-btn" id="palette-btn" aria-label="Command palette" title="Command palette (Ctrl+K)"><i data-icon="search"></i></button>
             <button class="icon-btn" id="export-btn" aria-label="Export this chat" title="Export this chat as Markdown"><i data-icon="download"></i></button>
@@ -142,8 +154,10 @@
         <button id="jump-btn" class="jump" hidden aria-label="Jump to latest"><i data-icon="arrow-down"></i></button>
 
         <div class="composer-wrap">
+            <div id="slash" class="slash" role="listbox" hidden></div>
             <div id="drop-hint" class="drop-hint" hidden>Drop a file to add it to this chat’s knowledge</div>
             <form id="composer" class="composer" autocomplete="off">
+                <div id="queued" class="queued" hidden><span></span><button type="button" id="queued-x">Cancel</button></div>
                 <div id="attach-chips" class="attach-chips"></div>
                 <textarea id="input" rows="1" placeholder="Message Wizard.AI…" aria-label="Message" enterkeyhint="send" maxlength="16000"></textarea>
                 <div class="composer-bar">
@@ -358,7 +372,7 @@
         <div class="card-head"><h2 id="keys-title">API keys</h2><button class="icon-btn close" data-close aria-label="Close"><i data-icon="x"></i></button></div>
         <p class="muted small">Keys are shown masked. Create, copy and revoke them in the Developer Hub.</p>
         <div id="keys-list" class="keys-list"></div>
-        <div class="actions"><button class="btn ghost" data-close>Close</button><a class="btn primary" href="/ai/devhub/" target="_blank" rel="noopener">Open Developer Hub</a></div>
+        <div class="actions"><button class="btn ghost" data-close>Close</button><a class="btn primary" href="devhub/" target="_blank" rel="noopener">Open Developer Hub</a></div>
     </div>
 </div>
 
@@ -413,6 +427,8 @@
             <div><dt><kbd>Enter</kbd></dt><dd>Send (⇧ Enter for a new line)</dd></div>
             <div><dt><kbd>↑</kbd></dt><dd>Edit your last message (empty box)</dd></div>
             <div><dt><kbd>Esc</kbd></dt><dd>Stop generating / close dialogs</dd></div>
+            <div><dt><kbd>/</kbd> in the box</dt><dd>Prompt shortcuts</dd></div>
+            <div><dt><kbd>Ctrl</kbd><kbd>.</kbd></dt><dd>Focus mode</dd></div>
             <div><dt><kbd>?</kbd></dt><dd>This list</dd></div>
         </dl>
         <p class="muted small">On a Mac, use ⌘ instead of Ctrl.</p>
@@ -437,6 +453,21 @@
             <div class="entry"><b>v13.0.0 — Multi-Agent Update</b><ul><li>Agent Studio, Chain Studio and the Agent Marketplace</li></ul></div>
             <div class="entry"><b>v9.0.0 — PRO Update</b><ul><li>Web search, file understanding, code execution, image generation, community personalities</li></ul></div>
         </div>
+    </div>
+</div>
+
+<!-- Library -->
+<div class="modal" id="m-library" hidden role="dialog" aria-modal="true" aria-labelledby="lib-title">
+    <div class="card lg">
+        <div class="card-head"><h2 id="lib-title">Library</h2><button class="icon-btn close" data-close aria-label="Close"><i data-icon="x"></i></button></div>
+        <p class="muted small">Kept in this browser only, and cleared when you log out.</p>
+        <h3 class="sub">Saved replies</h3><div id="lib-saved"></div>
+        <h3 class="sub">Your prompts</h3><div id="lib-prompts"></div>
+        <form id="lib-form" class="lib-form" autocomplete="off">
+            <input id="lib-name" maxlength="24" placeholder="shortcut, e.g. email" aria-label="Prompt shortcut" required>
+            <textarea id="lib-text" rows="2" maxlength="4000" placeholder="The prompt it inserts" aria-label="Prompt text" required></textarea>
+            <button class="btn primary sm" type="submit">Add prompt</button>
+        </form>
     </div>
 </div>
 
@@ -473,6 +504,6 @@
 <div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
 <div id="snack" class="snack" role="status" hidden><span id="snack-text"></span><button id="snack-undo">Undo</button></div>
 
-<script src="script.js?v=21"></script>
+<script src="script.js?v=23"></script>
 </body>
 </html>

@@ -15,12 +15,12 @@
                 <h1>Developer Hub</h1>
             </div>
             <div class="nav-links">
-                <a href="/devhub/" class="nav-link">Home</a>
-                <a href="/devhub/api-keys.html" class="nav-link">API Keys</a>
-                <a href="/devhub/docs.html" class="nav-link">Documentation</a>
-                <a href="/devhub/examples.html" class="nav-link active">Examples</a>
-                <a href="/devhub/analytics.html" class="nav-link">Analytics</a>
-                <a href="/" class="nav-link">← Back to App</a>
+                <a href="./" class="nav-link">Home</a>
+                <a href="api-keys.html" class="nav-link">API Keys</a>
+                <a href="docs.html" class="nav-link">Documentation</a>
+                <a href="examples.html" class="nav-link active">Examples</a>
+                <a href="analytics.html" class="nav-link">Analytics</a>
+                <a href="../" class="nav-link">← Back to App</a>
             </div>
         </div>
 
@@ -122,7 +122,7 @@ while True:
                     <h2>📜 JavaScript - Using Fetch API</h2>
                 </div>
                 <div class="code-block">
-                    <pre style="margin: 0;">const response = await fetch('https://api.wizardai.dpdns.org/v1/chat/completions', {
+                    <pre style="margin: 0;">const response = await fetch('https://arnav0928.pythonanywhere.com/v1/chat/completions', {
     method: 'POST',
     headers: {
         'Authorization': 'Bearer YOUR_API_KEY',
@@ -148,7 +148,7 @@ console.log(data.choices[0].message.content);</pre>
                     <h2>📡 cURL - Direct API Call</h2>
                 </div>
                 <div class="code-block">
-                    <pre style="margin: 0;">curl -X POST https://api.wizardai.dpdns.org/v1/chat/completions \
+                    <pre style="margin: 0;">curl -X POST https://arnav0928.pythonanywhere.com/v1/chat/completions \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -168,12 +168,12 @@ console.log(data.choices[0].message.content);</pre>
                 <li>Use <code style="background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 6px;">wizard-oracle</code> for complex, thoughtful answers</li>
                 <li>Enable streaming for real-time responses in chat applications</li>
                 <li>Store your API key in environment variables, never hardcode it</li>
-                <li>Monitor your usage in the <a href="/devhub/analytics.html">Analytics</a> dashboard</li>
+                <li>Monitor your usage in the <a href="analytics.html">Analytics</a> dashboard</li>
             </ul>
         </div>
 
         <div class="devhub-footer">
-            <p>✨ Wizard.AI Pro v12.0.0 - Code examples for every language</p>
+            <p>✨ Wizard.AI - Code examples for every language</p>
         </div>
     </div>
 

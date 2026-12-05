@@ -15,12 +15,12 @@
                 <h1>Developer Hub</h1>
             </div>
             <div class="nav-links">
-                <a href="/devhub/" class="nav-link">Home</a>
-                <a href="/devhub/api-keys.html" class="nav-link">API Keys</a>
-                <a href="/devhub/docs.html" class="nav-link active">Documentation</a>
-                <a href="/devhub/examples.html" class="nav-link">Examples</a>
-                <a href="/devhub/analytics.html" class="nav-link">Analytics</a>
-                <a href="/" class="nav-link">← Back to App</a>
+                <a href="./" class="nav-link">Home</a>
+                <a href="api-keys.html" class="nav-link">API Keys</a>
+                <a href="docs.html" class="nav-link active">Documentation</a>
+                <a href="examples.html" class="nav-link">Examples</a>
+                <a href="analytics.html" class="nav-link">Analytics</a>
+                <a href="../" class="nav-link">← Back to App</a>
             </div>
         </div>
 
@@ -30,7 +30,7 @@
                     <h2>🚀 Getting Started</h2>
                 </div>
                 <h3 style="margin-bottom: 10px;">Authentication</h3>
-                <p style="margin-bottom: 15px;">All API requests require an API key. Get yours from the <a href="/devhub/api-keys.html" style="color: var(--primary);">API Keys</a> page.</p>
+                <p style="margin-bottom: 15px;">All API requests require an API key. Get yours from the <a href="api-keys.html" style="color: var(--primary);">API Keys</a> page.</p>
                 <div class="code-block">
                     <pre style="margin: 0;">Authorization: Bearer YOUR_API_KEY</pre>
                 </div>
@@ -61,11 +61,11 @@
                 </div>
                 <h3 style="margin-bottom: 10px;">Chat Completions</h3>
                 <div class="code-block">
-                    <pre style="margin: 0;">POST https://api.wizardai.dpdns.org/v1/chat/completions</pre>
+                    <pre style="margin: 0;">POST https://arnav0928.pythonanywhere.com/v1/chat/completions</pre>
                 </div>
                 <h3 style="margin: 15px 0 10px;">List Models</h3>
                 <div class="code-block">
-                    <pre style="margin: 0;">GET https://api.wizardai.dpdns.org/v1/models</pre>
+                    <pre style="margin: 0;">GET https://arnav0928.pythonanywhere.com/v1/models</pre>
                 </div>
             </div>
 
@@ -73,21 +73,25 @@
                 <div class="card-header">
                     <h2>⚡ Rate Limits</h2>
                 </div>
-                <p><strong>Free Tier:</strong> 100 requests per minute</p>
-                <p><strong>Burst Limit:</strong> 20 requests per second</p>
-                <p style="margin-top: 15px; color: var(--text-muted);">Headers returned with each request:</p>
-                <div class="code-block">
-                    <pre style="margin: 0;">X-RateLimit-Limit: 100
-X-RateLimit-Remaining: 95
-X-RateLimit-Reset: 1640995200</pre>
-                </div>
+                <p>The API is a free beta on a small server. There is no published per-key limit yet, so please keep it to fair use and handle errors with a retry and backoff.</p>
             </div>
 
             <div class="card">
                 <div class="card-header">
                     <h2>📦 Python SDK</h2>
                 </div>
-                <p>Install the official Python client:</p>
+                <p>Any OpenAI client works:</p>
+                <div class="code-block">
+                    <pre style="margin: 0;">from openai import OpenAI
+
+client = OpenAI(api_key="your-key",
+                base_url="https://arnav0928.pythonanywhere.com/v1")
+r = client.chat.completions.create(
+    model="wizard-jarvis",
+    messages=[{"role": "user", "content": "Hello!"}])
+print(r.choices[0].message.content)</pre>
+                </div>
+                <p style="margin-top: 15px;">Or install the Wizard client:</p>
                 <div class="code-block">
                     <pre style="margin: 0;">pip install wizard-ai-pro</pre>
                 </div>
@@ -114,14 +118,14 @@ print(response.choices[0].message.content)</pre>
                         <th style="text-align: left; padding: 10px;">Meaning</th>
                     </tr>
                     <tr><td style="padding: 8px;">401</td><td>Invalid API key</td></tr>
-                    <tr><td style="padding: 8px;">429</td><td>Rate limit exceeded</td></tr>
+                    <tr><td style="padding: 8px;">503</td><td>Maintenance mode</td></tr>
                     <tr><td style="padding: 8px;">500</td><td>Server error</td></tr>
                 </table>
             </div>
         </div>
 
         <div class="devhub-footer">
-            <p>✨ Wizard.AI Pro v12.0.0 - Complete API documentation</p>
+            <p>✨ Wizard.AI - Complete API documentation</p>
         </div>
     </div>
 </body>

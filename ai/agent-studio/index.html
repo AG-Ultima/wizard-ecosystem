@@ -244,12 +244,12 @@
     <div class="shell">
 
         <header class="page-header grimoire-panel" role="banner">
-            <a href="/" class="logo">
+            <a href="../" class="logo">
                 <span class="logo-glyph" aria-hidden="true">🤖</span>
                 <span class="logo-wordmark">Agent <em>Studio</em></span>
                 <span class="logo-badge">Multi-Agent</span>
             </a>
-            <a href="/" class="back-link">← Back to Wizard.AI</a>
+            <a href="../" class="back-link">← Back to Wizard.AI</a>
         </header>
 
         <div class="studio-hero">
@@ -425,7 +425,7 @@
         let userAgents = [];
         let isRunning = false;
 
-        function esc(s) { if (!s) return ''; const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+        function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
         function toast(msg, isError = false) {
             const t = document.getElementById('toast');
@@ -446,7 +446,7 @@
                     if (data.authenticated && data.user) return true;
                 }
             } catch(e) {}
-            document.getElementById('chains-grid').innerHTML = '<div class="state-error">⚠️ Please <a href="/" style="color:var(--gold);">login to Wizard.AI</a> to use Agent Studio.</div>';
+            document.getElementById('chains-grid').innerHTML = '<div class="state-error">⚠️ Please <a href="../" style="color:var(--gold);">login to Wizard.AI</a> to use Agent Studio.</div>';
             return false;
         }
 
@@ -458,7 +458,7 @@
                 const res = await fetch(`${API_BASE_URL}/api/agents/list`, { credentials: 'include' });
                 if (res.ok) {
                     const data = await res.json();
-                    userAgents = data.agents || [];
+                    userAgents = (data.agents || []).filter(a => a.is_custom && !a.is_installed);
                 } else {
                     userAgents = [];
                 }
@@ -467,7 +467,7 @@
                 } else {
                     container.innerHTML = userAgents.map(a => `
                         <div class="agent-card grimoire-panel" data-agent-id="${a.id}">
-                            <span class="agent-icon">${a.icon || '🤖'}</span>
+                            <span class="agent-icon">${esc(a.icon || '🤖')}</span>
                             <h3>${esc(a.name)}</h3>
                             <p>${esc(a.specialty)}</p>
                             <div class="card-meta">
@@ -510,7 +510,7 @@
                     container.innerHTML = marketplaceAgents.map(a => `
                         <div class="marketplace-card grimoire-panel" data-agent-id="${a.id}">
                             <div class="marketplace-badge">${a.is_installed ? '✓ Installed' : '📦 Available'}</div>
-                            <span class="agent-icon">${a.icon || '🤖'}</span>
+                            <span class="agent-icon">${esc(a.icon || '🤖')}</span>
                             <h3>${esc(a.name)}</h3>
                             <p>${esc(a.specialty)}</p>
                             <div class="rating-stars">⭐ ${a.avg_rating || '—'}</div>
@@ -742,7 +742,7 @@
                 const val = sel.value;
                 sel.innerHTML = '<option value="">Select agent…</option>';
                 availableAgents.forEach(a => {
-                    sel.innerHTML += `<option value="${esc(a.name.toLowerCase())}">${a.icon || '🤖'} ${esc(a.name)}</option>`;
+                    sel.innerHTML += `<option value="${esc(a.name.toLowerCase())}">${esc(a.icon || '🤖')} ${esc(a.name)}</option>`;
                 });
                 if (val) sel.value = val;
             });
@@ -763,7 +763,8 @@
             const desc = document.getElementById('chain-desc').value.trim();
             const steps = [];
             document.querySelectorAll('.builder-step .agent-select').forEach(sel => {
-                if (sel.value) steps.push({ agent: sel.value, input_key: 'query', output_key: sel.value });
+                // each step reads what the previous one wrote
+                if (sel.value) steps.push({ agent: sel.value, input_key: steps.length ? steps[steps.length - 1].output_key : 'query', output_key: `${sel.value}_${steps.length + 1}` });
             });
             if (!name || !steps.length) { toast('Please enter a name and at least one step.', true); return; }
             const btn = document.getElementById('save-chain-btn');

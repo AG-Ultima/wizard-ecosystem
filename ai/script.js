@@ -7,7 +7,7 @@
 
 const API = (typeof window.WIZARD_API_BASE === 'string') ? window.WIZARD_API_BASE : 'https://arnav0928.pythonanywhere.com';
 const SITE = 'https://wizardecosystem.dev/ai';
-const VERSION = '16.0.0';
+const VERSION = '18.0.0';
 
 // <PURE>
 /* ---------- tiny pure helpers (unit-tested in node) ---------- */
@@ -683,7 +683,7 @@ function renderUser() {
     const full = ((u.first_name || '') + ' ' + (u.last_name || '')).trim() || 'Wizard';
     $('user-name').textContent = full;
     $('user-email').textContent = u.email || '';
-    $('user-avatar').textContent = ((u.first_name || '?')[0] + (u.last_name || '')[0] || '').toUpperCase();
+    $('user-avatar').textContent = ((u.first_name || '?').charAt(0) + (u.last_name || '').charAt(0)).toUpperCase();
 }
 
 /* ============================================================
@@ -841,7 +841,7 @@ function messageHTML(m, i, isLast) {
         (m.text ? '<div class="content md">' + md(m.text) + '</div>' : '') +
         toolChips(m.tools) + memChips(m.memory, i) +
         (m.truncated && isLast ? '<div class="cont-row"><span>This reply hit the length limit.</span><button type="button" class="btn ghost sm" data-act="continue"><i data-icon="play"></i>Continue generating</button></div>' : '') +
-        '<div class="actions-row">' + actBtn('copy', 'copy', 'Copy') + (lastAssistant ? actBtn('regen', 'refresh', 'Regenerate') : '') + '</div></div></article>';
+        '<div class="actions-row">' + actBtn('copy', 'copy', 'Copy') + (lastAssistant ? actBtn('regen', 'refresh', 'Regenerate') : '') + xBtns(lastAssistant) + '</div></div></article>';
 }
 
 function pendingHTML() {
@@ -1791,6 +1791,7 @@ async function resendCode() {
 
 async function enterApp(user) {
     S.user = user; store.set('user', user);
+    setTimeout(() => { libSync(); showAnnouncement(); }, 0);
     renderUser(); showShell();
     S.listLoading = !S.chats.length; renderList();
     await refreshChats(true);
@@ -2468,13 +2469,279 @@ function bindElectron() {
     on('onUpdateStatus', (ev, d) => { const x = d || ev; if (!x) return; if (x.status === 'downloading') toast('Downloading update v' + x.version + '…', 'ok'); else if (x.status === 'downloaded') toast('Update ready — restart to install.', 'ok', 6000); });
 }
 
+
+/* ============================================================
+   v17 — workspace, library, slash prompts, queue, themes
+   ============================================================ */
+const xBtn = (x, label, ic) => '<button type="button" class="act' + (ic ? '' : ' txt') + '" data-x="' + x + '" aria-label="' + label + '" title="' + label + '">' + (ic ? '<i data-icon="' + ic + '"></i>' : label) + '</button>';
+function xBtns(isLast) {
+    return xBtn('save', 'Save to library', 'book') + xBtn('quote', 'Quote in reply', 'edit') + xBtn('speak', 'Read aloud', 'play') +
+        (isLast ? xBtn('shorter', 'Shorter') + xBtn('simpler', 'Simpler') + xBtn('deeper', 'Go deeper') : '');
+}
+const FOLLOW = { shorter: 'Make that answer much shorter.', simpler: 'Explain that more simply.', deeper: 'Go deeper on that, with more detail and an example.' };
+const PROMPTS = [
+    ['summarize', 'Summarize this in five bullet points:\n\n'], ['explain', 'Explain this like I am new to it:\n\n'],
+    ['fix', 'Find and fix the bugs in this code, and say what was wrong:\n\n'], ['email', 'Write a short, friendly email about:\n\n'],
+    ['rewrite', 'Rewrite this so it is clearer, keeping my voice:\n\n'], ['quiz', 'Quiz me with five questions, one at a time, about:\n\n'],
+    ['plan', 'Make a step-by-step plan for:\n\n'], ['compare', 'Compare these in a table and recommend one:\n\n']
+];
+const allPrompts = () => store.get('prompts', []).concat(PROMPTS);
+
+function putInInput(text) { const i = $('input'); i.value = text.slice(0, MAX_LEN); autoGrow(); updateSendState(); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+
+/* ---- message actions ---- */
+function onXClick(e) {
+    const b = e.target.closest('[data-x]'); if (!b) return;
+    const el = b.closest('.msg'), m = el && S.chat && S.chat.messages[+el.dataset.i]; if (!m) return;
+    const x = b.dataset.x;
+    if (x === 'save') {
+        const list = store.get('saved', []);
+        if (list.some(s => s.text === m.text && s.cid === S.chat.chat_id)) { toast('Already saved', 'ok'); return; }
+        if (list.length >= 100) { toast('Library is full (100). Remove one first.', 'err'); return; }
+        list.unshift({ cid: S.chat.chat_id, chat: chatTitleOf(S.chat), text: m.text, i: +el.dataset.i });
+        store.set('saved', list); toast('Saved to library', 'ok'); libChanged();
+    } else if (x === 'quote') {
+        const sel = String(window.getSelection() || '').trim();
+        putInInput('> ' + (sel || m.text.slice(0, 300)).replace(/\n/g, '\n> ') + '\n\n' + $('input').value);
+    } else if (x === 'speak') {
+        if (!window.speechSynthesis) { toast('This browser can’t read aloud.', 'err'); return; }
+        if (speechSynthesis.speaking) { speechSynthesis.cancel(); return; }
+        speechSynthesis.speak(new SpeechSynthesisUtterance(m.text.replace(/```[\s\S]*?```/g, ' code block. ').replace(/[*_#`>|]/g, '')));
+    } else if (FOLLOW[x] && !S.busy) send(FOLLOW[x], { keepInput: true });
+}
+
+/* ---- library sync (saved replies, prompts, pins) ---- */
+const LIB = ['saved', 'prompts', 'pins'], LIB_MAX = { saved: 100, prompts: 50, pins: 100 };
+const libKey = { saved: x => x.cid + '|' + x.text, prompts: x => x[0], pins: x => x };
+const libRead = () => Object.fromEntries(LIB.map(k => [k, store.get(k, [])]));
+let libBusy = false, libTimer = 0;
+// three-way merge: server copy, plus what this device added, minus what it removed
+function libMerge(base, mine, theirs) {
+    return Object.fromEntries(LIB.map(k => {
+        const key = libKey[k], was = new Map((base[k] || []).map(x => [key(x), JSON.stringify(x)])), now = new Set(mine[k].map(key));
+        const changed = mine[k].filter(x => was.get(key(x)) !== JSON.stringify(x)), ck = new Set(changed.map(key));
+        const rest = (theirs[k] || []).filter(x => !ck.has(key(x)) && !(was.has(key(x)) && !now.has(key(x))));
+        return [k, changed.concat(rest).slice(0, LIB_MAX[k])];
+    }));
+}
+async function libSync() {
+    if (!S.user || libBusy) return;
+    libBusy = true;
+    try {
+        let theirs = await api('/api/library', { noAuthRedirect: true });
+        for (let tries = 0; tries < 3; tries++) {
+            const before = libRead();
+            const merged = libMerge(store.get('libbase', {}), before, theirs);
+            const same = LIB.every(k => JSON.stringify(merged[k]) === JSON.stringify(theirs[k]));
+            let saved = theirs;
+            if (!same) {
+                const r = await fetch(API + '/api/library', { method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ rev: theirs.rev }, merged)) });
+                if (r.status === 409) { theirs = await r.json(); continue; }
+                if (!r.ok) break;
+                saved = await r.json();
+            }
+            // keep edits made while we were waiting
+            const latest = libMerge(before, libRead(), saved);
+            LIB.forEach(k => store.set(k, latest[k]));
+            store.set('libbase', Object.fromEntries(LIB.map(k => [k, saved[k]])));
+            renderList();
+            if (!$('m-library').hidden) renderLibrary();
+            break;
+        }
+    } catch (e) { /* offline or older backend: stays on this device */ }
+    libBusy = false;
+}
+const libChanged = () => { clearTimeout(libTimer); libTimer = setTimeout(libSync, 800); };
+
+async function showAnnouncement() {
+    try {
+        const a = (await api('/api/announcement', { noAuthRedirect: true })).announcement;
+        if (!a || store.get('seen_note') === a.created_at || $('note-bar')) return;
+        const bar = document.createElement('div');
+        bar.id = 'note-bar'; bar.setAttribute('role', 'status');
+        const text = document.createElement('span'); text.textContent = a.message;
+        const x = document.createElement('button'); x.textContent = 'Dismiss'; x.className = 'link';
+        x.onclick = () => { store.set('seen_note', a.created_at); bar.remove(); };
+        bar.append(text, x); document.body.append(bar);
+    } catch (e) { }
+}
+
+/* ---- slash prompts ---- */
+let slashItems = [], slashAt = 0;
+function slashClose() { $('slash').hidden = true; slashItems = []; }
+function slashDraw() {
+    $('slash').innerHTML = slashItems.map((p, i) => '<button type="button" role="option" class="' + (i === slashAt ? 'on' : '') + '" data-s="' + i + '"><b>/' + esc(p[0]) + '</b><span>' + esc(p[1].replace(/\s+/g, ' ').slice(0, 70)) + '</span></button>').join('');
+    const el = $('slash').children[slashAt]; if (el) el.scrollIntoView({ block: 'nearest' });
+}
+function slashUpdate() {
+    const m = /^\/([\w-]*)$/.exec($('input').value);
+    slashItems = m ? allPrompts().filter(p => p[0].toLowerCase().startsWith(m[1].toLowerCase())) : [];
+    slashAt = 0; $('slash').hidden = !slashItems.length; slashDraw();
+}
+function slashPick(i) { const p = slashItems[i]; if (!p) return; slashClose(); putInInput(p[1]); }
+
+/* ---- queue the next message while a reply is still writing ---- */
+let queued = null;
+function setQueued(q) { queued = q; $('queued').hidden = !q; if (q) qs('span', $('queued')).textContent = 'Next: ' + q.text.slice(0, 80); }
+function tryQueue() {
+    const t = $('input').value.trim();
+    if (!S.busy || !t || !S.chat) return false;
+    if (queued) { toast('One message is already waiting.', 'warn'); return true; }
+    setQueued({ text: t, cid: S.chat.chat_id });
+    $('input').value = ''; autoGrow(); updateSendState();
+    return true;
+}
+const setBusyBase = setBusy;
+setBusy = function (b) {
+    setBusyBase(b);
+    if (b || !queued) return;
+    setTimeout(() => {
+        const q = queued; if (!q || S.busy) return;
+        setQueued(null);
+        const msgs = (S.chat && S.chat.messages) || [], last = msgs[msgs.length - 1];
+        // only send if the same chat finished cleanly; otherwise hand the text back
+        if (S.chat && S.chat.chat_id === q.cid && last && last.sender === 'assistant' && !qs('.msg.error')) send(q.text, { keepInput: true });
+        else if (S.chat && S.chat.chat_id === q.cid && !$('input').value.trim()) putInInput(q.text);
+        else { store.set('d.' + q.cid, q.text); toast('Your waiting message was kept as a draft in that chat.', 'warn'); }
+    }, 60);
+};
+
+/* ---- pinned chats ---- */
+const pins = () => store.get('pins', []);
+function togglePin(id) {
+    if (!id) return;
+    const p = pins(), has = p.includes(id);
+    store.set('pins', has ? p.filter(x => x !== id) : [id].concat(p)); libChanged();
+    renderList(); toast(has ? 'Unpinned' : 'Pinned', 'ok');
+}
+const renderListBase = renderList;
+renderList = function () {
+    renderListBase();
+    const box = $('chat-list'); if (!box || S.filter.trim()) return;
+    const found = pins().map(id => qsa('.chat-item', box).find(el => el.dataset.id === id)).filter(Boolean);
+    if (!found.length) return;
+    const head = document.createElement('div'); head.className = 'grp'; head.textContent = 'Pinned';
+    box.prepend(head, ...found);
+    qsa('.grp', box).forEach(g => { if (!g.nextElementSibling || g.nextElementSibling.classList.contains('grp')) g.remove(); });
+};
+
+/* ---- home screen ---- */
+const HOME = [['☀️', 'Morning brief', 'Calendar, mail and weather', () => send('Give me my morning brief')],
+    ['🌐', 'Research', 'Search the web and cite it', () => { setWeb(true); putInInput('Research this and cite your sources: '); }],
+    ['🎨', 'Create an image', 'Open the image studio', () => openModal('m-image')],
+    ['💻', 'Run Python', 'Open the sandbox', () => openModal('m-code')]];
+const renderEmptyBase = renderEmpty;
+renderEmpty = function () {
+    renderEmptyBase();
+    const recent = sortedChats().filter(c => c.message_count && !(S.chat && c.chat_id === S.chat.chat_id)).slice(0, 3);
+    qsa('#sparks .spark').slice(2).forEach(el => el.remove());
+    $('sparks').insertAdjacentHTML('afterbegin', HOME.map((t, i) => '<button type="button" class="spark tile" data-home="' + i + '"><span class="se">' + t[0] + '</span><b>' + t[1] + '</b><span>' + t[2] + '</span></button>').join(''));
+    let box = $('home-recent');
+    if (!box) { $('sparks').insertAdjacentHTML('afterend', '<div id="home-recent"></div>'); box = $('home-recent'); }
+    box.innerHTML = recent.length ? '<div class="grp">Jump back in</div>' + recent.map(c => '<button type="button" data-open="' + esc(c.chat_id) + '"><span>' + esc(c.emoji || '💬') + '</span>' + esc(c.name || 'New chat') + '</button>').join('') : '';
+};
+
+/* ---- library ---- */
+function renderLibrary() {
+    const saved = store.get('saved', []), mine = store.get('prompts', []);
+    $('lib-saved').innerHTML = saved.map((s, i) => '<div class="lib-item"><p>' + esc(s.text.slice(0, 220)) + (s.text.length > 220 ? '…' : '') + '</p><small>' + esc(s.chat) + '</small><div>' +
+        '<button class="link" data-lib="open" data-n="' + i + '">Open chat</button><button class="link" data-lib="copy" data-n="' + i + '">Copy</button><button class="link" data-lib="unsave" data-n="' + i + '">Remove</button></div></div>').join('') ||
+        '<p class="muted small">Press the book icon under any reply to keep it here.</p>';
+    $('lib-prompts').innerHTML = mine.map((p, i) => '<div class="lib-item"><p><b>/' + esc(p[0]) + '</b> ' + esc(p[1].slice(0, 120)) + '</p><div><button class="link" data-lib="use" data-n="' + i + '">Use</button><button class="link" data-lib="drop" data-n="' + i + '">Remove</button></div></div>').join('') ||
+        '<p class="muted small">Add your own, then type / in the message box.</p>';
+}
+function openLibrary() { renderLibrary(); openModal('m-library'); }
+async function onLibClick(e) {
+    const b = e.target.closest('[data-lib]'); if (!b) return;
+    const n = +b.dataset.n, a = b.dataset.lib, saved = store.get('saved', []), mine = store.get('prompts', []);
+    if (a === 'open' && saved[n]) { closeModal('m-library'); openChat(saved[n].cid, { scrollTo: saved[n].i }); }
+    else if (a === 'copy' && saved[n]) { toast(await copyText(saved[n].text) ? 'Copied' : 'Couldn’t copy', 'ok'); }
+    else if (a === 'unsave') { saved.splice(n, 1); store.set('saved', saved); libChanged(); renderLibrary(); }
+    else if (a === 'use' && mine[n]) { closeModal('m-library'); putInInput(mine[n][1]); }
+    else if (a === 'drop') { mine.splice(n, 1); store.set('prompts', mine); libChanged(); renderLibrary(); }
+}
+function addPrompt(e) {
+    e.preventDefault();
+    const name = $('lib-name').value.trim().replace(/^\//, '').replace(/[^\w-]+/g, '-'), text = $('lib-text').value.trim();
+    if (!name || !text) return;
+    const mine = store.get('prompts', []).filter(p => p[0] !== name);
+    mine.unshift([name, text]); store.set('prompts', mine.slice(0, 50)); libChanged();
+    $('lib-form').reset(); renderLibrary();
+}
+
+/* ---- outline, themes, focus ---- */
+function openOutline() {
+    const msgs = (S.chat && S.chat.messages) || [];
+    const mine = msgs.map((m, i) => ({ m, i })).filter(x => x.m.sender === 'user');
+    let pop = $('outline-pop');
+    if (!pop) { document.body.insertAdjacentHTML('beforeend', '<div id="outline-pop" class="pop wide" hidden></div>'); pop = $('outline-pop'); pop.addEventListener('click', e => {
+        const b = e.target.closest('[data-j]'); if (!b) return;
+        closePops();
+        let el = qs('.msg[data-i="' + b.dataset.j + '"]'); if (!el) { showEarlier(); el = qs('.msg[data-i="' + b.dataset.j + '"]'); }
+        if (el) el.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
+    }); }
+    pop.innerHTML = mine.map(x => '<button type="button" data-j="' + x.i + '">' + esc(x.m.text.slice(0, 60)) + '</button>').join('') || '<button type="button" disabled>No questions yet</button>';
+    openPop(pop, $('outline-btn'));
+}
+const THEMES = ['wizard', 'arcane', 'frost', 'ember', 'oled'];
+function setTheme(t) { if (!THEMES.includes(t)) t = 'wizard'; document.body.dataset.theme = t; S.settings.theme = t; store.set('settings', S.settings); }
+function nextTheme() { setTheme(THEMES[(THEMES.indexOf(S.settings.theme || 'wizard') + 1) % THEMES.length]); toast('Theme: ' + S.settings.theme, 'ok'); }
+function toggleFocus() { document.body.classList.toggle('focus'); }
+
+const palActionsBase = palActions;
+palActions = function () {
+    return [{ label: 'Open library', sub: 'Saved replies and prompts', icon: 'book', kw: 'library saved prompts bookmarks', run: openLibrary },
+        { label: 'Pin or unpin this chat', icon: 'check', kw: 'pin favorite', run: () => S.chat && togglePin(S.chat.chat_id) },
+        { label: 'Change theme', icon: 'sparkles', kw: 'theme color dark oled', run: nextTheme },
+        { label: 'Focus mode', icon: 'expand', kw: 'focus zen distraction', run: toggleFocus }].concat(palActionsBase());
+};
+
+function bindX() {
+    setTheme(S.settings.theme || 'wizard');
+    $('thread').addEventListener('click', onXClick);
+    $('rail').addEventListener('click', e => {
+        const b = e.target.closest('[data-rail]'); if (!b) return;
+        e.stopPropagation(); closeDrawer();
+        ({ new: () => newChat(), search: openPalette, library: openLibrary, image: () => openModal('m-image'), code: () => openModal('m-code'),
+           memory: () => openProfile(), theme: nextTheme, focus: toggleFocus })[b.dataset.rail]();
+    });
+    // on small screens the rail lives inside the drawer
+    const place = () => { if (mobileMQ.matches) qs('.side-head').after($('rail')); else $('shell').prepend($('rail')); };
+    place(); mobileMQ.addEventListener('change', place);
+    $('outline-btn').addEventListener('click', e => { e.stopPropagation(); openOutline(); });
+    $('chat-list').addEventListener('contextmenu', e => { const it = e.target.closest('.chat-item'); if (it) { e.preventDefault(); togglePin(it.dataset.id); } });
+    qs('#item-menu [data-act="rename"]').insertAdjacentHTML('beforebegin', '<button role="menuitem" id="pin-item"><i data-icon="check"></i>Pin / unpin</button>');
+    hydrate($('item-menu'));
+    $('pin-item').addEventListener('click', e => { e.stopPropagation(); const id = S.menuChatId; closePops(); togglePin(id); });
+    $('input').addEventListener('input', slashUpdate);
+    $('input').addEventListener('blur', () => setTimeout(slashClose, 150));
+    $('slash').addEventListener('mousedown', e => { const b = e.target.closest('[data-s]'); if (b) { e.preventDefault(); slashPick(+b.dataset.s); } });
+    document.addEventListener('keydown', e => {
+        if ((e.ctrlKey || e.metaKey) && e.key === '.') { e.preventDefault(); toggleFocus(); return; }
+        if (e.target !== $('input') || e.isComposing) return;
+        const take = () => { e.preventDefault(); e.stopImmediatePropagation(); };
+        if (slashItems.length) {
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { take(); slashAt = (slashAt + (e.key === 'ArrowDown' ? 1 : -1) + slashItems.length) % slashItems.length; slashDraw(); }
+            else if (e.key === 'Enter' || e.key === 'Tab') { take(); slashPick(slashAt); }
+            else if (e.key === 'Escape') { take(); slashClose(); }
+        } else if (e.key === 'Enter' && !e.shiftKey && S.busy && (S.settings.enterSends || e.ctrlKey || e.metaKey) && !mobileMQ.matches) { take(); tryQueue(); }
+    }, true);
+    $('queued-x').addEventListener('click', () => { const q = queued; setQueued(null); if (q && !$('input').value.trim()) putInInput(q.text); });
+    $('sparks').addEventListener('click', e => { const b = e.target.closest('[data-home]'); if (b) { e.stopImmediatePropagation(); HOME[+b.dataset.home][3](); } }, true);
+    $('empty').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) openChat(b.dataset.open); });
+    $('lib-saved').addEventListener('click', onLibClick);
+    $('lib-prompts').addEventListener('click', onLibClick);
+    $('lib-form').addEventListener('submit', addPrompt);
+}
+
 /* ============================================================
    BOOT
    ============================================================ */
 async function boot() {
-    hydrate(document); applySettings(); initStars(); bind(); bindElectron();
+    hydrate(document); applySettings(); initStars(); bindX(); bind(); bindElectron();
     autoGrow(); updateSendState();
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/service-worker.js').catch(() => { });
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('service-worker.js').catch(() => { });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { libSync(); showAnnouncement(); } });
 
     const cachedUser = store.get('user', null), cachedChats = store.get('chats', null);
     if (cachedUser && Array.isArray(cachedChats)) {

@@ -15,12 +15,12 @@
                 <h1>Developer Hub</h1>
             </div>
             <div class="nav-links">
-                <a href="/devhub/" class="nav-link">Home</a>
-                <a href="/devhub/api-keys.html" class="nav-link">API Keys</a>
-                <a href="/devhub/docs.html" class="nav-link">Documentation</a>
-                <a href="/devhub/examples.html" class="nav-link">Examples</a>
-                <a href="/devhub/analytics.html" class="nav-link active">Analytics</a>
-                <a href="/" class="nav-link">← Back to App</a>
+                <a href="./" class="nav-link">Home</a>
+                <a href="api-keys.html" class="nav-link">API Keys</a>
+                <a href="docs.html" class="nav-link">Documentation</a>
+                <a href="examples.html" class="nav-link">Examples</a>
+                <a href="analytics.html" class="nav-link active">Analytics</a>
+                <a href="../" class="nav-link">← Back to App</a>
             </div>
         </div>
 
@@ -38,8 +38,8 @@
                 <div class="stat-label">Requests Today</div>
             </div>
             <div class="stat-card">
-                <div class="stat-value" id="rateLimit">100</div>
-                <div class="stat-label">Rate Limit (per minute)</div>
+                <div class="stat-value" id="rateLimit">Beta</div>
+                <div class="stat-label">Fair-use access</div>
             </div>
         </div>
 
@@ -63,7 +63,7 @@
         </div>
 
         <div class="devhub-footer">
-            <p>✨ Wizard.AI Pro v12.0.0 - Track your API usage</p>
+            <p>✨ Wizard.AI - Track your API usage</p>
         </div>
     </div>
 
@@ -79,7 +79,7 @@
                     currentUser = data.user;
                     loadAnalytics();
                 } else {
-                    document.getElementById('requestsList').innerHTML = '<div class="loading" style="text-align: center; padding: 40px;">🔐 Please login to view analytics. <a href="/" style="color: var(--primary);">Go to Wizard.AI</a></div>';
+                    document.getElementById('requestsList').innerHTML = '<div class="loading" style="text-align: center; padding: 40px;">🔐 Please login to view analytics. <a href="../" style="color: var(--primary);">Go to Wizard.AI</a></div>';
                 }
             } catch (error) {
                 console.error('Auth error:', error);
@@ -94,10 +94,10 @@
 
         async function loadStats() {
             try {
-                const response = await fetch(`${API_BASE_URL}/api/stats`, { credentials: 'include' });
+                const response = await fetch(`${API_BASE_URL}/api/analytics/stats`, { credentials: 'include' });
                 if (response.ok) {
                     const data = await response.json();
-                    document.getElementById('totalRequests').textContent = data.api_requests || 0;
+                    document.getElementById('totalRequests').textContent = data.total_requests || 0;
                     document.getElementById('totalKeys').textContent = data.api_keys || 0;
                     document.getElementById('requestsToday').textContent = data.requests_today || 0;
                 }
@@ -120,8 +120,8 @@
                         requests.forEach(req => {
                             html += `<tr style="border-bottom: 1px solid var(--border-color);">
                                 <td style="padding: 10px;">${new Date(req.timestamp).toLocaleString()}</td>
-                                <td style="padding: 10px;">${req.endpoint}</td>
-                                <td style="padding: 10px;">${req.status}</td>
+                                <td style="padding: 10px;">${escapeHtml(req.endpoint)}</td>
+                                <td style="padding: 10px;">${Number(req.status)}</td>
                             </tr>`;
                         });
                         html += '</table>';

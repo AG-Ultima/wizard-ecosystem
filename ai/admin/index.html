@@ -434,6 +434,19 @@
 
             </div>
 
+            <div class="grimoire-panel" style="overflow:hidden;margin-bottom:22px;">
+                <div class="panel-header">
+                    <h3>🔑 API Keys</h3>
+                    <button id="refreshKeys" class="refresh-btn" aria-label="Refresh API keys">↻ Refresh</button>
+                </div>
+                <div class="panel-content">
+                    <table class="data-table" id="keysTable">
+                        <thead><tr><th>Owner / name</th><th>Requests</th><th></th></tr></thead>
+                        <tbody><tr><td colspan="3">Loading…</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+
             <!-- Actions -->
             <div class="action-buttons" role="toolbar" aria-label="Admin actions">
                 <button id="backupBtn"       class="action-btn action-btn-primary">💾 Backup Database</button>
@@ -471,7 +484,9 @@
                 const data = await res.json();
                 if (res.ok && data.success) {
                     adminToken = data.token;
-                    localStorage.setItem('admin_token', adminToken);
+                    sessionStorage.setItem('admin_token', adminToken);
+                    document.getElementById('adminPassword').value = '';
+                    err.textContent = '';
                     document.getElementById('loginOverlay').classList.add('hidden');
                     document.getElementById('dashboard').style.display = 'block';
                     loadDashboard();
@@ -481,7 +496,7 @@
         }
 
         async function adminLogout() {
-            await fetch(`${API_BASE}/admin/logout`, { method: 'POST' }).catch(() => {});
+            sessionStorage.removeItem('admin_token');
             localStorage.removeItem('admin_token');
             adminToken = null;
             document.getElementById('loginOverlay').classList.remove('hidden');
@@ -494,11 +509,32 @@
                 headers: { 'X-Admin-Token': adminToken, ...options.headers }
             });
             if (res.status === 401) { adminLogout(); throw new Error('Session expired'); }
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
             return res;
         }
 
+        async function loadKeys() {
+            try {
+                const d = await (await fetchWithAuth('/admin/api-stats')).json();
+                const tbody = document.querySelector('#keysTable tbody');
+                tbody.innerHTML = (d.api_keys || []).map(k => `<tr>
+                        <td>${escHtml(k.user_email)}<br><small>${escHtml(k.name)}</small></td>
+                        <td>${Number(k.requests) || 0}</td>
+                        <td>${k.is_active ? `<button class="refresh-btn" data-revoke="${Number(k.id)}">Revoke</button>` : 'Revoked'}</td>
+                    </tr>`).join('') || '<tr><td colspan="3">No keys yet</td></tr>';
+            } catch(e) { console.error('Keys error:', e); }
+        }
+
+        document.getElementById('refreshKeys').onclick = loadKeys;
+        document.getElementById('keysTable').onclick = async e => {
+            const id = e.target.dataset.revoke;
+            if (!id || !confirm('Revoke this key? Apps using it stop working.')) return;
+            try { await fetchWithAuth(`/admin/api-keys/${id}/revoke`, { method: 'POST' }); showToast('Key revoked', 'success'); loadKeys(); loadLogs(); }
+            catch(err) { showToast('❌ Failed', 'error'); }
+        };
+
         async function loadDashboard() {
-            await Promise.all([ loadStats(), loadUsers(), loadAliases(), loadLogs(), loadServerStatus() ]);
+            await Promise.all([ loadKeys(), loadStats(), loadUsers(), loadAliases(), loadLogs(), loadServerStatus() ]);
         }
 
         async function loadStats() {
@@ -609,8 +645,8 @@
         }
 
         async function broadcastMessage() {
-            const message = prompt('Broadcast message to all users:');
-            if (!message) return;
+            const message = prompt('Message shown to everyone in Wizard.AI (leave empty to remove):');
+            if (message === null) return;   // empty text removes the current one
             try {
                 const res = await fetchWithAuth('/admin/broadcast', {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -646,7 +682,7 @@
         }
 
         function escHtml(s) {
-            if (!s) return '';
+            if (s === null || s === undefined) return '';
             const d = document.createElement('div'); d.textContent = s; return d.innerHTML;
         }
 
@@ -662,7 +698,8 @@
         document.getElementById('exportStatsBtn').onclick  = exportStats;
         document.getElementById('adminPassword').addEventListener('keydown', e => { if (e.key === 'Enter') adminLogin(); });
 
-        const saved = localStorage.getItem('admin_token');
+        localStorage.removeItem('admin_token');
+        const saved = sessionStorage.getItem('admin_token');
         if (saved) {
             adminToken = saved;
             document.getElementById('loginOverlay').classList.add('hidden');
