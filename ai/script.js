@@ -2465,7 +2465,7 @@ function bindElectron() {
     on('onBrowsePersonalities', () => openPersonas());
     on('onOpenAgentStudio', () => window.open('/ai/agent-studio/', '_blank'));
     on('onOpenDevHub', () => window.open('/ai/devhub/', '_blank'));
-    on('onOpenAdmin', () => window.open('/ai/admin/', '_blank'));
+    on('onOpenAdmin', () => window.open('/admin/', '_blank'));
     on('onUpdateStatus', (ev, d) => { const x = d || ev; if (!x) return; if (x.status === 'downloading') toast('Downloading update v' + x.version + '…', 'ok'); else if (x.status === 'downloaded') toast('Update ready — restart to install.', 'ok', 6000); });
 }
 
