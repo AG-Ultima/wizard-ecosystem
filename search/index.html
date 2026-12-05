@@ -14,6 +14,7 @@
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://wizardecosystem.dev/search">
+  <link rel="search" type="application/opensearchdescription+xml" title="Wizard Search" href="https://wizardecosystem.dev/search/opensearch.xml">
 
   <script type="application/ld+json">
   {
@@ -1283,6 +1284,47 @@
     }
     @media (prefers-reduced-motion: reduce) { .orrery .o { animation: none; } }
   </style>
+  <style>
+    /* ───── v3: themes, dock, panels, site rules ───── */
+    html[data-theme="arcane"]{--ink:#0d0718;--ink-3:#1c1033;--gold:#b48cff;--gold-light:#d6c0ff;--border:rgba(180,140,255,.2);--border-strong:rgba(180,140,255,.5)}
+    html[data-theme="frost"]{--ink:#061018;--ink-3:#0e2232;--gold:#6cc4e0;--gold-light:#b2e6f5;--border:rgba(108,196,224,.2);--border-strong:rgba(108,196,224,.5)}
+    html[data-theme="ember"]{--ink:#140807;--ink-3:#2a120d;--gold:#ef8a4c;--gold-light:#ffc093;--border:rgba(239,138,76,.2);--border-strong:rgba(239,138,76,.5)}
+    html[data-theme="oled"]{--ink:#000;--ink-3:#0b0b0b}
+    html[data-theme="oled"] #starfield,html[data-theme="oled"] .amb{display:none}
+    .dock{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0 0}
+    .dock button,.act,.pbtn{border:1px solid var(--border);background:rgba(255,255,255,.03);color:var(--silver);border-radius:100px;padding:7px 14px;font-size:12px;cursor:pointer;min-height:34px}
+    .dock button:hover,.act:hover,.pbtn:hover{border-color:var(--border-strong)}
+    .dock button[aria-pressed="true"],.act.on,.pbtn.on{color:var(--gold-light);border-color:var(--border-strong);background:var(--gold-dim)}
+    .speed{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 22px}
+    .speed a,.speed button{display:flex;flex-direction:column;align-items:center;gap:6px;width:82px;color:var(--silver);text-decoration:none;font-size:11px;background:none;border:0;cursor:pointer}
+    .speed span:first-child{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;border:1px solid var(--border);background:var(--ink-3);font:600 20px "Cormorant Garamond",serif;color:var(--gold-light)}
+    .speed span:last-child{max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+    .acts .act{padding:4px 11px;min-height:28px;font-size:11px}
+    .result-card.pinned{border-color:var(--border-strong)}
+    .result-card.kb{outline:2px solid var(--gold-light);outline-offset:2px}
+    .hidden-note{font-size:12px;color:var(--silver-dim);margin:6px 0 12px}
+    .swatch{width:34px;height:34px;border-radius:10px;border:1px solid var(--border-strong);display:inline-block}
+    .panel{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;justify-content:flex-end}
+    .panel[hidden]{display:none}
+    .sheet{width:min(440px,100%);height:100%;overflow:auto;background:var(--ink-3);border-left:1px solid var(--border-strong);padding:22px 20px calc(40px + env(safe-area-inset-bottom))}
+    .sheet h2{font:400 28px "Cormorant Garamond",serif;margin-bottom:14px}
+    .sheet h3{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:22px 0 10px}
+    .sheet .line{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px}
+    .sheet .line>div:first-child{min-width:0;overflow-wrap:anywhere}
+    .sheet small{display:block;color:var(--silver-dim);font-size:11px}
+    .sheet a{color:var(--gold-light)}
+    .sheet input{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:10px;color:var(--silver);padding:10px 12px;margin:4px 0}
+    .sheet .row{display:flex;gap:6px;flex-wrap:wrap}
+    .sheet code{display:block;background:rgba(0,0,0,.35);padding:10px;border-radius:10px;overflow-wrap:anywhere;font-size:12px;margin:6px 0}
+    @media (max-width:700px){
+      .shell{padding:12px 16px 60px}
+      .topnav{margin-bottom:18px;padding:10px 12px}
+      .app-nav{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto}
+      .nav-pill{flex:none}
+      .sheet{border-left:0}
+    }
+  </style>
 </head>
 
 <body>
@@ -1380,6 +1422,7 @@
     </div>
 
     <section class="home-extras" id="home-extras">
+      <div class="speed" id="speed"></div>
       <div id="recent-block" hidden>
         <div class="home-label">Recent searches</div>
         <div class="chip-row" id="recent-chips"></div>
@@ -1387,10 +1430,17 @@
       <div class="recipes">
         <button type="button" class="recipe" data-q="How do black holes form?"><span class="rc-kind">Ask</span><span class="rc-q">How do black holes form?</span><span class="rc-hint">A short summary with numbered sources</span></button>
         <button type="button" class="recipe" data-q="72 °F to °C"><span class="rc-kind">Convert</span><span class="rc-q">72 °F to °C</span><span class="rc-hint">Math and units answer instantly</span></button>
-        <button type="button" class="recipe" data-q="!yt synthwave mix"><span class="rc-kind">Jump to a site</span><span class="rc-q">!yt synthwave mix</span><span class="rc-hint">Also !g, !w, !gh, !mdn, !so, !r</span></button>
+        <button type="button" class="recipe" data-q="!yt synthwave mix"><span class="rc-kind">Jump to a site</span><span class="rc-q">!yt synthwave mix</span><span class="rc-hint">Also !w, !gh, !mdn, !so, !r, or make your own</span></button>
       </div>
       <p class="tips">Press <kbd>/</kbd> or <kbd>Ctrl</kbd> <kbd>K</kbd> to search from anywhere</p>
     </section>
+
+    <div class="dock">
+      <button type="button" id="open-library">★ Saved</button>
+      <button type="button" id="private-btn" aria-pressed="false">Private</button>
+      <button type="button" id="open-settings">Settings</button>
+      <button type="button" id="open-help">Shortcuts</button>
+    </div>
 
     <main id="results" class="results-area" aria-live="polite" aria-label="Search results"></main>
 
@@ -1415,6 +1465,8 @@
     </div>
     <button class="lb-btn lb-nav lb-next" id="lb-next" type="button" aria-label="Next image">›</button>
   </div>
+
+  <div class="panel" id="panel" role="dialog" aria-modal="true" aria-label="Panel" hidden><div class="sheet" id="sheet"></div></div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -1454,6 +1506,7 @@
     const $ = id => document.getElementById(id);
 
     let currentUser = null;
+    let prefs, rules;
     let toastTimer = null;
     let authMode = "login";
     let pendingRegistrationId = null;
@@ -1465,6 +1518,9 @@
     const clearButton = $("search-clear");
     const resultsArea = $("results");
     const modal = $("modal-overlay");
+
+    prefs = loadPrefs();
+    rules = loadRules();
 
     /* Starfield */
 
@@ -1908,6 +1964,7 @@
       try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, HISTORY_MAX))); } catch (e) { /* storage blocked */ }
     }
     function addHistory(q) {
+      if (prefs.private) return;
       saveHistory([q, ...loadHistory().filter(x => x.toLowerCase() !== q.toLowerCase())]);
       renderRecentChips();
     }
@@ -1960,9 +2017,11 @@
       const isLead = raw.startsWith("!");
       const key = (isLead ? m[1] : m[2]).toLowerCase();
       const term = (isLead ? m[2] : m[1]).trim();
-      const bang = BANGS[key];
+      const own = rules.bangs[key];
+      const bang = own ? [key, own] : BANGS[key];
       if (!bang || !term) return null;
-      return { name: bang[0], url: bang[1] + encodeURIComponent(term) };
+      const q2 = encodeURIComponent(term);
+      return { name: bang[0], url: bang[1].includes("%s") ? bang[1].replace("%s", () => q2) : bang[1] + q2 };
     }
 
     /* ───────────── Instant answers: math and unit conversion (no server needed) ───────────── */
@@ -2073,6 +2132,8 @@
     function instantAnswer(raw) {
       const q = raw.trim();
       if (!q || q.length > 80) return null;
+      const extra = extraAnswer(q);
+      if (extra) return extra;
 
       const pct = q.toLowerCase().match(/^(-?\d+(?:\.\d+)?)\s*%\s*of\s*(-?[\d,]+(?:\.\d+)?)$/);
       if (pct) {
@@ -2228,7 +2289,7 @@
         row.appendChild(b);
       });
       if (query) {
-        [["fallback-google", "🔍 Google", "g"], ["fallback-ddg", "🦆 DuckDuckGo", "ddg"], ["fallback-brave", "🦁 Brave", "b"]].forEach(([cls, label, key]) => {
+        [["fallback-ddg", "🦆 DuckDuckGo", "ddg"], ["fallback-brave", "🦁 Brave", "b"]].forEach(([cls, label, key]) => {
           const b = el("button", "fallback-btn " + cls, label);
           b.type = "button";
           b.addEventListener("click", () => openExternalUrl(BANGS[key][1] + encodeURIComponent(query)));
@@ -2246,11 +2307,13 @@
       card.setAttribute("aria-label", "Instant answer");
       card.appendChild(el("span", "instant-icon", answer.icon));
       const body = el("div");
-      body.append(el("div", "instant-label", answer.label + " ="), el("div", "instant-value", answer.value));
+      body.append(el("div", "instant-label", answer.label + (answer.plain ? "" : " =")), el("div", "instant-value", answer.value));
       const copy = el("button", "instant-copy", "Copy");
       copy.type = "button";
       copy.addEventListener("click", () => copyText(answer.copy, "Copied."));
       card.append(body, copy);
+      if (answer.swatch) { const sw = el("span", "swatch"); sw.style.background = answer.swatch; card.insertBefore(sw, copy); }
+      if (answer.timer) runTimer(card, body.lastChild, answer.timer);
       return card;
     }
 
@@ -2278,6 +2341,7 @@
       list.appendChild(el("div", "sources-title", "Sources"));
       web.slice(0, 5).forEach((r, i) => {
         const info = hostInfo(r.url);
+        if (rankOf(info.host) === "block") return;
         const b = el("button", "source-link");
         b.type = "button";
         const n = el("span", "source-n", String(i + 1));
@@ -2329,6 +2393,7 @@
       const link = el("a");
       link.href = result.url; link.target = "_blank"; link.rel = "noopener noreferrer";
       link.textContent = result.title || result.url;
+      if (!prefs.newTab) link.target = "_self";
       title.appendChild(link);
 
       const snippet = el("p", "result-snippet");
@@ -2338,7 +2403,8 @@
       copy.type = "button";
       copy.addEventListener("click", () => copyText(result.url, "Link copied."));
 
-      card.append(meta, title, snippet, copy);
+      card.append(meta, title, snippet, resultActions(result, info.host, copy));
+      if (rankOf(info.host) === "pin") card.classList.add("pinned");
       return card;
     }
 
@@ -2380,7 +2446,7 @@
     function resultsFooter(query) {
       const foot = el("div", "results-foot");
       foot.append("Not finding it? Try ");
-      [["Google", "g"], ["DuckDuckGo", "ddg"], ["Brave", "b"]].forEach(([name, key]) => {
+      [["DuckDuckGo", "ddg"], ["Brave", "b"]].forEach(([name, key]) => {
         const a = el("a", "", name);
         a.href = BANGS[key][1] + encodeURIComponent(query);
         a.target = "_blank"; a.rel = "noopener noreferrer";
@@ -2414,7 +2480,7 @@
       mainCol.appendChild(el("div", "source-badge", `${web.length} results · ${sourceNames[data.source] || "Web"}${secs}`));
 
       const frag = document.createDocumentFragment();
-      web.forEach((r, i) => frag.appendChild(webCard(r, i + 1, terms)));
+      renderRanked(frag, web, terms);
       mainCol.appendChild(frag);
       mainCol.appendChild(resultsFooter(query));
       if (card) addSources(card, web);
@@ -2846,6 +2912,316 @@
         input.select();
       }
     });
+
+    /* ═════════ v3: preferences, site rules, library, shortcuts ═════════ */
+    function readStore(key, fallback) {
+      try { const v = JSON.parse(localStorage.getItem(key)); return v && typeof v === "object" ? v : fallback; } catch (e) { return fallback; }
+    }
+    function writeStore(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) { showToast("This browser blocked saving.", "error"); } }
+    function loadPrefs() { return Object.assign({ theme: "wizard", private: false, newTab: true, calm: false }, readStore("ws.prefs", {})); }
+    function loadRules() {
+      const r = readStore("ws.rules", {});
+      return { sites: Object.assign({}, r.sites), bangs: Object.assign({}, r.bangs), links: Array.isArray(r.links) ? r.links : null };
+    }
+    function loadSaved() { const v = readStore("ws.saved", []); return Array.isArray(v) ? v.filter(x => x && safeExternalUrl(x.url)) : []; }
+
+    const DEFAULT_LINKS = [["Wizard AI", "https://wizardecosystem.dev/ai"], ["Mail", "https://wizardecosystem.dev/mail"], ["Calendar", "https://wizardecosystem.dev/calendar"], ["Wikipedia", "https://en.wikipedia.org"], ["GitHub", "https://github.com"]];
+    const savePrefs = () => writeStore("ws.prefs", prefs);
+    const saveRules = () => writeStore("ws.rules", rules);
+
+    function applyPrefs() {
+      document.documentElement.dataset.theme = prefs.theme;
+      $("private-btn").setAttribute("aria-pressed", String(prefs.private));
+      $("starfield").style.display = prefs.calm ? "none" : "";
+    }
+
+    /* Your ranking: pin, lower or block whole sites */
+    const rankOf = host => Object.prototype.hasOwnProperty.call(rules.sites, host) ? rules.sites[host] : "";
+    const RANK_ORDER = { pin: 0, "": 1, lower: 2 };
+    let lastRender = null;
+
+    function renderRanked(box, web, terms, showAll) {
+      lastRender = { web, terms };
+      const items = web.map((r, i) => ({ r, n: i + 1, rank: rankOf(hostInfo(r.url).host) }));   // n stays the citation number
+      const shown = items.filter(x => showAll || x.rank !== "block").sort((a, b) => (RANK_ORDER[a.rank] ?? 1) - (RANK_ORDER[b.rank] ?? 1));
+      shown.forEach(x => box.appendChild(webCard(x.r, x.n, terms)));
+      const hidden = items.length - shown.length;
+      if (hidden) {
+        const note = el("div", "hidden-note", `${hidden} result${hidden > 1 ? "s" : ""} hidden by your site rules. `);
+        const b = el("button", "act", "Show");
+        b.type = "button";
+        b.addEventListener("click", () => rerank(true));
+        note.appendChild(b);
+        box.appendChild(note);
+      }
+    }
+    function rerank(showAll) {
+      if (!lastRender || !mainCol) return;
+      mainCol.querySelectorAll(".result-card, .hidden-note").forEach(n => n.remove());
+      const box = document.createDocumentFragment();
+      renderRanked(box, lastRender.web, lastRender.terms, showAll);
+      mainCol.insertBefore(box, mainCol.querySelector(".results-foot"));
+      const card = $("summary-card");
+      if (card?.querySelector(".summary-sources")) addSources(card, lastRender.web);
+    }
+    function setRank(host, rank) {
+      if (!rank || rankOf(host) === rank) delete rules.sites[host]; else rules.sites[host] = rank;
+      saveRules();
+    }
+
+    function toggleSaved(result) {
+      const list = loadSaved(), i = list.findIndex(x => x.url === result.url);
+      if (i >= 0) list.splice(i, 1);
+      else list.unshift({ url: result.url, title: result.title || result.url, note: (result.content || result.snippet || "").slice(0, 240), at: Date.now() });
+      writeStore("ws.saved", list.slice(0, 300));
+      return i < 0;
+    }
+
+    function resultActions(result, host, copy) {
+      const row = el("div", "acts");
+      const make = (label, on, fn) => {
+        const b = el("button", "act" + (on ? " on" : ""), label);
+        b.type = "button";
+        b.addEventListener("click", () => fn(b));
+        row.appendChild(b);
+        return b;
+      };
+      const isSaved = loadSaved().some(x => x.url === result.url);
+      make(isSaved ? "★ Saved" : "☆ Save", isSaved, b => {
+        const now = toggleSaved(result);
+        b.textContent = now ? "★ Saved" : "☆ Save";
+        b.classList.toggle("on", now);
+      }).dataset.save = "1";
+      const rank = rankOf(host);
+      [["pin", "Pin site"], ["lower", "Lower"], ["block", "Block"]].forEach(([key, label]) =>
+        make(label, rank === key, () => { setRank(host, key); rerank(false); showToast(rankOf(host) ? `${host}: ${key === "pin" ? "pinned" : key === "lower" ? "lowered" : "blocked"}` : `${host}: back to normal`); }));
+      copy.className = "act";
+      row.appendChild(copy);
+      return row;
+    }
+
+    /* More instant answers, all worked out in the browser */
+    const ZONES = { phoenix: "America/Phoenix", "new york": "America/New_York", nyc: "America/New_York", chicago: "America/Chicago", denver: "America/Denver", "los angeles": "America/Los_Angeles", seattle: "America/Los_Angeles", "san francisco": "America/Los_Angeles", london: "Europe/London", paris: "Europe/Paris", berlin: "Europe/Berlin", madrid: "Europe/Madrid", moscow: "Europe/Moscow", dubai: "Asia/Dubai", delhi: "Asia/Kolkata", mumbai: "Asia/Kolkata", india: "Asia/Kolkata", tokyo: "Asia/Tokyo", japan: "Asia/Tokyo", seoul: "Asia/Seoul", beijing: "Asia/Shanghai", shanghai: "Asia/Shanghai", "hong kong": "Asia/Hong_Kong", singapore: "Asia/Singapore", sydney: "Australia/Sydney", auckland: "Pacific/Auckland" };
+    const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+    const randInt = n => { const a = new Uint32Array(1), limit = Math.floor(4294967296 / n) * n; do crypto.getRandomValues(a); while (a[0] >= limit); return a[0] % n; };
+
+    function extraAnswer(q) {
+      const t = q.toLowerCase().replace(/\?$/, "").trim();
+      let m;
+      if ((m = t.match(/^(?:what )?time (?:is it )?in ([a-z ]+)$/)) && Object.prototype.hasOwnProperty.call(ZONES, m[1].trim())) {
+        const v = new Intl.DateTimeFormat(undefined, { timeZone: ZONES[m[1].trim()], hour: "numeric", minute: "2-digit", weekday: "short" }).format(new Date());
+        return { icon: "🕰️", label: "Time in " + m[1].trim().replace(/\b\w/g, c => c.toUpperCase()), value: v, copy: v, plain: true };
+      }
+      if ((m = t.match(/^days (?:until|till|to) ([a-z]+)\.? (\d{1,2})$/))) {
+        const month = MONTHS.indexOf(m[1].slice(0, 3)), day = +m[2];
+        const now = new Date(), today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+        let year = now.getFullYear();
+        if (month >= 0 && Date.UTC(year, month, day) < today) year++;
+        const target = new Date(Date.UTC(year, month, day));
+        if (month < 0 || target.getUTCDate() !== day) return null;
+        const n = Math.round((target - today) / 864e5);
+        return { icon: "📆", label: `Days until ${m[1]} ${day}, ${year}`, value: String(n), copy: String(n), plain: true };
+      }
+      if ((m = t.match(/^(?:set )?(?:a )?timer (?:for )?(\d{1,3}) ?(s|sec|secs|seconds|m|min|mins|minutes|h|hr|hours)?$/))) {
+        const unit = (m[2] || "m")[0], secs = +m[1] * (unit === "s" ? 1 : unit === "h" ? 3600 : 60);
+        if (secs > 0) return { icon: "⏱️", label: "Timer (keep these results open)", value: clock(secs), copy: clock(secs), timer: secs, plain: true };
+      }
+      if (/^(flip a coin|coin flip)$/.test(t)) { const v = randInt(2) ? "Heads" : "Tails"; return { icon: "🪙", label: "Coin flip", value: v, copy: v, plain: true }; }
+      if ((m = t.match(/^roll (?:a )?d(\d{1,4})$/)) && +m[1] > 1) { const v = String(randInt(+m[1]) + 1); return { icon: "🎲", label: "d" + m[1], value: v, copy: v, plain: true }; }
+      if ((m = t.match(/^(?:generate )?password(?: (\d{1,2}))?$/))) {
+        const set = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%&*?", n = Math.min(64, Math.max(8, +(m[1] || 20)));
+        const v = Array.from({ length: n }, () => set[randInt(set.length)]).join("");
+        return { icon: "🔑", label: `Random password (${n}), made on this device`, value: v, copy: v, plain: true };
+      }
+      if ((m = t.match(/^#([0-9a-f]{6})$/))) {
+        const rgb = [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16)).join(", ");
+        return { icon: "🎨", label: "#" + m[1], value: `rgb(${rgb})`, copy: `rgb(${rgb})`, swatch: "#" + m[1], plain: true };
+      }
+      return null;
+    }
+    function clock(s) { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s % 60).padStart(2, "0"); }
+    let timerId = 0, timerEnd = 0, timerLength = 0;
+    function runTimer(card, out, secs) {
+      // the card is drawn twice (loading, then results), so keep one countdown
+      if (!timerId || timerLength !== secs) { timerLength = secs; timerEnd = Date.now() + secs * 1000; }
+      clearInterval(timerId);
+      timerId = setInterval(() => {
+        if (!card.isConnected) { clearInterval(timerId); timerId = 0; return; }
+        const left = Math.max(0, Math.round((timerEnd - Date.now()) / 1000));
+        out.textContent = left ? clock(left) : "Time’s up";
+        if (!left) { clearInterval(timerId); timerId = 0; document.title = "⏰ Time’s up"; showToast("Timer finished."); }
+      }, 250);
+    }
+
+    /* Speed dial */
+    const links = () => (rules.links || DEFAULT_LINKS).filter(l => Array.isArray(l) && safeExternalUrl(l[1]));
+    function renderSpeed() {
+      const box = $("speed");
+      box.replaceChildren();
+      links().forEach(([name, url]) => {
+        const a = el("a");
+        a.href = safeExternalUrl(url);
+        a.append(el("span", "", String(name).slice(0, 1).toUpperCase()), el("span", "", name));
+        box.appendChild(a);
+      });
+      const add = el("button");
+      add.type = "button";
+      add.append(el("span", "", "+"), el("span", "", "Edit"));
+      add.addEventListener("click", openSettings);
+      box.appendChild(add);
+    }
+
+    /* Side panel */
+    let panelOpener = null;
+    function openPanel(title, build) {
+      if ($("panel").hidden) panelOpener = document.activeElement;
+      closeSuggestions();
+      const sheet = $("sheet");
+      const keep = sheet.dataset.title === title ? sheet.scrollTop : 0;
+      sheet.dataset.title = title;
+      sheet.replaceChildren();
+      const close = el("button", "pbtn", "✕ Close");
+      close.type = "button";
+      close.style.float = "right";
+      close.addEventListener("click", closePanel);
+      sheet.append(close, el("h2", "", title));
+      build(sheet);
+      $("panel").hidden = false;
+      sheet.scrollTop = keep;
+      if (!sheet.contains(document.activeElement)) close.focus();
+    }
+    function closePanel() { $("panel").hidden = true; panelOpener?.focus?.(); }
+    function pbtn(label, fn, on) { const b = el("button", "pbtn" + (on ? " on" : ""), label); b.type = "button"; b.addEventListener("click", fn); return b; }
+    function line(main, sub, ...buttons) {
+      const row = el("div", "line"), text = el("div"), side = el("div", "row");
+      text.append(main, el("small", "", sub));
+      side.append(...buttons);
+      row.append(text, side);
+      return row;
+    }
+    function field(placeholder) { const i = el("input"); i.placeholder = placeholder; i.setAttribute("aria-label", placeholder); return i; }
+
+    function download(name, text, type) {
+      const a = el("a");
+      a.href = URL.createObjectURL(new Blob([text], { type }));
+      a.download = name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    function openLibrary() {
+      openPanel("Saved", sheet => {
+        const list = loadSaved(), find = field("Filter saved results"), box = el("div");
+        const draw = () => {
+          box.replaceChildren();
+          const f = find.value.toLowerCase();
+          const hits = list.filter(x => (x.title + " " + x.url + " " + x.note).toLowerCase().includes(f));
+          hits.forEach(x => {
+            const a = el("a", "", x.title);
+            a.href = safeExternalUrl(x.url); a.target = "_blank"; a.rel = "noopener noreferrer";
+            box.appendChild(line(a, hostInfo(x.url).host, pbtn("Remove", () => { toggleSaved(x); openLibrary(); })));
+          });
+          if (!hits.length) box.appendChild(el("p", "hidden-note", list.length ? "Nothing matches." : "Press ☆ Save on a result and it shows up here."));
+        };
+        find.addEventListener("input", draw);
+        sheet.append(find, box);
+        draw();
+        if (list.length) sheet.append(el("h3", "", "Export"), pbtn("Markdown", () => download("wizard-saved.md", list.map(x => `- [${x.title.replace(/[\[\]]/g, "")}](<${x.url}>)`).join("\n"), "text/markdown")));
+      });
+    }
+
+    function openSettings() {
+      openPanel("Settings", sheet => {
+        sheet.appendChild(el("h3", "", "Theme"));
+        const themes = el("div", "row");
+        ["wizard", "arcane", "frost", "ember", "oled"].forEach(t => themes.appendChild(pbtn(t, () => { prefs.theme = t; savePrefs(); applyPrefs(); openSettings(); }, prefs.theme === t)));
+        sheet.appendChild(themes);
+
+        sheet.appendChild(el("h3", "", "Behaviour"));
+        [["newTab", "Open results in a new tab"], ["calm", "Calm mode (no stars)"], ["private", "Private (don’t keep recent searches here)"]].forEach(([key, label]) =>
+          sheet.appendChild(line(document.createTextNode(label), "", pbtn(prefs[key] ? "On" : "Off", () => { prefs[key] = !prefs[key]; savePrefs(); applyPrefs(); openSettings(); }, prefs[key]))));
+
+        sheet.appendChild(el("h3", "", "Home shortcuts"));
+        links().forEach((l, i) => sheet.appendChild(line(document.createTextNode(l[0]), l[1], pbtn("Remove", () => { rules.links = links().filter((_, n) => n !== i); saveRules(); renderSpeed(); openSettings(); }))));
+        const ln = field("Name"), lu = field("https://…");
+        sheet.append(ln, lu, pbtn("Add shortcut", () => {
+          const url = safeExternalUrl(lu.value.trim());
+          if (!ln.value.trim() || !url) return showToast("Add a name and a full https:// address.", "error");
+          rules.links = links().concat([[ln.value.trim().slice(0, 30), url]]).slice(0, 14);
+          saveRules(); renderSpeed(); openSettings();
+        }));
+
+        sheet.appendChild(el("h3", "", "Your bangs"));
+        Object.entries(rules.bangs).forEach(([k, u]) => sheet.appendChild(line(document.createTextNode("!" + k), u, pbtn("Remove", () => { delete rules.bangs[k]; saveRules(); openSettings(); }))));
+        const bk = field("Word, e.g. docs"), bu = field("https://site.com/search?q=%s");
+        sheet.append(bk, bu, pbtn("Add bang", () => {
+          const key = bk.value.trim().toLowerCase().replace(/^!/, ""), url = bu.value.trim();
+          if (!/^\w{1,12}$/.test(key) || !/^https?:\/\//i.test(url) || !safeExternalUrl(url)) return showToast("Use one word and a full https:// address.", "error");
+          rules.bangs[key] = url; saveRules(); openSettings();
+        }));
+
+        sheet.appendChild(el("h3", "", "Your site rules"));
+        const sites = Object.entries(rules.sites);
+        sites.forEach(([h, r]) => sheet.appendChild(line(document.createTextNode(h), r, pbtn("Reset", () => { setRank(h, ""); rerank(false); openSettings(); }))));
+        if (!sites.length) sheet.appendChild(el("p", "hidden-note", "Pin, lower or block a site from any result."));
+
+        sheet.appendChild(el("h3", "", "Make it your browser’s default"));
+        sheet.appendChild(el("p", "hidden-note", "In your browser’s search engine settings, add a new engine with this address:"));
+        const template = "https://wizardecosystem.dev/search/?q=%s";
+        sheet.append(el("code", "", template), pbtn("Copy address", () => copyText(template, "Copied.")));
+
+        sheet.appendChild(el("h3", "", "Move to another device"));
+        const file = el("input");
+        file.type = "file"; file.accept = "application/json"; file.setAttribute("aria-label", "Import a backup file");
+        file.addEventListener("change", async () => {
+          try {
+            const d = JSON.parse(await file.files[0].text());
+            if (!d || d.app !== "wizard-search") throw new Error("wrong file");
+            writeStore("ws.rules", d.rules || {}); writeStore("ws.saved", d.saved || []);
+            rules = loadRules(); renderSpeed(); openSettings(); showToast("Imported.");
+          } catch (e) { showToast("That isn’t a Wizard Search backup.", "error"); }
+        });
+        sheet.append(pbtn("Download backup", () => download("wizard-search-backup.json", JSON.stringify({ app: "wizard-search", rules, saved: loadSaved() }), "application/json")), file);
+      });
+    }
+
+    function openHelp() {
+      openPanel("Shortcuts", sheet => [["/ or Ctrl K", "Jump to the search box"], ["j / k", "Next or previous result"], ["Enter or o", "Open the selected result"], ["s", "Save the selected result"], ["1 2 3", "All, News, Images"], ["?", "This list"], ["Esc", "Close"]]
+        .forEach(([k, d]) => sheet.appendChild(line(document.createTextNode(d), "", el("kbd", "", k)))));
+    }
+
+    let kbIndex = -1;
+    document.addEventListener("keydown", event => {
+      if (!$("panel").hidden) {
+        if (event.key === "Escape") closePanel();
+        event.stopImmediatePropagation();               // the page underneath stays put
+        return;
+      }
+      if (event.ctrlKey || event.metaKey || event.altKey || !$("lightbox").hidden || modal.classList.contains("show")) return;
+      if (/^(input|textarea|select)$/i.test(event.target.tagName)) return;
+      const cards = [...resultsArea.querySelectorAll(".result-card")];
+      const current = cards.find(c => c.classList.contains("kb"));
+      if (event.key === "?") openHelp();
+      else if ((event.key === "j" || event.key === "k") && cards.length) {
+        kbIndex = current ? cards.indexOf(current) + (event.key === "j" ? 1 : -1) : 0;
+        kbIndex = Math.max(0, Math.min(cards.length - 1, kbIndex));
+        cards.forEach((c, i) => c.classList.toggle("kb", i === kbIndex));
+        cards[kbIndex].scrollIntoView({ block: "center", behavior: "smooth" });
+      } else if (current && (event.key === "o" || (event.key === "Enter" && !event.target.closest("a,button")))) current.querySelector(".result-title a").click();
+      else if (current && event.key === "s") current.querySelector("[data-save]")?.click();
+      else if (["1", "2", "3"].includes(event.key) && state.query) document.querySelectorAll(".tab")[+event.key - 1].click();
+    }, true);
+
+    $("panel").addEventListener("click", e => { if (e.target === $("panel")) closePanel(); });
+    $("open-library").addEventListener("click", openLibrary);
+    $("open-settings").addEventListener("click", openSettings);
+    $("open-help").addEventListener("click", openHelp);
+    $("private-btn").addEventListener("click", () => {
+      prefs.private = !prefs.private; savePrefs(); applyPrefs();
+      showToast(prefs.private ? "Recent searches won’t be kept on this device. The server still runs your search." : "Recent searches are on.");
+    });
+    applyPrefs();
+    renderSpeed();
 
     /* ───────────── Start ───────────── */
 
