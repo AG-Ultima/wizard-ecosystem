@@ -272,6 +272,76 @@
         }
         @media (max-width: 420px) { .stats { gap: 10px; } .stat { padding: 14px; } .row2.keep { grid-template-columns: 1fr 1fr; } }
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+        .plus-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+        .plus-in{flex:1;min-width:130px;background:rgba(var(--wh),.05);border:1px solid var(--border);border-radius:12px;padding:10px 13px;color:var(--silver);font-size:14px}
+        select.plus-in option{background:var(--pop)}
+        .plus-gap{margin-bottom:16px}
+        .safe-big{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:600;color:var(--gold-light)}
+        .safe-big.neg{color:var(--danger)}
+        .hint-line{font-size:12.5px;color:var(--muted);margin-top:4px}
+        .bill{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
+        .bill-main{flex:1;min-width:140px}
+        .bill-main small{display:block;color:var(--muted)} .bill-main small.late{color:var(--danger)}
+        .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+        .cal-h{font-size:11px;color:var(--muted);text-align:center}
+        .cal-d{min-height:58px;border:1px solid var(--border);border-radius:10px;padding:4px;font-size:11px;text-align:left;background:rgba(var(--wh),.02);overflow:hidden}
+        .cal-d.today{border-color:var(--gold-light)}
+        .cal-d b{display:block;font-weight:500} .cal-d span{display:block;white-space:nowrap;font-size:10px}
+        .cal-d .o{color:var(--danger)} .cal-d .i{color:var(--success)} .cal-d .b{color:var(--gold-light)}
+        .imp{max-height:220px;overflow:auto;font-size:12.5px;margin:10px 0}
+        @media(max-width:520px){.cal-d span{font-size:8.5px}.tabbar button{font-size:9.5px}}
+        /* ═════ v3 redesign ═════ */
+        html[data-accent="violet"]{--ac:167,139,250;--gold:#a78bfa;--gold-light:#cbb8ff;--gold-deep:#6d4fd0}
+        html[data-accent="mint"]{--ac:74,200,160;--gold:#4ac8a0;--gold-light:#93e9cd;--gold-deep:#1f8a69}
+        html[data-accent="rose"]{--ac:236,118,150;--gold:#ec7696;--gold-light:#ffb0c3;--gold-deep:#b03f61}
+        html[data-theme="light"][data-accent="violet"]{--gold:#5b3fc0;--gold-light:#46309a;--ac:91,63,192}
+        html[data-theme="light"][data-accent="mint"]{--gold:#146c51;--gold-light:#0f533e;--ac:20,108,81}
+        html[data-theme="light"][data-accent="rose"]{--gold:#a8325a;--gold-light:#832545;--ac:168,50,90}
+        .card{border-radius:24px;border-color:rgba(var(--wh),.08);background:linear-gradient(160deg,rgba(var(--wh),.055),rgba(var(--wh),.018))}
+        .card h3{letter-spacing:.2px}
+        .content>.view{max-width:1240px;margin:0 auto}
+        @media(min-width:861px){
+            .sidebar{width:100px;padding-left:10px;padding-right:10px;align-items:stretch;scrollbar-width:none}
+            .sidebar .logo{justify-content:center;margin:2px 0 14px}.sidebar .logo-name,#user-email,.sidebar .quick-row,.sidebar kbd{display:none}
+            .sidebar .logo~*:not(button):not(.side-foot):not(a):empty{display:none}
+            .sidebar .nav-item{flex-direction:column;gap:3px;justify-content:center;font-size:11px;padding:10px 2px;position:relative;border-radius:18px;text-align:center}
+            .sidebar .nav-item .nav-icon{font-size:21px;margin:0}
+            .sidebar .nav-item .badge{position:absolute;top:5px;right:14px;margin:0}
+            .side-link{font-size:10.5px;text-align:center;justify-content:center;padding:8px 2px;line-height:1.35}
+        }
+        @media(max-width:860px){
+            .tabbar{left:10px!important;right:10px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;border:1px solid var(--border)!important;border-radius:22px;padding:6px 4px!important;box-shadow:var(--shadow)}
+        }
+        .bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;margin-bottom:16px}
+        .bento>*{min-width:0;margin:0}
+        .s12{grid-column:span 12}.s8{grid-column:span 8}.s7{grid-column:span 7}.s5{grid-column:span 5}.s4{grid-column:span 4}
+        @media(max-width:1060px){.s8,.s7,.s5,.s4{grid-column:span 12}}
+        .bento>#stats{margin:0}
+        .hero{position:relative;overflow:hidden;background:radial-gradient(120% 140% at 0% 0%,rgba(var(--ac),.2),transparent 55%),rgba(var(--wh),.03);border-color:var(--border)}
+        .hero .safe-big{font-size:clamp(42px,6vw,68px);line-height:1.05}
+        .eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+        #fc svg{width:100%;height:150px;display:block;margin-top:12px}
+        .fc-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
+        .fc-foot label{display:flex;gap:6px;align-items:center;cursor:pointer}
+        .heat{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px}
+        .heat i{aspect-ratio:1;border-radius:6px;background:rgba(var(--wh),.05)}
+        .heat i.free{background:rgba(74,222,128,.55)} .heat i.now{outline:2px solid var(--gold-light)}
+        .streak{font-family:'Cormorant Garamond',serif;font-size:44px;color:var(--gold-light);line-height:1}
+        .merch{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;margin:10px 0 4px}
+        .merch span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .merch-bar{height:5px;border-radius:9px;background:rgba(var(--ac),.7)}
+        .veil{position:fixed;inset:0;z-index:1500;background:rgba(var(--s4),.8);backdrop-filter:blur(10px);display:flex;justify-content:center;align-items:flex-start;padding:12vh 16px 16px}
+        .palette{width:min(560px,100%);background:var(--pop);border:1px solid var(--border-strong);border-radius:20px;padding:10px;box-shadow:var(--shadow)}
+        .palette input{width:100%;background:none;border:0;border-bottom:1px solid var(--border);padding:12px;font-size:16px;color:var(--silver);outline:0}
+        .palette button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:12px;padding:11px 12px;font-size:14px}
+        .palette button.on{background:var(--gold-dim)}
+        #recap{align-items:center;padding:16px}
+        .story{width:min(420px,100%);min-height:min(600px,86vh);border-radius:30px;padding:26px;display:flex;flex-direction:column;border:1px solid var(--border-strong);background:radial-gradient(120% 90% at 20% 0%,rgba(var(--ac),.35),transparent 60%),var(--pop)}
+        .story .dots{display:flex;gap:5px}.story .dots i{flex:1;height:4px;border-radius:4px;background:rgba(var(--wh),.15)}.story .dots i.on{background:var(--gold-light)}
+        .story .mid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;animation:rise .35s ease}
+        .story .huge{font-family:'Cormorant Garamond',serif;font-size:clamp(38px,11vw,58px);color:var(--gold-light);line-height:1.05;overflow-wrap:anywhere}
+        .story .row3{display:flex;gap:8px}.story .row3 .btn{flex:1}
+        body.priv #fc svg{filter:blur(7px)}
     </style>
 </head>
 <body>
@@ -289,6 +359,7 @@
                 <button class="nav-item" data-view="budgets"><span class="nav-icon">🎯</span>Budgets<span class="badge" id="budget-badge" hidden></span></button>
                 <button class="nav-item" data-view="goals"><span class="nav-icon">🏦</span>Savings goals</button>
                 <button class="nav-item" data-view="insights"><span class="nav-icon">🧠</span>Insights</button>
+                <button class="nav-item" data-view="bills"><span class="nav-icon">🧾</span>Bills<span class="badge" id="bill-badge" hidden></span></button>
             </nav>
             <div class="quick" aria-label="At a glance">
                 <div class="quick-row"><span>Balance</span><b class="money" id="q-bal">—</b></div>
@@ -321,17 +392,24 @@
             <div class="content" id="content">
                 <!-- Dashboard -->
                 <section class="view show" id="view-dashboard" aria-label="Dashboard">
-                    <div class="grid stats" id="stats"></div>
+                    <form class="plus-row plus-gap" id="quick-form" autocomplete="off">
+                        <input class="plus-in" id="quick-in" maxlength="120" placeholder="Quick add: 12.50 coffee yesterday   or   +900 paycheck" aria-label="Quick add a transaction">
+                        <button class="btn primary" type="submit">Add</button>
+                        <button class="btn" type="button" id="recap-btn">✨ Recap</button>
+                        <button class="btn" type="button" id="cmd-btn" aria-label="Command bar" title="Command bar (Ctrl+K)">⌘ Commands</button>
+                    </form>
                     <div id="alerts"></div>
-                    <div class="grid two">
-                        <div class="card"><h3>🍩 Spending by category <small id="spend-sub"></small></h3><div id="donut"></div></div>
-                        <div class="card"><h3>📈 Last 6 months</h3><div class="chart" id="trend"></div></div>
+                    <div class="bento">
+                        <div class="card hero s8"><div id="safe-card" hidden></div><div id="fc"></div></div>
+                        <div class="card s4"><h3>🔥 No-spend streak</h3><div id="streak"></div></div>
+                        <div class="grid stats s12" id="stats"></div>
+                        <div class="card s5"><h3>🍩 Spending by category <small id="spend-sub"></small></h3><div id="donut"></div></div>
+                        <div class="card s7"><h3>📈 Last 6 months</h3><div class="chart" id="trend"></div></div>
+                        <div class="card s4"><h3>🏪 Top places <small>90 days</small></h3><div id="merchants"></div></div>
+                        <div class="card s4"><h3>🎯 Budgets <small><button class="btn sm" data-goto="budgets">Manage</button></small></h3><div id="dash-budgets"></div></div>
+                        <div class="card s4"><h3>🏦 Goals <small><button class="btn sm" data-goto="goals">All goals</button></small></h3><div id="dash-goals"></div></div>
+                        <div class="card s12"><h3>🕐 Recent transactions <small><button class="btn sm" data-goto="transactions">View all</button></small></h3><div id="recent"></div></div>
                     </div>
-                    <div class="grid two">
-                        <div class="card"><h3>🎯 Budgets <small><button class="btn sm" data-goto="budgets">Manage</button></small></h3><div id="dash-budgets"></div></div>
-                        <div class="card"><h3>🏦 Goals <small><button class="btn sm" data-goto="goals">All goals</button></small></h3><div id="dash-goals"></div></div>
-                    </div>
-                    <div class="card"><h3>🕐 Recent transactions <small><button class="btn sm" data-goto="transactions">View all</button></small></h3><div id="recent"></div></div>
                 </section>
 
                 <!-- Transactions -->
@@ -343,9 +421,12 @@
                         <div class="seg" id="f-scope" role="group" aria-label="Period"><button data-v="month" class="active">This month</button><button data-v="all">All time</button></div>
                         <select id="f-sort" aria-label="Sort"><option value="date-desc">Newest first</option><option value="date-asc">Oldest first</option><option value="amount-desc">Largest first</option><option value="amount-asc">Smallest first</option></select>
                         <button class="btn sm" id="export-btn" title="Download everything as CSV">⬇ CSV</button>
+                        <button class="btn sm" id="import-btn" title="Add transactions from a bank CSV">⬆ Import</button>
+                        <input type="file" id="import-file" accept=".csv,text/csv" hidden>
                     </div>
                     <div class="sumbar" id="sumbar"></div>
                     <div class="card" style="padding:10px 12px"><div id="tx-list"></div><div style="text-align:center;padding:10px"><button class="btn" id="more-btn" hidden>Load more</button></div></div>
+                    <div id="import-box" class="card" style="margin-top:16px" hidden></div>
                 </section>
 
                 <!-- Budgets -->
@@ -364,6 +445,27 @@
                 </section>
 
                 <!-- Insights -->
+                <section class="view" id="view-bills" aria-label="Bills">
+                    <div class="card plus-gap"><h3>🧾 Bills &amp; subscriptions <small id="bill-total"></small></h3><div id="bill-list"></div></div>
+                    <div class="card plus-gap"><h3 id="bill-form-h">＋ Add a bill or paycheck</h3>
+                        <form class="plus-row" id="bill-form" autocomplete="off">
+                            <input class="plus-in" id="bill-name" placeholder="Name (Rent, Netflix…)" maxlength="80" aria-label="Name">
+                            <input class="plus-in" id="bill-amt" inputmode="decimal" placeholder="Amount" aria-label="Amount">
+                            <select class="plus-in" id="bill-type" aria-label="Type"><option value="expense">Bill</option><option value="income">Income</option></select>
+                            <select class="plus-in" id="bill-every" aria-label="Repeats"><option value="monthly">Monthly</option><option value="weekly">Weekly</option><option value="yearly">Yearly</option></select>
+                            <input class="plus-in" id="bill-due" type="date" aria-label="Next due date">
+                            <button class="btn primary" type="submit">Save</button>
+                            <button class="btn" type="button" id="bill-cancel" hidden>Cancel</button>
+                        </form>
+                        <button class="btn sm" id="detect-btn" style="margin-top:12px">🔍 Find repeats in my history</button>
+                        <div id="detected"></div></div>
+                    <div class="card plus-gap"><h3>🤔 Can I afford it?</h3>
+                        <input class="plus-in" id="afford-in" inputmode="decimal" placeholder="Price of the thing" aria-label="Price" style="width:100%">
+                        <div class="hint-line" id="afford-out">Checks it against what is safe to spend and your budgets.</div></div>
+                    <div class="card"><h3>📆 Money calendar <small id="cal-sub"></small></h3><div class="cal" id="cal"></div></div>
+                </section>
+
+                <!-- Insights view -->
                 <section class="view" id="view-insights" aria-label="Insights">
                     <div class="ai-box"><h3>🧙 Ask the wizard <small id="ai-status" style="font-family:'DM Sans';font-size:11.5px;color:var(--muted);margin-left:auto;font-weight:400"></small></h3>
                         <div id="ai-lines"><div class="empty" style="padding:14px 0">Get personalised tips based on this month’s numbers.</div></div>
@@ -378,9 +480,12 @@
 
     <nav class="tabbar" id="tabbar" aria-label="Sections">
         <button data-view="dashboard" class="active"><span>📊</span>Home</button><button data-view="transactions"><span>💳</span>Activity</button>
-        <button data-view="budgets"><span>🎯</span>Budgets</button><button data-view="goals"><span>🏦</span>Goals</button><button data-view="insights"><span>🧠</span>Insights</button>
+        <button data-view="budgets"><span>🎯</span>Budgets</button><button data-view="goals"><span>🏦</span>Goals</button><button data-view="insights"><span>🧠</span>Insights</button><button data-view="bills"><span>🧾</span>Bills</button>
     </nav>
     <button class="fab" id="fab" aria-label="Add transaction">＋</button>
+
+    <div class="veil" id="palette" role="dialog" aria-modal="true" aria-label="Command bar" hidden><div class="palette"><input id="cmd-in" autocomplete="off" placeholder="Go somewhere, search, or type “8 lunch” to add" aria-label="Command"><div id="cmd-list"></div></div></div>
+    <div class="veil" id="recap" role="dialog" aria-modal="true" aria-label="Monthly recap" hidden></div>
 
     <!-- Transaction -->
     <div id="tx-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="tx-h">
@@ -570,7 +675,7 @@
         document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.closest('.modal-overlay').id)));
 
         /* ── navigation / month ── */
-        const TITLES = { dashboard: '📊 Dashboard', transactions: '💳 Transactions', budgets: '🎯 Budgets', goals: '🏦 Savings goals', insights: '🧠 Insights' };
+        const TITLES = { dashboard: '📊 Dashboard', transactions: '💳 Transactions', budgets: '🎯 Budgets', goals: '🏦 Savings goals', insights: '🧠 Insights', bills: '🧾 Bills' };
         const VIEWS = Object.keys(TITLES);
         function go(v, push = true) {
             if (!TITLES[v]) v = 'dashboard'; S.view = v;
@@ -595,6 +700,7 @@
             else if (v === 'budgets') await loadBudgets(seq);
             else if (v === 'goals') await loadGoals();
             else if (v === 'insights') await loadInsights(seq);
+            else if (v === 'bills') await loadBills(seq);
         }
         const mq = () => `month=${S.month}&year=${S.year}`;
 
@@ -675,7 +781,7 @@
             if (seq !== S.seq) return;
             if (!r.ok) { if (!r.net) toast(r.data.error || 'Could not load your dashboard', { err: true }); return; }
             S.ins = r.data; S.loaded.dash = true; if (g.ok) S.goals = g.data.goals || [];
-            renderStats(S.ins);
+            renderStats(S.ins); loadSafe();
             const al = (S.ins.budget_alerts || []).slice(0, 3);
             $('alerts').innerHTML = al.map(a => `<div class="banner ${a.status}">${a.status === 'over' ? '🚨' : '⚠️'} <span>${esc(a.message)}</span><button class="btn sm" data-goto="budgets">Review</button></div>`).join('');
             renderDonut(S.ins); renderTrend(S.ins.trend || []);
@@ -1020,9 +1126,353 @@
             if (typing || open.length || e.ctrlKey || e.metaKey || e.altKey) return;
             const k = e.key; if (k === 'n' || k === 'N') { e.preventDefault(); openTx(null); } else if (k === '/') { e.preventDefault(); go('transactions'); setTimeout(() => $('f-q').focus(), 50); }
             else if (k === '[') shiftMonth(-1); else if (k === ']') shiftMonth(1); else if (k === 'p' || k === 'P') setPriv(!S.priv); else if (k === '?') openModal('help-modal');
-            else if (/^[1-5]$/.test(k)) go(VIEWS[+k - 1]);
+            else if (/^[1-6]$/.test(k)) go(VIEWS[+k - 1]);
         });
         addEventListener('hashchange', () => { const v = location.hash.slice(1); if (VIEWS.includes(v) && v !== S.view) go(v, false); });
+
+        /* ── bills, safe to spend, quick add, import ── */
+        let BILLS = [], billEdit = null, SAFE = null;
+        const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        const monthEnd = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth() + 1, 0); };
+        function nextDue(day, every, anchor) {
+            const d = dayDate(day);
+            if (every === 'weekly') { d.setDate(d.getDate() + 7); return isoOf(d); }
+            const y = d.getFullYear() + (every === 'yearly' ? 1 : 0), m = d.getMonth() + (every === 'monthly' ? 1 : 0);
+            return isoOf(new Date(y, m, Math.min(anchor, new Date(y, m + 1, 0).getDate())));
+        }
+        function occurrences(bill, from, to) {
+            const out = []; let day = bill.next_due;
+            for (let i = 0; i < 600 && day <= to; i++) { if (day >= from) out.push(day); day = nextDue(day, bill.every, bill.anchor_day); }
+            return out;
+        }
+        async function fetchBills() {
+            const r = await api('/bills'); if (!r.ok) return false;
+            BILLS = r.data.bills || [];
+            const due = BILLS.filter(b => b.type === 'expense' && b.next_due <= todayStr(-3)).length;
+            $('bill-badge').hidden = !due; $('bill-badge').textContent = due;
+            return true;
+        }
+        async function computeSafe() {
+            const n = new Date(), r = await api(`/insights?month=${n.getMonth() + 1}&year=${n.getFullYear()}`);
+            if (!r.ok || !(await fetchBills())) return null;
+            const end = isoOf(monthEnd());
+            // overdue bills count too: they still have to be paid
+            const due = BILLS.filter(b => b.type === 'expense').reduce((t, b) => t + b.amount * occurrences(b, '0000', end).length, 0);
+            const safe = r.data.balance - due, days = monthEnd().getDate() - n.getDate() + 1;
+            return SAFE = { safe, due, days, perDay: Math.max(0, safe) / days, balance: r.data.balance, budgets: r.data.budgets || [] };
+        }
+        async function loadSafe() {
+            const x = await computeSafe(), card = $('safe-card');
+            loadPulse();
+            if (!x) { card.hidden = true; $('fc').innerHTML = '<div class="empty">The forecast needs the bills server update.</div>'; return; }
+            card.hidden = false;
+            card.innerHTML = `<div class="eyebrow">🪄 Safe to spend this month · <button class="btn sm" data-goto="bills">Bills</button></div>
+                <div class="safe-big money ${x.safe < 0 ? 'neg' : ''}">${esc(fmt(x.safe))}</div>
+                <div class="hint-line"><span class="money">${esc(fmt(x.perDay))}</span> a day for ${x.days} day${x.days === 1 ? '' : 's'}. Balance <span class="money">${esc(fmt(x.balance))}</span> minus <span class="money">${esc(fmt(x.due))}</span> in bills due this month.${BILLS.length ? '' : ' Add your bills to make this accurate.'}</div>`;
+        }
+        function whenText(day) {
+            const n = Math.round((dayDate(day) - dayDate(todayStr())) / 864e5);
+            return n < 0 ? `Overdue by ${-n} day${n === -1 ? '' : 's'}` : n === 0 ? 'Due today' : n === 1 ? 'Due tomorrow' : n < 15 ? `Due in ${n} days` : `Due ${shortDay(day)}`;
+        }
+        function renderBills() {
+            const per = { weekly: 52 / 12, monthly: 1, yearly: 1 / 12 };
+            const monthly = BILLS.filter(b => b.type === 'expense').reduce((t, b) => t + b.amount * per[b.every], 0);
+            $('bill-total').innerHTML = BILLS.length ? `≈ <span class="money">${esc(fmt(monthly))}</span> a month, <span class="money">${esc(fmt(monthly * 12))}</span> a year` : '';
+            $('bill-list').innerHTML = BILLS.length ? BILLS.map(b => `<div class="bill"><div class="bill-main">${esc(b.name)}<small class="${b.next_due < todayStr() ? 'late' : ''}">${esc(whenText(b.next_due))} · ${esc(b.every)}</small></div>
+                <span class="money ${b.type === 'income' ? 'pos' : ''}">${b.type === 'income' ? '+' : ''}${esc(fmt(b.amount))}</span>
+                <button class="btn sm primary" data-bill="paid" data-id="${b.id}">${b.type === 'income' ? 'Received' : 'Paid'}</button>
+                <button class="btn sm" data-bill="skip" data-id="${b.id}">Skip</button>
+                <button class="btn sm" data-bill="edit" data-id="${b.id}" aria-label="Edit ${esc(b.name)}">✎</button>
+                <button class="btn sm" data-bill="del" data-id="${b.id}" aria-label="Delete ${esc(b.name)}">✕</button></div>`).join('') : '<div class="empty">No bills yet. Add rent, subscriptions or your paycheck below.</div>';
+        }
+        async function renderCal(seq) {
+            const m = S.month, y = S.year, r = await api(`/transactions?month=${m}&year=${y}&limit=200`);
+            if (seq !== S.seq) return;
+            const last = new Date(y, m, 0).getDate(), days = {};
+            const at = d => days[d] || (days[d] = { o: 0, i: 0, b: [] });
+            (r.ok ? r.data.transactions : []).forEach(t => { at(t.day)[t.type === 'income' ? 'i' : 'o'] += t.amount; });
+            BILLS.forEach(b => occurrences(b, `${y}-${pad(m)}-01`, `${y}-${pad(m)}-${pad(last)}`).forEach(d => at(d).b.push(b.name)));
+            let html = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => `<div class="cal-h">${d}</div>`).join('') + '<div></div>'.repeat(new Date(y, m - 1, 1).getDay());
+            for (let d = 1; d <= last; d++) {
+                const k = `${y}-${pad(m)}-${pad(d)}`, x = at(k);
+                html += `<div class="cal-d ${k === todayStr() ? 'today' : ''}" title="${esc(x.b.join(', '))}"><b>${d}</b>${x.o ? `<span class="o money">−${esc(fmt(x.o, { compact: true }).replace(/\.\d+/, ''))}</span>` : ''}${x.i ? `<span class="i money">+${esc(fmt(x.i, { compact: true }).replace(/\.\d+/, ''))}</span>` : ''}${x.b.map(n => `<span class="b">● ${esc(n)}</span>`).join('')}</div>`;
+            }
+            $('cal').innerHTML = html;
+            $('cal-sub').textContent = `${MONTHS[m - 1]} ${y}${r.ok && r.data.total > 200 ? ' (latest 200 entries)' : ''}`;
+        }
+        async function loadBills(seq) {
+            const x = await computeSafe(); if (seq !== S.seq) return;
+            if (!x) { $('bill-list').innerHTML = '<div class="empty">Bills aren’t available. Check that the new finance_routes.py is uploaded and the web app reloaded.</div>'; return; }
+            renderBills(); afford(); await renderCal(seq);
+        }
+        function afford() {
+            const price = parseAmt($('afford-in').value), out = $('afford-out');
+            if (!(price > 0) || !SAFE) { out.textContent = 'Checks it against what is safe to spend and your budgets.'; return; }
+            const left = SAFE.safe - price;
+            const tight = SAFE.budgets.filter(b => b.remaining < price).map(b => b.category);
+            out.textContent = (left < 0 ? `Not this month: you'd be ${fmt(-left)} short after bills.` : `Yes. You'd have ${fmt(left)} left, about ${fmt(left / SAFE.days)} a day.`) + (tight.length ? ` It's more than what's left in: ${tight.join(', ')}.` : '');
+        }
+        function setBillForm(b) {
+            billEdit = b ? b.id : null;
+            $('bill-name').value = b ? b.name : ''; $('bill-amt').value = b ? b.amount : '';
+            $('bill-type').value = b ? b.type : 'expense'; $('bill-every').value = b ? b.every : 'monthly';
+            $('bill-due').value = b ? b.next_due : todayStr();
+            $('bill-cancel').hidden = !b; $('bill-form-h').textContent = b ? '✎ Edit ' + b.name : '＋ Add a bill or paycheck';
+        }
+        $('bill-form').addEventListener('submit', async e => {
+            e.preventDefault();
+            const body = { name: $('bill-name').value, amount: parseAmt($('bill-amt').value), type: $('bill-type').value, every: $('bill-every').value, next_due: $('bill-due').value };
+            const r = await api('/bills' + (billEdit ? '/' + billEdit : ''), { method: billEdit ? 'PUT' : 'POST', body });
+            if (!r.ok) return toast(r.data.error || 'Could not save the bill', { err: true });
+            setBillForm(null); toast('Bill saved'); loadView();
+        });
+        $('bill-cancel').onclick = () => setBillForm(null);
+        $('bill-list').addEventListener('click', async e => {
+            const btn = e.target.closest('[data-bill]'); if (!btn) return;
+            const b = BILLS.find(x => x.id == btn.dataset.id), act = btn.dataset.bill; if (!b) return;
+            if (act === 'edit') { setBillForm(b); $('bill-name').focus(); return; }
+            if (act === 'del') { if (confirm(`Delete "${b.name}"? Past transactions stay.`)) { await api('/bills/' + b.id, { method: 'DELETE' }); loadView(); } return; }
+            btn.disabled = true;
+            const a = await api(`/bills/${b.id}/advance`, { method: 'POST', body: { from: b.next_due } });
+            if (!a.ok) { toast(a.data.error || 'Could not update', { err: true }); loadView(); return; }
+            if (act === 'paid') {
+                const t = await api('/transactions', { method: 'POST', body: { amount: b.amount, type: b.type, description: b.name, date: todayStr() } });
+                if (!t.ok) { await api('/bills/' + b.id, { method: 'PUT', body: b }); toast('Could not record it, so the bill is still due', { err: true }); }
+                else toast(`${b.name} recorded`);
+            }
+            S.loaded = {}; loadView(); loadQuick();
+        });
+        $('afford-in').addEventListener('input', afford);
+        $('detect-btn').onclick = async () => {
+            const r = await api('/transactions?limit=200&type=expense'); if (!r.ok) return toast('Could not read your history', { err: true });
+            const groups = {};
+            r.data.transactions.forEach(t => { const name = (t.merchant || t.description || '').trim(); if (name) (groups[name.toLowerCase()] = groups[name.toLowerCase()] || []).push({ ...t, name }); });
+            const found = Object.values(groups).filter(g => {
+                if (g.length < 2 || BILLS.some(b => b.name.toLowerCase() === g[0].name.toLowerCase())) return false;
+                const gap = (dayDate(g[0].day) - dayDate(g[1].day)) / 864e5;   // newest first
+                return gap >= 26 && gap <= 35 && Math.abs(g[0].amount - g[1].amount) <= g[0].amount * .15;
+            }).map(g => g[0]);
+            const box = $('detected');
+            box.innerHTML = found.length ? found.map((t, i) => `<div class="bill"><div class="bill-main">${esc(t.name)}<small>looks monthly</small></div><span class="money">${esc(fmt(t.amount))}</span><button class="btn sm" data-found="${i}">Add as bill</button></div>`).join('') : '<div class="hint-line">No new monthly repeats found.</div>';
+            box.onclick = e => { const b = e.target.closest('[data-found]'); if (!b) return; const t = found[+b.dataset.found], anchor = dayDate(t.day).getDate();
+                setBillForm(null); $('bill-name').value = t.name; $('bill-amt').value = t.amount; $('bill-due').value = nextDue(t.day, 'monthly', anchor); b.closest('.bill').remove(); $('bill-name').focus(); };
+        };
+
+        function parseQuick(text) {
+            let s = ' ' + text.trim() + ' ', day = todayStr();
+            s = s.replace(/\s(today|yesterday)\s/i, (_, w) => { if (w.toLowerCase() === 'yesterday') day = todayStr(1); return ' '; });
+            s = s.replace(/\s(\d{4}-\d{2}-\d{2})\s/, (_, d) => { day = d; return ' '; });
+            const m = s.match(/\s(\+)?\$?(\d[\d,]*(?:\.\d{1,2})?)\s/);
+            if (!m) return null;
+            const amount = parseAmt(m[2]), description = s.replace(m[0], ' ').trim().replace(/\s+/g, ' ');
+            return amount > 0 && description ? { amount, description, date: day, type: m[1] ? 'income' : 'expense' } : null;
+        }
+        $('quick-form').addEventListener('submit', async e => {
+            e.preventDefault();
+            const body = parseQuick($('quick-in').value); if (!body) return toast('Try: 12.50 coffee', { err: true });
+            const btn = e.target.querySelector('button'); if (btn.disabled) return; btn.disabled = true;
+            const r = await api('/transactions', { method: 'POST', body }); btn.disabled = false;
+            if (!r.ok) return toast(r.data.error || 'Could not add it', { err: true });
+            $('quick-in').value = '';
+            const t = r.data.transaction;
+            toast(`${t.type === 'income' ? 'Income' : 'Spent'} ${fmt(t.amount)} · ${t.category}`, { undo: async () => { await api('/transactions/' + t.id, { method: 'DELETE' }); refreshAfterChange(); } });
+            refreshAfterChange();
+        });
+
+        function parseCsv(text) {
+            const rows = []; let row = [], cell = '', q = false;
+            for (let i = 0; i < text.length; i++) {
+                const c = text[i];
+                if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+                else if (c === '"') q = true;
+                else if (c === ',') { row.push(cell); cell = ''; }
+                else if (c === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+                else if (c !== '\r') cell += c;
+            }
+            if (cell || row.length) { row.push(cell); rows.push(row); }
+            return rows.filter(r => r.some(x => x.trim()));
+        }
+        function csvDay(s) {
+            let m = String(s).trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})/), y, mo, d;
+            if (m) [, y, mo, d] = m;
+            else if ((m = String(s).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/))) { [, mo, d, y] = m; if (y.length === 2) y = '20' + y; }   // US order
+            else return null;
+            const x = new Date(+y, mo - 1, +d);
+            return x.getMonth() === mo - 1 && x.getDate() === +d ? isoOf(x) : null;
+        }
+        function csvEntries(rows) {
+            const head = rows[0].map(h => h.trim().toLowerCase()), col = (...names) => head.findIndex(h => names.some(n => h.includes(n)));
+            const date = col('date'), amount = col('amount'), debit = col('debit', 'withdrawal'), credit = col('credit', 'deposit'), desc = col('description', 'payee', 'memo', 'name'), type = head.indexOf('type');
+            if (date < 0 || (amount < 0 && debit < 0)) return null;
+            const num = v => { v = String(v || '').trim(); const n = parseAmt(v.replace(/[-()]/g, '')); return /^[-(]|^\$-/.test(v) ? -n : n; };
+            return rows.slice(1).map(r => {
+                let n = amount >= 0 ? num(r[amount]) : NaN, kind = n < 0 ? 'expense' : 'income';
+                if (amount < 0) { const out = num(r[debit]), inn = num(r[credit]); if (Math.abs(out) > 0) { n = out; kind = 'expense'; } else { n = inn; kind = 'income'; } }
+                const t = type >= 0 ? String(r[type]).trim().toLowerCase() : '';
+                if (t === 'expense' || t === 'income') kind = t;
+                return { date: csvDay(r[date]), amount: Math.abs(n), type: kind, description: String(desc >= 0 ? r[desc] || '' : '').replace(/^'(?=[=+\-@])/, '').slice(0, 200) };
+            }).filter(e => e.date && e.amount > 0);
+        }
+        $('import-btn').onclick = () => $('import-file').click();
+        $('import-file').onchange = async e => {
+            const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+            if (file.size > 1e6) return toast('That file is over 1 MB. Export a shorter date range.', { err: true });
+            const rows = parseCsv((await file.text()).replace(/^﻿/, '')), all = rows.length > 1 ? csvEntries(rows) : null;
+            if (!all || !all.length) return toast('Needs a header row with Date and Amount (or Debit/Credit) columns.', { err: true });
+            // skip anything already recorded (same day, amount, type and description)
+            const key = (day, t) => [day, (+t.amount).toFixed(2), t.type, (t.description || '').toLowerCase()].join('|');
+            const sorted = all.map(x => x.date).sort(), have = {};
+            for (let offset = 0; offset < 4000; offset += 200) {
+                const r = await api(`/transactions?from=${sorted[0]}&to=${sorted[sorted.length - 1]}&limit=200&offset=${offset}`);
+                if (!r.ok) return toast('Could not check for duplicates', { err: true });
+                r.data.transactions.forEach(t => { const k = key(t.day, t); have[k] = (have[k] || 0) + 1; });
+                if (offset + 200 >= r.data.total) break;
+            }
+            const fresh = all.filter(x => { const k = key(x.date, x); if (have[k]) { have[k]--; return false; } return true; });
+            const list = fresh.slice(0, 300), box = $('import-box');
+            box.hidden = false;
+            box.innerHTML = `<h3>⬆ Import preview</h3><div class="hint-line">${list.length} to add, ${all.length - fresh.length} already recorded${fresh.length > 300 ? `, ${fresh.length - 300} left for a second import` : ''}. Check that spending and income are the right way round.</div>
+                <div class="imp">${list.map(x => `<div class="bill"><div class="bill-main">${esc(x.description || '(no description)')}<small>${esc(x.date)} · ${x.type}</small></div><span class="money">${esc(fmt(x.amount))}</span></div>`).join('')}</div>
+                <div class="plus-row"><button class="btn primary" id="imp-go" ${list.length ? '' : 'disabled'}>Add ${list.length}</button><button class="btn" id="imp-flip">Swap spending / income</button><button class="btn" id="imp-no">Cancel</button></div>`;
+            const draw = () => box.querySelectorAll('.imp small').forEach((el, i) => el.textContent = `${list[i].date} · ${list[i].type}`);
+            $('imp-flip').onclick = () => { list.forEach(x => x.type = x.type === 'expense' ? 'income' : 'expense'); draw(); };
+            $('imp-no').onclick = () => { box.hidden = true; };
+            $('imp-go').onclick = async () => {
+                ['imp-go', 'imp-flip', 'imp-no'].forEach(i => $(i).disabled = true);
+                let done = 0;
+                for (const x of list) { const r = await api('/transactions', { method: 'POST', body: x }); if (r.ok) done++; else if (r.net) break; $('imp-go').textContent = `Adding ${done}/${list.length}`; }
+                box.hidden = true; toast(`Imported ${done} of ${list.length}`, { err: done < list.length }); refreshAfterChange();
+            };
+        };
+        setBillForm(null);
+
+        /* ── forecast, streak, places ── */
+        let PULSE = [], pulseSeq = 0;
+        async function loadPulse() {
+            const my = ++pulseSeq, r = await api(`/transactions?from=${todayStr(89)}&to=${todayStr()}&limit=200`);
+            if (my !== pulseSeq || !r.ok) return;
+            PULSE = r.data.transactions || [];
+            const partial = r.data.total > PULSE.length;
+            renderStreak(partial); renderPlaces(); renderForecast();
+        }
+        function renderStreak(partial) {
+            const spent = new Set(PULSE.filter(t => t.type === 'expense').map(t => t.day));
+            // only count days since the first thing ever logged, so an empty history is not a "streak"
+            const first = PULSE.length ? PULSE.map(t => t.day).sort()[0] : todayStr();
+            let streak = 0; while (streak < 90 && !spent.has(todayStr(streak)) && todayStr(streak) >= first) streak++;
+            let cells = ''; for (let i = 27; i >= 0; i--) { const d = todayStr(i); cells += `<i class="${d >= first && !spent.has(d) ? 'free' : ''} ${i === 0 ? 'now' : ''}" title="${d}${spent.has(d) ? ': spent' : ''}"></i>`; }
+            $('streak').innerHTML = `<div class="streak">${streak}</div><div class="hint-line">day${streak === 1 ? '' : 's'} without spending. Green squares are no-spend days in the last 4 weeks.${partial ? ' Based on your latest 200 entries.' : ''}</div><div class="heat">${cells}</div>`;
+        }
+        function renderPlaces() {
+            const sum = {};
+            PULSE.filter(t => t.type === 'expense').forEach(t => { const n = (t.merchant || t.description || t.category || '').trim(); const k = n.toLowerCase(); (sum[k] = sum[k] || { n, v: 0 }).v += t.amount; });
+            const top = Object.values(sum).sort((a, b) => b.v - a.v).slice(0, 5);
+            $('merchants').innerHTML = top.length ? top.map(x => `<div class="merch"><span>${esc(x.n)}</span><span class="money">${esc(fmt(x.v))}</span></div><div class="merch-bar" style="width:${Math.max(4, x.v / top[0].v * 100)}%"></div>`).join('') : '<div class="empty">No spending logged yet.</div>';
+        }
+        function everyday() {
+            // average daily spending that is not one of the saved bills, over the days we have
+            const names = new Set(BILLS.map(b => b.name.toLowerCase()));
+            const rows = PULSE.filter(t => t.type === 'expense' && !names.has((t.description || '').toLowerCase()) && t.day >= todayStr(29));
+            if (!rows.length) return 0;
+            const span = Math.round((dayDate(todayStr()) - dayDate(rows.map(t => t.day).sort()[0])) / 864e5) + 1;
+            return rows.reduce((a, t) => a + t.amount, 0) / Math.max(7, span);
+        }
+        function forecast(days, withDaily) {
+            if (!SAFE) return [];
+            const end = todayStr(-days), delta = {}, daily = withDaily ? everyday() : 0;
+            BILLS.forEach(b => occurrences(b, '0000', end).forEach(d => { const k = d < todayStr() ? todayStr() : d; delta[k] = (delta[k] || 0) + (b.type === 'income' ? b.amount : -b.amount); }));
+            let v = SAFE.balance; const out = [];
+            for (let i = 0; i <= days; i++) { const k = todayStr(-i); v += (delta[k] || 0) - (i ? daily : 0); out.push({ day: k, v }); }
+            return out;
+        }
+        function renderForecast() {
+            const on = store.get('wf_daily', '1') === '1', pts = forecast(60, on), box = $('fc');
+            if (!pts.length) { box.innerHTML = ''; return; }
+            const W = 600, H = 150, lo = Math.min(0, ...pts.map(p => p.v)), hi = Math.max(1, ...pts.map(p => p.v));
+            const X = i => i / (pts.length - 1) * W, Y = v => 8 + (hi - v) / (hi - lo) * (H - 16);
+            const line = pts.map((p, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(p.v).toFixed(1)}`).join('');
+            const low = pts.reduce((a, p) => p.v < a.v ? p : a), li = pts.indexOf(low);
+            box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Balance forecast for the next 60 days">
+                <path d="${line}L${W} ${Y(0)}L0 ${Y(0)}Z" fill="rgba(var(--ac),.14)"/><line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--danger)" stroke-dasharray="4 5" opacity=".5"/>
+                <path d="${line}" fill="none" stroke="var(--gold-light)" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+                <line x1="${X(li)}" x2="${X(li)}" y1="0" y2="${H}" stroke="var(--silver)" opacity=".25"/></svg>
+                <div class="fc-foot"><span>60-day forecast · lowest <b class="money ${low.v < 0 ? 'neg' : ''}">${esc(fmt(low.v))}</b> on ${esc(shortDay(low.day))} · ends at <b class="money">${esc(fmt(pts[60].v))}</b></span>
+                <label><input type="checkbox" id="fc-daily" ${on ? 'checked' : ''}> <span>include everyday spending (<span class="money">${esc(fmt(everyday()))}</span>/day)</span></label></div>`;
+            $('fc-daily').onchange = e => { store.set('wf_daily', e.target.checked ? '1' : '0'); renderForecast(); };
+        }
+
+        /* ── command bar ── */
+        let cmdItems = [], cmdAt = 0;
+        const ACCENTS = ['gold', 'violet', 'mint', 'rose'];
+        function setAccent(a) { document.documentElement.dataset.accent = a; store.set('wf_accent', a); }
+        setAccent(ACCENTS.includes(store.get('wf_accent', 'gold')) ? store.get('wf_accent', 'gold') : 'gold');
+        function commands() {
+            const list = VIEWS.map(v => ['Go to ' + TITLES[v], 'view', () => go(v)]);
+            list.push(['＋ New transaction', 'N', () => openTx(null)], ['✨ Monthly recap', '', openRecap], ['👁 Hide or show amounts', 'P', () => setPriv(!S.priv)],
+                ['⚙️ Settings', '', openSettings], ['⬇ Export CSV', '', exportCsv], ['⬆ Import CSV', '', () => { go('transactions'); $('import-file').click(); }]);
+            ACCENTS.forEach(a => list.push(['🎨 Accent: ' + a, 'theme', () => setAccent(a)]));
+            return list;
+        }
+        function drawCmd() {
+            const q = $('cmd-in').value.trim(), low = q.toLowerCase();
+            cmdItems = commands().filter(c => c[0].toLowerCase().includes(low));
+            if (q) {
+                const add = parseQuick(q);
+                if (add) cmdItems.unshift([`Add ${add.type === 'income' ? 'income' : 'expense'} ${fmt(add.amount)} · ${add.description}`, 'enter', () => { go('dashboard'); $('quick-in').value = q; $('quick-form').requestSubmit(); }]);
+                cmdItems.push([`Search transactions for “${q}”`, '', () => { Object.assign(S.tx, { q, type: '', cat: '', scope: 'all' }); syncFilters(); $('f-q').value = q; go('transactions'); }]);
+            }
+            cmdItems = cmdItems.slice(0, 8); cmdAt = Math.min(cmdAt, cmdItems.length - 1); if (cmdAt < 0) cmdAt = 0;
+            $('cmd-list').innerHTML = cmdItems.map((c, i) => `<button type="button" class="${i === cmdAt ? 'on' : ''}" data-cmd="${i}"><span>${esc(c[0])}</span><kbd>${c[1] || '↵'}</kbd></button>`).join('');
+        }
+        function openPalette() { $('palette').hidden = false; $('cmd-in').value = ''; cmdAt = 0; drawCmd(); $('cmd-in').focus(); }
+        function runCmd(i) { const c = cmdItems[i]; $('palette').hidden = true; $('cmd-in').blur(); if (c) c[2](); }
+        $('cmd-btn').onclick = openPalette;
+        $('cmd-in').addEventListener('input', () => { cmdAt = 0; drawCmd(); });
+        $('cmd-list').addEventListener('click', e => { const b = e.target.closest('[data-cmd]'); if (b) runCmd(+b.dataset.cmd); });
+        $('palette').addEventListener('mousedown', e => { if (e.target.id === 'palette') $('palette').hidden = true; });
+
+        /* ── monthly recap ── */
+        let slides = [], slide = 0;
+        async function openRecap() {
+            const m = S.month, y = S.year, [i, t] = await Promise.all([api(`/insights?month=${m}&year=${y}`), api(`/transactions?month=${m}&year=${y}&limit=200`)]);
+            if (!i.ok || !t.ok) return toast('Could not build the recap', { err: true });
+            const rows = t.data.transactions || [], out = rows.filter(x => x.type === 'expense'), d = i.data;
+            if (!rows.length) return toast(`Nothing logged in ${MONTHS[m - 1]} yet`);
+            const cat = {}; out.forEach(x => cat[x.category] = (cat[x.category] || 0) + x.amount);
+            const top = Object.entries(cat).sort((a, b) => b[1] - a[1])[0], big = out.slice().sort((a, b) => b.amount - a.amount)[0];
+            const days = isNow() ? new Date().getDate() : new Date(y, m, 0).getDate(), free = days - new Set(out.filter(x => dayDate(x.day).getDate() <= days).map(x => x.day)).size;
+            slides = [[`${MONTHS[m - 1]} ${y}${isNow() ? ' so far' : ''}`, fmt(d.total_expenses), `spent, against ${fmt(d.total_income)} coming in.`]];
+            if (top) slides.push(['Your biggest category', top[0], `${fmt(top[1])} of your spending.`]);
+            if (big) slides.push(['Largest single purchase', fmt(big.amount), `${big.description || big.merchant || big.category} on ${shortDay(big.day)}.`]);
+            slides.push(['No-spend days', String(free), `out of ${days} day${days === 1 ? '' : 's'}.`]);
+            slides.push([d.net_savings >= 0 ? 'You kept' : 'You overspent by', fmt(Math.abs(d.net_savings)), d.net_savings >= 0 ? 'Nicely done.' : 'Next month is a fresh page.']);
+            slide = 0; $('recap').hidden = false; drawSlide();
+        }
+        function drawSlide() {
+            const x = slides[slide], money = /\d/.test(x[1]) && x[0] !== 'No-spend days';
+            $('recap').innerHTML = `<div class="story"><div class="dots">${slides.map((_, i) => `<i class="${i <= slide ? 'on' : ''}"></i>`).join('')}</div>
+                <div class="mid"><div class="eyebrow">${esc(x[0])}</div><div class="huge ${money ? 'money' : ''}">${esc(x[1])}</div><div>${esc(x[2])}</div></div>
+                <div class="row3"><button class="btn" data-recap="close">Close</button><button class="btn" data-recap="back" ${slide ? '' : 'disabled'}>Back</button><button class="btn primary" data-recap="next">${slide === slides.length - 1 ? 'Done' : 'Next'}</button></div></div>`;
+            $('recap').querySelector('[data-recap=next]').focus();
+        }
+        $('recap').addEventListener('click', e => {
+            const b = e.target.closest('[data-recap]'); if (!b) return;
+            if (b.dataset.recap === 'back') slide--; else if (b.dataset.recap === 'next' && slide < slides.length - 1) slide++; else { $('recap').hidden = true; return; }
+            drawSlide();
+        });
+        $('recap-btn').onclick = openRecap;
+
+        // runs before the page's other shortcuts
+        document.addEventListener('keydown', e => {
+            const pal = !$('palette').hidden, rec = !$('recap').hidden;
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); e.stopPropagation(); if (pal) $('palette').hidden = true; else if (!openModals().length) openPalette(); return; }
+            if (!pal && !rec) return;
+            e.stopPropagation();
+            if (e.key === 'Escape') { e.preventDefault(); $('palette').hidden = $('recap').hidden = true; }
+            else if (pal && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); cmdAt = (cmdAt + (e.key === 'ArrowDown' ? 1 : -1) + cmdItems.length) % cmdItems.length; drawCmd(); }
+            else if (pal && e.key === 'Enter') { e.preventDefault(); runCmd(cmdAt); }
+            else if (rec && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { slide = Math.max(0, Math.min(slides.length - 1, slide + (e.key === 'ArrowRight' ? 1 : -1))); drawSlide(); }
+        }, true);
 
         /* ── init ── */
         async function init() {
