@@ -2,6 +2,8 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const ROUNDS = 7, ROUND_MS = 25000;
+// A perfect dive (7 x 100 = 700 points) reaches Challenger Deep, the deepest point of the Mariana Trench: 10,935 m.
+const CHALLENGER=10935, MAXPTS=700, M=sc=>Math.round(sc*CHALLENGER/MAXPTS);
 const TIERS = {
   plankton:{name:'Plankton',score:10,emoji:'🫧',color:'#8fa3c4',blurb:'The answer everyone blurts out.'},
   schooler:{name:'Schooler',score:30,emoji:'🐟',color:'#4de3ff',blurb:'Swims with the school.'},
@@ -9,7 +11,7 @@ const TIERS = {
   deepcut:{name:'Deep Cut',score:85,emoji:'🏮',color:'#a98bff',blurb:'True obscurity.'},
   gem:{name:'Trench Gem',score:100,emoji:'🌟',color:'#ffd166',blurb:'Bottom of the ocean. Absurd.'}
 };
-const BANDS=[[0,'Plankton','Plenty of ocean left down there.'],[151,'Schooler','Swimming with the school.'],[251,'Rare','Below the thermocline. Nice.'],[351,'Deep Cut','Seriously deep dive.'],[450,'Trench Dweller','Absurd. Almost no one goes here.']];
+const BANDS=[[0,'Plankton','Plenty of ocean left down there.'],[151,'Schooler','Swimming with the school.'],[251,'Rare','Below the thermocline. Nice.'],[351,'Deep Cut','Seriously deep dive.'],[450,'Trench Dweller','Absurd. Almost no one goes here.'],[700,'Challenger Deep','A perfect dive. You hit the deepest point on Earth.']];
 const bandFor = s => [...BANDS].reverse().find(b => s >= b[0]);
 
 // ---------- matching (adapted from OpenKrillion, MIT; see LICENSE-OpenKrillion-MIT.txt) ----------
@@ -113,6 +115,7 @@ function tone(f,d=.12,type='sine',v=.06,delay=0){ if(muted) return; try{ac=ac||n
 const sfx={
   tick:()=>tone(900,.04,'square',.02), start:()=>{tone(392,.1);tone(587,.14,'sine',.06,.1)},
   bad:()=>{tone(160,.18,'sawtooth',.05)},
+  dive:()=>{ if(muted) return; try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='sine';o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(110,t+1.1);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.07,t+.15);g.gain.exponentialRampToValueAtTime(.0001,t+1.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.25);}catch{} },
   tier:t=>{const n={plankton:[440],schooler:[440,554],rare:[392,494,587],deepcut:[330,415,494,659],gem:[523,659,784,1047,1319]}[t]; n.forEach((f,i)=>tone(f,.22,'triangle',.07,i*.09));}
 };
 
@@ -121,10 +124,36 @@ const cv=$('sea'), cx=cv.getContext('2d'); let W=0,H=0,DPR=1;
 function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);}
 addEventListener('resize',resize); resize();
 const snow=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),s:.5+Math.random()*2,v:.02+Math.random()*.06}));
-let depthShown=0, depthTarget=0, pulse=0, pulseColor='#fff', krillY=0;
+let depthShown=0, depthTarget=0, pulse=0, pulseColor='#fff', krillY=0, boost=0, trail=[];
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function diveNow(power){ boost=calm?0:Math.min(1.6,.5+power); }
 const lerp=(a,b,t)=>a+(b-a)*t;
 const stops=[[0,[27,107,158]],[.2,[12,65,112]],[.5,[7,30,66]],[.8,[5,12,34]],[1,[2,4,12]]];
 function seaColor(f){for(let i=1;i<stops.length;i++){if(f<=stops[i][0]){const a=stops[i-1],b=stops[i],t=(f-a[0])/(b[0]-a[0]);return a[1].map((v,k)=>Math.round(lerp(v,b[1][k],t)));}}return stops[4][1];}
+const GAUGE_MAX=CHALLENGER;
+// Real-world landmarks (metres). Sources: Guinness/NOAA/Titanic expedition figures, rounded.
+const MARKS=[[0,'Surface'],[332,'Deepest scuba dive · 332 m'],[1000,'Anglerfish territory ↓'],[2250,'Sperm whale dives · 2.2 km'],[3800,'Titanic wreck · 3.8 km'],[6000,'Hadal zone · trenches'],[8336,'Deepest fish filmed · 8.3 km'],[CHALLENGER,'Challenger Deep, Mariana Trench · 10.9 km']];
+const BAND_TICKS=[151,251,351,450].map(M);
+const angler=new Image(); angler.src='tiers/deepcut.svg';
+function drawGauge(){
+  if(W<560) return; const x=W-(W>=900?66:34), y0=H*.1, y1=H*.9, k=v=>y0+(y1-y0)*Math.min(1,v/GAUGE_MAX), wide=W>=900;
+  cx.save();cx.lineCap='round';
+  cx.strokeStyle='rgba(200,235,255,.2)';cx.lineWidth=3;cx.beginPath();cx.moveTo(x,y0);cx.lineTo(x,y1);cx.stroke();
+  // anglerfish habitat band
+  cx.strokeStyle='rgba(169,139,255,.55)';cx.lineWidth=8;cx.beginPath();cx.moveTo(x,k(1000));cx.lineTo(x,k(4000));cx.stroke();
+  if(wide&&angler.complete&&angler.naturalWidth){cx.globalAlpha=.95;cx.drawImage(angler,x+12,k(2500)-22,44,44);cx.globalAlpha=1;}
+  // the part you can reach this game
+  cx.strokeStyle='rgba(120,230,255,.85)';cx.lineWidth=3;cx.beginPath();cx.moveTo(x,y0);cx.lineTo(x,k(M(depthShown)));cx.stroke();
+  // game zone ticks
+  cx.fillStyle='rgba(255,255,255,.5)';for(const v of BAND_TICKS) cx.fillRect(x+4,k(v)-1,6,2);
+  // landmarks
+  cx.font='11px system-ui,sans-serif';cx.textAlign='right';
+  MARKS.forEach(([v,n],i)=>{const yy=k(v), last=i===MARKS.length-1;
+    cx.fillStyle=last?'#ff8a8a':'rgba(200,230,255,.55)';cx.fillRect(x-7,yy-1,14,2);
+    if(wide||last||i===0) cx.fillText(n,x-14,yy+4);});
+  const my=k(M(depthShown));cx.fillStyle='#ffd166';cx.beginPath();cx.arc(x,my,7,0,6.3);cx.fill();cx.strokeStyle='rgba(255,209,102,.4)';cx.lineWidth=2;cx.beginPath();cx.arc(x,my,12+Math.sin(performance.now()/300)*2,0,6.3);cx.stroke();
+  cx.restore();
+}
 let last=performance.now();
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
@@ -133,15 +162,25 @@ function frame(now){
   const g=cx.createLinearGradient(0,0,0,H); g.addColorStop(0,`rgb(${c})`);g.addColorStop(1,`rgb(${c2})`);cx.fillStyle=g;cx.fillRect(0,0,W,H);
   // light rays fade with depth
   const ra=Math.max(0,.16-f*.3); if(ra>0){for(let i=0;i<5;i++){const x=W*(.1+i*.2)+Math.sin(now/3000+i)*40;cx.fillStyle=`rgba(180,230,255,${ra})`;cx.beginPath();cx.moveTo(x,0);cx.lineTo(x+60,0);cx.lineTo(x+150,H*.8);cx.lineTo(x-60,H*.8);cx.fill();}}
-  for(const p of snow){p.y-=p.v*dt*(1+(depthTarget-depthShown)/40);if(p.y<-.02){p.y=1.02;p.x=Math.random();}
+  for(const p of snow){p.y-=p.v*dt*(1+(depthTarget-depthShown)/40+boost*26);if(p.y<-.02){p.y=1.02;p.x=Math.random();}
     cx.globalAlpha=.25+.3*(p.s/2.5);cx.fillStyle='#cfe9ff';cx.beginPath();cx.arc(p.x*W+Math.sin(now/1500+p.s*9)*6,p.y*H,p.s,0,6.3);cx.fill();}
   cx.globalAlpha=1;
   // glow on tier reveal
   if(pulse>0){const rg=cx.createRadialGradient(W/2,H*.5,0,W/2,H*.5,Math.max(W,H)*.6);rg.addColorStop(0,pulseColor+'55');rg.addColorStop(1,pulseColor+'00');cx.fillStyle=rg;cx.fillRect(0,0,W,H);pulse=Math.max(0,pulse-dt*.9);}
+  // trail of bubbles while diving
+  if(boost>.08&&Math.random()<boost*.9) trail.push({x:W*.5+(Math.random()-.5)*26,y:krillY-6,r:2+Math.random()*4,v:60+Math.random()*90,a:.7});
+  for(let i=trail.length-1;i>=0;i--){const b=trail[i];b.y-=b.v*dt;b.a-=dt*.55;if(b.a<=0){trail.splice(i,1);continue;}
+    cx.globalAlpha=b.a;cx.strokeStyle='#dff3ff';cx.lineWidth=1.4;cx.beginPath();cx.arc(b.x,b.y,b.r,0,6.3);cx.stroke();}
+  cx.globalAlpha=1;
+  // streaks
+  if(boost>.25){cx.strokeStyle=`rgba(210,240,255,${Math.min(.35,boost*.3)})`;cx.lineWidth=1.5;for(let i=0;i<14;i++){const x=(i*97+now*.05)%W,y=((i*53)+now*.9*boost)%H;cx.beginPath();cx.moveTo(x,H-y);cx.lineTo(x,H-y-40*boost);cx.stroke();}}
+  boost=Math.max(0,boost-dt*.5);
+  // depth gauge (right edge)
+  drawGauge();
   // krill
   krillY=lerp(krillY,H*(.14+Math.min(f,1)*.6),Math.min(1,dt*2));
   cx.font=`${Math.round(Math.min(W,H)*.07)+10}px serif`;cx.textAlign='center';cx.globalAlpha=.9;
-  cx.fillText('🦐',W*.5+Math.sin(now/900)*16,krillY+Math.sin(now/600)*6);cx.globalAlpha=1;
+  cx.save();cx.translate(W*.5+Math.sin(now/900)*16,krillY+Math.sin(now/600)*6);cx.rotate(boost*.35);cx.fillText('🦐',0,0);cx.restore();cx.globalAlpha=1;
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -152,7 +191,7 @@ const screens=['home','play','end'];
 function show(n){screens.forEach(s=>$(s).hidden=s!==n);}
 function renderHome(){
   const st=store.get('stats',{dives:0,best:0,total:0});
-  $('stats').textContent=st.dives?`${st.dives} dive${st.dives>1?'s':''} · deepest ${st.best*10} m`:'Seven prompts. 25 seconds each. Rare answers sink deeper.';
+  $('stats').textContent=st.dives?`${st.dives} dive${st.dives>1?'s':''} · deepest ${M(st.best).toLocaleString()} m`:'Seven prompts. 25 seconds each. Rare answers sink deeper.';
   depthTarget=0; krillY=H*.14; show('home');
 }
 let diveToken=null;
@@ -161,7 +200,7 @@ function start(){
   diveToken=null; if(API) api('/api/fathom/dive/start','POST').then(j=>{diveToken=j.token;}).catch(()=>{});
   show('play'); nextRound();
 }
-function setDepthHud(){ $('depth').textContent=`${total*10} m`; $('pts').textContent=`${total}`; }
+function setDepthHud(){ $('depth').textContent=`${M(total).toLocaleString()} m`; $('pts').textContent=`${total}`; }
 function nextRound(){
   if(round>=ROUNDS) return finish();
   locked=false; const p=dive[round];
@@ -191,28 +230,37 @@ function submit(e){
   $('hint').textContent=why; sfx.bad(); $('answer').classList.remove('shake'); void $('answer').offsetWidth; $('answer').classList.add('shake');
   $('answer').select();
 }
+function countTo(el,from,to,ms,suffix){
+  const t0=performance.now(); (function step(now){const k=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(to-from)*e).toLocaleString()+suffix;if(k<1)requestAnimationFrame(step);})(t0);
+}
 function settle(m){
   locked=true; clearInterval(timer); document.body.classList.remove('hurry');
   $('answer').disabled=true; $('go').disabled=true; $('hint').textContent='';
-  const p=dive[round]; let r;
-  if(m){ const t=TIERS[m.a.tier]; r={prompt:p.text,answer:m.a.name,tier:m.a.tier,score:t.score,best:p.answers[p.answers.length-1].name};
+  $('card').classList.add('out');
+  const p=dive[round], before=total; let r, t=null;
+  if(m){ t=TIERS[m.a.tier]; r={prompt:p.text,answer:m.a.name,tier:m.a.tier,score:t.score,best:p.answers[p.answers.length-1].name};
     total+=t.score; sfx.tier(m.a.tier); pulse=m.a.tier==='gem'?1.4:m.a.tier==='deepcut'?1:.7; pulseColor=t.color;
-    $('reveal').innerHTML=`<img class="rv-img" src="tiers/${m.a.tier}.svg" alt=""><div class="rv-tier" style="color:${t.color}">${t.name}</div><div class="rv-ans">${esc(m.a.name)}${m.fixed?' <small>(corrected)</small>':''}</div><div class="rv-pts">+${t.score}</div><div class="rv-blurb">${t.blurb}</div>`;
-  } else { r={prompt:p.text,answer:'',tier:null,score:0,best:p.answers[p.answers.length-1].name}; sfx.bad();
-    $('reveal').innerHTML=`<img class="rv-img" src="tiers/none.svg" alt=""><div class="rv-tier" style="color:#8aa">Out of air</div><div class="rv-blurb">Time ran out.</div>`; }
-  results.push(r); depthTarget=total; setDepthHud();
-  $('reveal').className='reveal on';
-  setTimeout(()=>{round++;nextRound();}, m?2600:2200);
+  } else { r={prompt:p.text,answer:'',tier:null,score:0,best:''}; sfx.bad(); }
+  const bandNew=bandFor(total)[1]!==bandFor(before)[1]?bandFor(total):null;
+  const bottom=total>=MAXPTS;
+  $('reveal').innerHTML=`<div class="rv-card"><img class="rv-img" src="tiers/${m?m.a.tier:'none'}.svg" alt="">
+    <div class="rv-t"><div class="rv-tier" style="color:${t?t.color:'#8aa'}">${t?t.name:'Out of air'}</div>
+    ${m?`<div class="rv-ans">${esc(m.a.name)}${m.fixed?' <small>(corrected)</small>':''}</div>`:'<div class="rv-ans">Time ran out</div>'}
+    <div class="rv-dep"><span class="rv-pts">${m?'+'+t.score:'+0'}</span><span class="rv-m" id="rvM">${M(before).toLocaleString()} m</span></div>
+    <div class="rv-blurb">${bottom?'<b>Challenger Deep.</b> The bottom of the world.':bandNew?`Entering the <b>${bandNew[1]}</b> zone`:(t?t.blurb:'No dive this round.')}</div></div></div>`;
+  results.push(r); depthTarget=total; setDepthHud(); $('reveal').className='reveal on';
+  if(m){ setTimeout(()=>{ sfx.dive(); diveNow(t.score/100); countTo($('rvM'),M(before),M(total),1500,' m'); },650); }
+  setTimeout(()=>{round++;nextRound();}, m?3300:2200);
 }
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function finish(){
   const b=bandFor(total); const st=store.get('stats',{dives:0,best:0,total:0});
   st.dives++; st.total+=total; st.best=Math.max(st.best,total); store.set('stats',st);
-  $('e-score').textContent=total; $('e-depth').textContent=`${total*10} m`; $('e-band').textContent=b[1]; $('e-text').textContent=b[2];
+  $('e-score').textContent=total; $('e-depth').textContent=`${M(total).toLocaleString()} m`; $('e-band').textContent=b[1]; $('e-text').textContent=b[2];
   $('e-list').innerHTML=results.map((r,i)=>{const t=r.tier&&TIERS[r.tier];return `<li><span class="el-n">${i+1}</span><span class="el-e"><img src="tiers/${r.tier||'none'}.svg" alt=""></span><span class="el-b"><b>${esc(r.answer||'—')}</b><small>${esc(r.prompt)}</small></span><span class="el-s">${r.score}</span></li>`;}).join('');
   show('end'); depthTarget=total; window.scrollTo(0,0); prepSubmit();
 }
-function shareText(){return `Fathom 🦐 ${total}/700 · ${total*10} m\n${results.map(r=>r.tier?TIERS[r.tier].emoji:'⬛').join('')}`;}
+function shareText(){return `Fathom 🦐 ${total}/700 · ${M(total).toLocaleString()} m\n${results.map(r=>r.tier?TIERS[r.tier].emoji:'⬛').join('')}`;}
 $('go').addEventListener('click',submit); $('form').addEventListener('submit',submit);
 $('startBtn').onclick=start; $('again').onclick=start; $('homeBtn').onclick=renderHome;
 $('share').onclick=async()=>{const t=shareText();try{await navigator.clipboard.writeText(t);$('share').textContent='Copied!';}catch{ prompt('Copy:',t); }setTimeout(()=>$('share').textContent='Share',1500);};
@@ -237,7 +285,7 @@ async function openLb(period){
   $('lbList').innerHTML='<li class="lbmsg">Loading…</li>';
   try{
     const j=await api('/api/fathom/leaderboard?period='+lbPeriod+'&limit=50'); const me=(store.get('name','')||'').toLowerCase();
-    $('lbList').innerHTML=j.rows.length?j.rows.map(r=>`<li class="${r.name.toLowerCase()===me?'me':''}"><span class="lr">${r.rank}</span><span class="ln">${esc(r.name)}${r.wizard?' <i title="Verified Wizard account">🧙</i>':''}</span><span class="ld">${r.depth} m</span><span class="ls">${r.score}</span></li>`).join(''):'<li class="lbmsg">No dives yet. Be the first.</li>';
+    $('lbList').innerHTML=j.rows.length?j.rows.map(r=>`<li class="${r.name.toLowerCase()===me?'me':''}"><span class="lr">${r.rank}</span><span class="ln">${esc(r.name)}${r.wizard?' <i title="Verified Wizard account">🧙</i>':''}</span><span class="ld">${M(r.score).toLocaleString()} m</span><span class="ls">${r.score}</span></li>`).join(''):'<li class="lbmsg">No dives yet. Be the first.</li>';
   }catch(e){ $('lbList').innerHTML='<li class="lbmsg">Couldn’t load the leaderboard right now.</li>'; }
 }
 document.querySelectorAll('#lbTabs button').forEach(b=>b.onclick=()=>openLb(b.dataset.p));
@@ -269,5 +317,5 @@ $('wizBtn').onclick=async()=>{
   }catch(e){ $('subMsg').textContent='Couldn’t reach your Wizard account. Use a name instead.'; }
 };
 renderHome();
-window.__fathom={addLists,prepSubmit,newDive,match,ALL,buildFromList,mulberry}; // test hook
+window.__fathom={force:n=>{total=n;depthTarget=n;depthShown=n;setDepthHud();},addLists,prepSubmit,newDive,match,ALL,buildFromList,mulberry}; // test hook
 })();
