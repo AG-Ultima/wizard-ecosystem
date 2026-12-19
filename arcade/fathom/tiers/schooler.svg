@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><defs>
+<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9af2ff"/><stop offset=".55" stop-color="#2cc7ee"/><stop offset="1" stop-color="#0a7fb0"/></linearGradient>
+<radialGradient id="h"><stop offset="0" stop-color="#4de3ff" stop-opacity=".4"/><stop offset="1" stop-color="#4de3ff" stop-opacity="0"/></radialGradient>
+<g id="fish"><path d="M10 0 C30 -26 78 -26 104 0 C78 26 30 26 10 0Z" fill="url(#f)"/><path d="M104 0 L132 -22 Q122 0 132 22Z" fill="#1ba7d6"/><path d="M52 -17 Q64 -34 82 -18Z" fill="#19a4d3"/><path d="M48 9 Q40 24 58 20Z" fill="#19a4d3" opacity=".8"/><path d="M34 -12 Q42 0 34 12" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.5"/><path d="M20 -2 C40 -12 70 -12 98 -2" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><circle cx="26" cy="-4" r="5" fill="#fff"/><circle cx="25" cy="-4" r="2.6" fill="#08243a"/></g></defs>
+<circle cx="120" cy="120" r="112" fill="url(#h)"/>
+<g transform="translate(94 74) scale(-.75 .75)"><use href="#fish"/></g>
+<g transform="translate(200 128) scale(-1 1)"><use href="#fish" transform="scale(1)"/></g>
+<g transform="translate(112 188) scale(-.58 .58)" opacity=".85"><use href="#fish"/></g>
+<g fill="#fff" fill-opacity=".7"><circle cx="40" cy="120" r="3"/><circle cx="52" cy="104" r="2"/><circle cx="30" cy="146" r="2.4"/></g></svg>

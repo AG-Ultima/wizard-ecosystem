@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><defs>
+<radialGradient id="g" cx=".35" cy=".3"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="#b9d4ff" stop-opacity=".35"/><stop offset="1" stop-color="#7fa3d8" stop-opacity=".12"/></radialGradient>
+<radialGradient id="h"><stop offset="0" stop-color="#8fa3c4" stop-opacity=".45"/><stop offset="1" stop-color="#8fa3c4" stop-opacity="0"/></radialGradient></defs>
+<circle cx="120" cy="120" r="110" fill="url(#h)"/>
+<g stroke="#cfe0ff" stroke-opacity=".7" fill="url(#g)"><circle cx="118" cy="122" r="46" stroke-width="2"/><circle cx="64" cy="82" r="22" stroke-width="1.6"/><circle cx="178" cy="78" r="16" stroke-width="1.4"/><circle cx="182" cy="168" r="26" stroke-width="1.6"/><circle cx="62" cy="172" r="12" stroke-width="1.2"/><circle cx="150" cy="40" r="8" stroke-width="1"/></g>
+<g fill="#eaf2ff" fill-opacity=".85"><ellipse cx="104" cy="112" rx="11" ry="7" transform="rotate(-25 104 112)"/><ellipse cx="132" cy="134" rx="7" ry="4.5" transform="rotate(30 132 134)"/><circle cx="112" cy="140" r="3"/></g>
+<g stroke="#eaf2ff" stroke-opacity=".8" stroke-width="1.6" fill="none" stroke-linecap="round"><path d="M96 104 l-12 -6 M98 110 l-13 0 M110 106 l2 -12"/><path d="M130 130 l12 6 M132 135 l10 6"/></g>
+<g fill="#fff" fill-opacity=".9"><circle cx="100" cy="100" r="2"/><circle cx="64" cy="76" r="3"/><circle cx="176" cy="73" r="2"/></g></svg>

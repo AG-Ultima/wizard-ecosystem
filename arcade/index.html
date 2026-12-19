@@ -189,6 +189,10 @@ const GAMES = [
     blurb:'A rhythm runner with nine levels from 1.5 to 4.5 minutes, six vehicles (cube, ship, ball, wave, UFO, spider), a song for each level, a black-and-white Monolith level that inverts when you jump, lobby music and avatars to unlock.',
     tags:'rhythm geometry dash jump spikes music runner one-button wave ship ufo spider portals avatars', href:'/arcade/dash-cube/' },
 
+  { slug:'fathom', title:'Fathom', cat:'puzzle', own:true,
+    blurb:'Rare-answer trivia: seven prompts, 25 seconds each. The common answer floats, the obscure one sinks. Hit Dive Again for endless fresh questions.',
+    tags:'trivia ocean dive rare answers quiz endless unlimited word', href:'/arcade/fathom/' },
+
   { slug:'2048', title:'2048', cat:'puzzle',
     blurb:'Slide tiles, merge matching numbers and chase the 2048 tile.',
     tags:'numbers merge tiles swipe math', href:'/arcade/2048/',
@@ -244,6 +248,11 @@ const A = {
     return `<defs><radialGradient id="c1"><stop offset="0" stop-color="#e8c97a" stop-opacity=".55"/><stop offset=".5" stop-color="#7c5cbf" stop-opacity=".25"/><stop offset="1" stop-color="#7c5cbf" stop-opacity="0"/></radialGradient></defs>
     <rect width="400" height="300" fill="#0b0818"/><circle cx="200" cy="150" r="150" fill="url(#c1)"/>${dots}${rings}
     <path d="M200 92 L212 138 L258 150 L212 162 L200 208 L188 162 L142 150 L188 138Z" fill="#e8c97a"/><circle cx="200" cy="150" r="9" fill="#fff6d8"/>`;
+  },
+  'fathom'(){
+    const r=rng(5);let d='';for(let i=0;i<30;i++)d+=`<circle cx="${r()*400}" cy="${r()*300}" r="${1+r()*2}" fill="#cfe9ff" opacity=".4"/>`;
+    return `<defs><linearGradient id="f1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b6b9e"/><stop offset=".6" stop-color="#071e42"/><stop offset="1" stop-color="#020410"/></linearGradient></defs>
+    <rect width="400" height="300" fill="url(#f1)"/>${d}<path d="M150 120 Q200 100 250 120 Q215 150 200 190 Q185 150 150 120Z" fill="#ffd166" opacity=".9"/><circle cx="200" cy="140" r="6" fill="#241a00"/><rect x="120" y="226" width="160" height="6" rx="3" fill="#4de3ff" opacity=".6"/>`;
   },
   'dash-cube'(){
     let sp='';[[250,0],[282,0],[350,0]].forEach(([x])=>sp+=`<path d="M${x} 232 L${x+16} 196 L${x+32} 232Z" fill="#0a0716" stroke="#c07de8" stroke-width="3"/>`);
