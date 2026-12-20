@@ -1,0 +1,4 @@
+Fonts bundled with Fathom (subset to Latin):
+ - Inter, Copyright (c) The Inter Project Authors, SIL Open Font License 1.1 (https://openfontlicense.org)
+ - Liberation Mono, Copyright (c) Red Hat, Inc. (Liberation fonts 2.x), SIL Open Font License 1.1
+Both are free to use, embed and redistribute under the OFL.
