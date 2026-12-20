@@ -43,7 +43,7 @@ for (const [id,l] of Object.entries(LISTS)) {
 function addLists(arr){
   for(const l of arr||[]){
     if(!l||!l.id||!Array.isArray(l.items)||l.items.length<20) continue;
-    ALL[l.id]={noun:l.noun,wd:true,items:l.items.map((n,i)=>({name:n,keys:[n],rank:i,list:l.id}))};
+    ALL[l.id]={noun:l.noun,wd:true,items:l.items.map((n,i)=>{const k=String(n).split('|');return {name:k[0],keys:k,rank:i,list:l.id};})};
   }
 }
 const tierAt = p => p<.18?'plankton':p<.42?'schooler':p<.68?'rare':p<.9?'deepcut':'gem';
@@ -138,7 +138,11 @@ function stopAmbient(){ if(!amb) return; const a=amb; amb=null; clearInterval(pi
 // ---------- scene: sea, cliffs, creatures ----------
 const cv=$('sea'), cx=cv.getContext('2d'), gcv=$('gauge'), gx=gcv.getContext('2d'); let W=0,H=0,DPR=1;
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const cliffs=[...document.querySelectorAll('.cliff')], strips=[...document.querySelectorAll('.strip')], shade=$('shade'), hero=$('hero'), ambBox=$('amb');
+const BIOMES=[{id:'reef',from:0,name:'Sunlit reef'},{id:'kelp',from:600,name:'Kelp forest'},{id:'midnight',from:2000,name:'Midnight zone'},{id:'abyss',from:4500,name:'Abyssal plain'},{id:'hadal',from:7500,name:'Hadal trench'}];
+const biomeAt=m=>{let b=BIOMES[0];for(const x of BIOMES) if(m>=x.from) b=x;return b;};
+const cliffs=[...document.querySelectorAll('.cliff')];
+cliffs.forEach((c,ci)=>{c.innerHTML='';BIOMES.forEach(b=>{const s=document.createElement('div');s.className='strip';s.dataset.b=b.id;s.dataset.side=ci;s.style.opacity=b.from?0:1;s.style.display=b.from?'none':'';c.appendChild(s);});});
+const strips=[...document.querySelectorAll('.strip')], shade=$('shade'), hero=$('hero'), ambBox=$('amb');
 let tileH=1600;
 const cw0=()=>Math.round(Math.max(innerWidth<760?64:150,Math.min(innerWidth*.2,360)));
 function resize(){
@@ -175,16 +179,21 @@ function drawGauge(){
 }
 // drifting creatures, chosen by depth
 let nextAmb=performance.now()+1500;
+const AMB={ // [src,width,opacity,facing] 
+  reef:[['tiers/schooler.svg',170,.55,'R'],['tiers/schooler2.svg',200,.55,'R'],['tiers/schooler3.svg',260,.5,'R'],['tiers/plankton3.svg',110,.55,'R'],['art/manta.svg',340,.32,'S']],
+  kelp:[['tiers/schooler.svg',170,.5,'R'],['tiers/schooler2.svg',210,.5,'R'],['tiers/schooler3.svg',270,.45,'R'],['art/manta.svg',340,.3,'S'],['tiers/plankton2.svg',150,.5,'S'],['art/whale.svg',520,.26,'L']],
+  midnight:[['tiers/plankton2.svg',150,.5,'S'],['art/jelly.svg',120,.55,'S'],['art/whale.svg',540,.26,'L'],['tiers/rare.svg',150,.5,'S'],['tiers/rare2.svg',170,.5,'S'],['tiers/rare3.svg',180,.5,'L'],['tiers/deepcut2.svg',160,.5,'S']],
+  abyss:[['art/jelly.svg',120,.5,'S'],['tiers/deepcut.svg',170,.5,'R'],['tiers/deepcut3.svg',200,.5,'R'],['tiers/deepcut2.svg',170,.5,'S'],['tiers/gem2.svg',150,.5,'S'],['art/whale.svg',560,.24,'L']],
+  hadal:[['tiers/gem3.svg',170,.55,'R'],['tiers/gem2.svg',150,.55,'S'],['art/jelly.svg',110,.45,'S'],['tiers/deepcut3.svg',190,.5,'R'],['tiers/gem.svg',150,.5,'S']]};
 function spawnAmbient(){
   if(calm||ambBox.children.length>=3||document.hidden) return;
-  const m=M(depthShown), pool = m<1500?['tiers/schooler.svg','tiers/schooler.svg','art/manta.svg','art/jelly.svg'] : m<5000?['art/manta.svg','art/jelly.svg','art/whale.svg','tiers/rare.svg','art/jelly.svg'] : m<9000?['art/jelly.svg','tiers/deepcut.svg','art/whale.svg','tiers/rare.svg'] : ['art/jelly.svg','tiers/deepcut.svg','tiers/gem.svg'];
-  const src=pool[Math.floor(Math.random()*pool.length)], img=new Image(); img.src=src; img.className='amb'; img.alt='';
-  const big=/whale|manta/.test(src), w=big?(src.includes('whale')?520:340):(src.includes('jelly')?120:170)*(.7+Math.random()*.7);
-  const dir=Math.random()<.5?1:-1, y=H*(.12+Math.random()*.7), dur=big?60+Math.random()*30:34+Math.random()*26;
-  img.style.cssText=`top:${y}px;left:0;width:${w}px;opacity:${big?.3:.5};--x0:${dir>0?-w-40:W+40}px;--x1:${dir>0?W+40:-w-40}px;animation-duration:${dur}s;${dir<0&&!/jelly|tiers/.test(src)?'scale:-1 1;':''}filter:${src.includes('jelly')||src.includes('tiers')?'drop-shadow(0 0 14px rgba(120,220,255,.5))':'none'}`;
+  const pool=AMB[biomeAt(M(depthShown)).id], [src,bw,op,face]=pool[Math.floor(Math.random()*pool.length)], img=new Image(); img.src=src; img.className='amb'; img.alt='';
+  const w=bw*(.75+Math.random()*.5), big=bw>=300, dir=Math.random()<.5?1:-1, y=H*(.12+Math.random()*.7), dur=big?60+Math.random()*30:34+Math.random()*26;
+  const flip=(face==='R'&&dir<0)||(face==='L'&&dir>0);
+  img.style.cssText=`top:${y}px;left:0;width:${w}px;opacity:${op};--x0:${dir>0?-w-40:W+40}px;--x1:${dir>0?W+40:-w-40}px;animation-duration:${dur}s;${flip?'scale:-1 1;':''}filter:${big?'none':'drop-shadow(0 0 14px rgba(120,220,255,.45))'}`;
   img.onload=()=>ambBox.appendChild(img); img.addEventListener('animationend',()=>img.remove());
 }
-const zoneText=m=>m<150?'Sunlight ripples overhead':m<1000?'Daylight fades; the first lanterns appear':m<3000?'Midnight. Everything down here makes its own light':m<6000?'The abyss. Cold, quiet, enormous':m<10000?'The hadal zone. Trenches, and almost no one':'Challenger Deep. Nothing is deeper';
+const zoneText=m=>m>=10900?'Challenger Deep. Nothing is deeper':biomeAt(m).name+' · '+(m<150?'sunlight ripples overhead':m<600?'the water is still bright':m<2000?'daylight fades, the first lanterns appear':m<4500?'everything here makes its own light':m<7500?'cold, quiet, enormous':'trenches, and almost no one');
 let last=performance.now(), lastTick='';
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
@@ -205,8 +214,14 @@ function frame(now){
   scrollX+=boost*dt*1100; boost=Math.max(0,boost-dt*.5);
   drawGauge();
   // cliffs scroll with depth and darken
-  const off=(M(depthShown)*.09+scrollX)%tileH; strips.forEach(s=>s.style.transform=`translate3d(0,${-off}px,0)`);
-  shade.style.opacity=(f*.62).toFixed(3);
+  const mm=M(depthShown), off=(mm*.09+scrollX)%tileH, off2=(off+tileH*.43)%tileH;
+  strips.forEach(s=>{const i=BIOMES.findIndex(b=>b.id===s.dataset.b), B=BIOMES[i], nx=BIOMES[i+1];
+    const op=i===0?1:Math.max(0,Math.min(1,(mm-(B.from-300))/600)), covered=nx&&mm>=nx.from+300;
+    if(op>0&&!s.dataset.ld&&!calm||op>0&&!s.dataset.ld){s.style.backgroundImage=`url(art/cliff-${B.id}.svg)`;s.dataset.ld=1;}
+    if(!s.dataset.ld&&mm>B.from-1100){s.style.backgroundImage=`url(art/cliff-${B.id}.svg)`;s.dataset.ld=1;}
+    const show=(op>0||i===0)&&!covered; if(s.dataset.vis!==(show?'1':'0')){s.style.display=show?'':'none';s.dataset.vis=show?'1':'0';}
+    if(show){ if(s._op!==op){s.style.opacity=op.toFixed(3);s._op=op;} s.style.transform=`translate3d(0,${-(s.dataset.side==='1'?off2:off)}px,0)`; }});
+  shade.style.opacity=(f*.4).toFixed(3);
   if(now>nextAmb){spawnAmbient();nextAmb=now+5000+Math.random()*6000;}
   if(amb) amb.lp.frequency.setTargetAtTime(950-760*f,ac.currentTime,.6);
   const m=M(depthShown), tt=`${m.toLocaleString()} m · ${zoneText(m)}`; if(tt!==lastTick){$('ticker').textContent=tt;lastTick=tt;}
@@ -217,14 +232,14 @@ requestAnimationFrame(frame);
 // ---------- game state ----------
 let dive=[], round=0, results=[], total=0, timer=null, previewT=null, deadline=0, locked=false, timerOn=false, revealAt=0, missCount=0;
 const screens=['home','play','rv','end'];
-function show(n){screens.forEach(s=>$(s).hidden=s!==n);document.body.classList.toggle('rvmode',n==='rv');}
+function show(n){screens.forEach(s=>$(s).hidden=s!==n);document.body.classList.toggle('rvmode',n==='rv');document.body.classList.toggle('homemode',n==='home');document.body.classList.toggle('playmode',n==='play');document.body.classList.toggle('endmode',n==='end');}
 const segEls=[...document.querySelectorAll('#segs .seg')];
 function paintSegs(){segEls.forEach((s,i)=>{
   if(i<results.length){const t=results[i].tier;s.className='seg done';s.style.background=t?TIERS[t].color:'rgba(150,175,205,.5)';s.style.boxShadow=t?`0 0 10px ${TIERS[t].color}99`:'none';}
   else{s.className='seg'+(i===round&&dive.length&&$('end').hidden&&$('home').hidden?' cur':'');s.style.background='';s.style.boxShadow='';}});}
 function renderHome(){
   const st=store.get('stats',{dives:0,best:0,total:0});
-  $('stats').innerHTML=st.dives?`${st.dives} dive${st.dives>1?'s':''} · deepest ${M(st.best).toLocaleString()} m`:'Seven clues · 25 seconds each<br>Every dive asks new questions';
+  $('stats').innerHTML=st.dives?`${st.dives} dive${st.dives>1?'s':''} · deepest ${M(st.best).toLocaleString()} m · ${biomeAt(M(st.best)).name}`:'Seven clues · 25 seconds each<br>Every dive asks new questions';
   depthTarget=0; dive=[]; results=[]; round=0; paintSegs(); setDepthHud(); show('home');
 }
 let diveToken=null;
@@ -250,6 +265,7 @@ function tick(){
   if(left<=3000&&left>0&&Math.floor(left/100)%10===0) sfx.tick();
   if(left<=0&&!locked) settle(null);
 }
+$('skip').addEventListener('click',()=>{ if(!locked) settle(null,true); });
 $('answer').addEventListener('input',()=>{ beginTimer(); tone(620+Math.random()*180,.025,'square',.01); });
 const ROASTS=['Bold. The chart has never heard of it.','That’s either genius or a typo.','Too clever. The chart is stumped.','Creative! Also wrong.','Not on my chart, and I looked.','Even the anglerfish are confused.'];
 const WRONGFIT=['Real thing, but it doesn’t fit this clue.','Close to the topic, wrong shape for the clue.','That exists, just not here.'];
@@ -265,9 +281,9 @@ function submit(e){
 function countTo(el,from,to,ms,fmt){
   const t0=performance.now(); (function step(now){const k=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-k,3);el.textContent=fmt(Math.round(from+(to-from)*e));if(k<1)requestAnimationFrame(step);})(t0);
 }
-const FLAV={plankton:['Everyone’s first thought. The surface is crowded.','Safe, familiar, floating.'],schooler:['Swimming with the school. Nothing wrong with that.','Respectable. A little deeper next time.'],rare:['Now we’re talking. Few people go this way.','A proper find. The light is fading.'],deepcut:['Deep cut! That’s real obscurity.','The pressure is building and you didn’t flinch.'],gem:['Trench gem. Almost nobody gets here.','Absurd. The anglerfish are taking notes.'],none:['Out of air. The dark keeps its secrets.','The clock won. Try the next clue.']};
+const FLAV={plankton:['Everyone’s first thought. The surface is crowded.','Safe, familiar, floating.'],schooler:['Swimming with the school. Nothing wrong with that.','Respectable. A little deeper next time.'],rare:['Now we’re talking. Few people go this way.','A proper find. The light is fading.'],deepcut:['Deep cut! That’s real obscurity.','The pressure is building and you didn’t flinch.'],gem:['Trench gem. Almost nobody gets here.','Absurd. The anglerfish are taking notes.'],none:['Out of air. The dark keeps its secrets.','The clock won. Try the next clue.'],skip:['Skipping is allowed. The sea is patient.','Saving your breath. Smart.','Not every current is worth riding.']};
 const TIER_ORDER=['plankton','schooler','rare','deepcut','gem'];
-function settle(m){
+function settle(m,skipped){
   locked=true; clearInterval(timer); clearTimeout(previewT); document.body.classList.remove('hurry');
   $('answer').disabled=true; $('go').disabled=true;
   const p=dive[round], before=total; let r, t=null;
@@ -275,37 +291,93 @@ function settle(m){
     total+=t.score; sfx.tier(m.a.tier); pulse=m.a.tier==='gem'?1.4:m.a.tier==='deepcut'?1:.7; pulseColor=t.color;
   } else { r={prompt:p.text,answer:'',tier:null,score:0,best:''}; sfx.bad(); }
   results.push(r);
-  const key=m?m.a.tier:'none', col=t?t.color:'#8fa6bd', idx=m?TIER_ORDER.indexOf(key):-1;
+  const key=m?m.a.tier:'none', fk=skipped?'skip':key, col=t?t.color:'#8fa6bd', idx=m?TIER_ORDER.indexOf(key):-1;
   const bandNew=bandFor(total)[1]!==bandFor(before)[1]?bandFor(total):null, bottom=total>=MAXPTS;
-  const rare=p.answers.slice(-3).reverse(), flav=FLAV[key][Math.floor(Math.random()*FLAV[key].length)];
+  const rare=p.answers.slice(-3).reverse(), flav=FLAV[fk][Math.floor(Math.random()*FLAV[fk].length)];
   const flavLine=bottom?'<b>Challenger Deep.</b> The bottom of the world.':bandNew?`Entering the <b>${bandNew[1]}</b> zone. ${flav}`:flav;
   $('rv').style.setProperty('--tc',col);
-  $('rv').innerHTML=`<img class="rv-art" src="tiers/${key}.svg" alt="">
-   <div class="rv-head"><span class="rv-line"></span><b class="rv-tier">${m?t.name:'Out of air'}</b>${m?`<span class="rv-chip">+${t.score} PTS</span>`:''}<span class="rv-line"></span></div>
-   <div class="rv-meter">COMMON ${TIER_ORDER.map((_,i)=>`<i class="${i<=idx?'on':''}"></i>`).join('')} RARE</div>
-   <h2 class="rv-ans">${m?esc(m.a.name):'Time ran out'}</h2>
-   <div class="rv-sank">${m?`Sank <b id="rvM">0 m</b> · now <span id="rvT">${M(before).toLocaleString()} m</span>`:`Still at <span>${M(before).toLocaleString()} m</span>`}</div>
-   <p class="rv-flav">${flavLine}</p>
-   <div class="gems"><h4>RAREST GEMS</h4><div>${rare.map(a=>`<span>${esc(a.name)}<em>+${TIERS[a.tier].score}</em></span>`).join('')}</div></div>
-   <button class="cta" id="nextBtn">${round+1>=ROUNDS?'See results':'Next clue'} ▶</button>`;
+  const nA=p.answers.length, ai=m?p.answers.indexOf(m.a):-1, obs=m?(nA>1?Math.round(Math.max(0,ai)/(nA-1)*100):0):0;
+  const nSp=idx>=4?22:idx>=2?14:8, sparks=m&&idx>=1?Array.from({length:nSp},(_,i)=>`<i style="--a:${Math.round(i/nSp*360+Math.random()*14)}deg;--d:${95+Math.round(Math.random()*70)}px;--dl:${(Math.random()*.25).toFixed(2)}s"></i>`).join(''):'';
+  const bNow=biomeAt(M(total)), pctB=Math.min(100,M(total)/CHALLENGER*100), pct0=Math.min(100,M(before)/CHALLENGER*100);
+  const variant=key==='none'?'':['','2','3'][Math.floor(Math.random()*3)];
+  $('rv').innerHTML=`<div class="rv-stage"><div class="rv-rays"></div><div class="rv-ring"><div class="rv-in"><img class="rv-art" src="tiers/${key}${variant}.svg" alt=""></div></div><div class="rv-spark">${sparks}</div></div>
+   <div class="rv-card">
+    <span class="rv-ribbon${m?'':' dim'}">${m?'◆ '+t.name+' ◆':skipped?'Skipped':'Out of air'}</span>
+    <h2 class="rv-ans">${m?esc(m.a.name):skipped?'No points this round':'Time ran out'}</h2>
+    ${m?`<div class="rv-stats"><div class="p"><small>POINTS</small><b id="rvP">+0</b></div><div><small>OBSCURITY</small><b>${obs}<em>%</em></b></div><div class="s"><small>SANK</small><b id="rvM">+0 m</b></div></div>`:'<div style="height:14px"></div>'}
+    <div class="rv-depth"><div class="rv-dt"><div class="rv-df" id="rvF" style="width:${pct0}%"></div>${[600,2000,4500,7500].map(v=>`<i class="rv-tk" style="left:${v/CHALLENGER*100}%"></i>`).join('')}</div>
+     <div class="rv-dl"><span>${bNow.name}</span><b id="rvT">${M(before).toLocaleString()} m</b></div></div>
+    <p class="rv-flav">${flavLine}</p>
+    <div class="gems"><h4>RAREST GEMS FOR THIS CLUE</h4><div>${rare.map(a=>`<span>${esc(a.name)}<em>+${TIERS[a.tier].score}</em></span>`).join('')}</div></div>
+    <button class="cta" id="nextBtn">${round+1>=ROUNDS?'See results':'Next clue'} ▶</button>
+   </div>`;
   revealAt=Date.now(); show('rv'); $('nextBtn').onclick=advance; $('nextBtn').focus({preventScroll:true});
   depthTarget=total; setDepthHud(); paintSegs();
-  if(m){ setTimeout(()=>{ sfx.dive(); diveNow(t.score/100); countTo($('rvM'),0,M(total)-M(before),1500,n=>'+'+n.toLocaleString()+' m'); countTo($('rvT'),M(before),M(total),1500,n=>n.toLocaleString()+' m'); },500); }
+  if(m){ setTimeout(()=>{ sfx.dive(); diveNow(t.score/100); $('rvF').style.width=pctB+'%'; countTo($('rvP'),0,t.score,900,n=>'+'+n); countTo($('rvM'),0,M(total)-M(before),1500,n=>'+'+n.toLocaleString()+' m'); countTo($('rvT'),M(before),M(total),1500,n=>n.toLocaleString()+' m'); },600); }
 }
 function advance(){ if(Date.now()-revealAt<500) return; round++; nextRound(); }
-addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.repeat&&!$('rv').hidden){e.preventDefault();advance();} });
+addEventListener('keydown',e=>{ if(e.key==='Escape'&&!locked&&!$('play').hidden){e.preventDefault();settle(null,true);return;} if(e.key==='Enter'&&!e.repeat&&!$('rv').hidden){e.preventDefault();advance();} });
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const BIOME_COL={reef:'#2fb5b0',kelp:'#2a9a6c',midnight:'#4a4ad0',abyss:'#7a66b0',hadal:'#c04a3a'};
+const BAND_TIER=['plankton','schooler','rare','deepcut','gem','gem'];
 function finish(){
-  const b=bandFor(total); const st=store.get('stats',{dives:0,best:0,total:0});
+  const bi=BANDS.indexOf(bandFor(total)), b=BANDS[bi], bt=BAND_TIER[bi], tcol=TIERS[bt].color, mt=M(total);
+  const st=store.get('stats',{dives:0,best:0,total:0}), isPB=st.dives>0&&total>st.best;
   st.dives++; st.total+=total; st.best=Math.max(st.best,total); store.set('stats',st);
-  $('e-score').textContent=total; $('e-depth').textContent=`${M(total).toLocaleString()} m`; $('e-band').textContent=b[1]; $('e-text').textContent=b[2];
-  $('e-list').innerHTML=results.map((r,i)=>{const t=r.tier&&TIERS[r.tier];return `<li style="--tc:${t?t.color:'#6f869c'}"><span class="el-n">${i+1}</span><span class="el-e"><img src="tiers/${r.tier||'none'}.svg" alt=""></span><span class="el-b"><b>${esc(r.answer||'Out of air')}</b><small>${esc(r.prompt)}</small></span><span class="el-s" style="color:${t?t.color:'#6f869c'}">${r.score}</span></li>`;}).join('');
+  const zone=biomeAt(mt).name, pct=Math.min(100,mt/CHALLENGER*100), eh=$('eh'); eh.style.setProperty('--tc',tcol);
+  $('e-med').innerHTML=`<div class="rv-stage" style="--tc:${tcol}"><div class="rv-rays"></div><div class="rv-ring"><div class="rv-in"><img class="rv-art" src="tiers/${bt}.svg" alt=""></div></div></div><span class="rv-ribbon" style="--tc:${tcol}">◆ ${b[1]} ◆</span>`;
+  $('e-pb').hidden=!isPB; $('e-band').textContent=''; $('e-text').textContent=b[2]; $('e-depth').textContent=`${mt.toLocaleString()} m · ${zone}`;
+  countTo($('e-score'),0,total,1300,n=>String(n));
+  // vertical gauge (desktop) + horizontal bar (phone)
+  const segs=BIOMES.map((x,i)=>{const lo=x.from/CHALLENGER*100, hi=(BIOMES[i+1]?BIOMES[i+1].from:CHALLENGER)/CHALLENGER*100; return {x,lo,hi};});
+  $('eg').innerHTML=`<div class="gt">${segs.map(g=>`<i style="top:${g.lo}%;height:${g.hi-g.lo}%;background:${BIOME_COL[g.x.id]}"></i>`).join('')}<div class="gdim" style="top:${pct}%"></div></div>`+
+    segs.map(g=>`<div class="gl" style="top:${(g.lo+g.hi)/2}%"><b>${({reef:'Reef',kelp:'Kelp',midnight:'Midnight',abyss:'Abyss',hadal:'Hadal'})[g.x.id]}</b>${g.x.from?(g.x.from>=1000?(g.x.from/1000)+' km':g.x.from+' m'):'0 m'}</div>`).join('')+
+    `<div class="gm" id="gm" style="top:0%"><s></s><em>${mt.toLocaleString()} m</em></div>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const g=$('gm'); if(g) g.style.top=pct+'%';}));
+  $('ehb').innerHTML=`<div class="rv-dt"><div class="rv-df" id="ehf" style="width:0"></div>${[600,2000,4500,7500].map(v=>`<i class="rv-tk" style="left:${v/CHALLENGER*100}%"></i>`).join('')}</div><div class="rv-dl"><span>${zone}</span><b>${mt.toLocaleString()} m</b></div>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const f=$('ehf'); if(f) f.style.width=pct+'%';}));
+  $('trail').innerHTML=results.map((r,i)=>{const t=r.tier&&TIERS[r.tier];return `<div class="tr" style="--tc:${t?t.color:'#6f869c'};animation-delay:${.5+i*.08}s"><div class="ci"><img src="tiers/${r.tier||'none'}.svg" alt=""></div><small>${r.score}</small></div>`;}).join('');
+  let bestI=0; results.forEach((r,i)=>{if(r.score>results[bestI].score) bestI=i;});
+  $('e-list').innerHTML=results.map((r,i)=>{const t=r.tier&&TIERS[r.tier];return `<li class="${i===bestI&&r.score>0?'best':''}" style="--tc:${t?t.color:'#6f869c'}"><span class="el-n">${i+1}</span><span class="el-e"><img src="tiers/${r.tier||'none'}.svg" alt=""></span><span class="el-b"><b>${esc(r.answer||'Out of air')}${i===bestI&&r.score>0?'<span class="bc">★ BEST CATCH</span>':''}</b><small>${esc(r.prompt)}</small></span><span class="el-s" style="color:${t?t.color:'#6f869c'}">${r.score}</span></li>`;}).join('');
   show('end'); depthTarget=total; window.scrollTo(0,0); prepSubmit(); paintSegs();
+}
+// ---------- share image ----------
+async function makeCard(){
+  const W=1080,Hh=1350,c=document.createElement('canvas');c.width=W;c.height=Hh;const x=c.getContext('2d');
+  try{await Promise.all([document.fonts.load('800 80px Inter'),document.fonts.load('700 30px FathomMono')]);}catch{}
+  const g=x.createLinearGradient(0,0,0,Hh);g.addColorStop(0,'#0f6aa8');g.addColorStop(.35,'#073a70');g.addColorStop(.7,'#03163a');g.addColorStop(1,'#010612');x.fillStyle=g;x.fillRect(0,0,W,Hh);
+  for(let i=0;i<5;i++){const rx=W*(.1+i*.2),rg=x.createLinearGradient(0,0,0,Hh*.6);rg.addColorStop(0,'rgba(180,230,255,.13)');rg.addColorStop(1,'rgba(180,230,255,0)');x.fillStyle=rg;x.beginPath();x.moveTo(rx,0);x.lineTo(rx+90,0);x.lineTo(rx+230,Hh*.6);x.lineTo(rx-90,Hh*.6);x.fill();}
+  const R=mulberry(9);for(let i=0;i<70;i++){x.globalAlpha=.15+R()*.4;x.fillStyle='#cfe9ff';x.beginPath();x.arc(R()*W,R()*Hh,.8+R()*2.4,0,6.3);x.fill();}x.globalAlpha=1;
+  const mt=M(total), bi=BANDS.indexOf(bandFor(total)), tcol=TIERS[BAND_TIER[bi]].color;
+  x.textAlign='center';x.fillStyle='#4de3ff';x.font='700 26px FathomMono, monospace';x.fillText('T H E   R A R E - A N S W E R   D I V E',W/2,110);
+  x.font='800 150px Inter, sans-serif';const tg=x.createLinearGradient(0,150,0,270);tg.addColorStop(0,'#fff');tg.addColorStop(1,'#7fd0ff');x.fillStyle=tg;x.save();x.shadowColor='rgba(60,170,255,.6)';x.shadowBlur=40;x.fillText('FATHOM',W/2+10,265);x.restore();
+  // medallion
+  const img=(src)=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src;});
+  const [art,...tr]=await Promise.all([img(`tiers/${BAND_TIER[bi]}.svg`),...results.map(r=>img(`tiers/${r.tier||'none'}.svg`))]);
+  const cx=W/2,cy=520,rr=150;x.save();x.shadowColor=tcol;x.shadowBlur=60;x.beginPath();x.arc(cx,cy,rr+8,0,6.3);x.fillStyle=tcol;x.fill();x.restore();
+  const rg2=x.createRadialGradient(cx,cy-40,10,cx,cy,rr);rg2.addColorStop(0,'#16406a');rg2.addColorStop(1,'#050f22');x.beginPath();x.arc(cx,cy,rr,0,6.3);x.fillStyle=rg2;x.fill();
+  x.save();x.beginPath();x.arc(cx,cy,rr,0,6.3);x.clip();if(art)x.drawImage(art,cx-rr*1.2,cy-rr*1.2,rr*2.4,rr*2.4);x.restore();
+  x.fillStyle=tcol;x.font='800 40px Inter, sans-serif';x.fillText('◆ '+BANDS[bi][1].toUpperCase()+' ◆',cx,742);
+  x.fillStyle='#fff';x.font='800 210px Inter, sans-serif';x.fillText(String(total),cx,930);
+  x.fillStyle='#8fb1cc';x.font='700 28px FathomMono, monospace';x.fillText('OF 700 POINTS',cx,985);
+  x.fillStyle='#4de3ff';x.font='800 58px Inter, sans-serif';x.fillText(`−${mt.toLocaleString()} m`,cx,1066);
+  // gauge bar
+  const gx0=140,gw=W-280,gy=1112;BIOMES.forEach((bm,i)=>{const lo=bm.from/CHALLENGER,hi=(BIOMES[i+1]?BIOMES[i+1].from:CHALLENGER)/CHALLENGER;x.fillStyle=BIOME_COL[bm.id];x.globalAlpha=mt/CHALLENGER>=lo?1:.3;x.beginPath();x.roundRect(gx0+gw*lo+2,gy,gw*(hi-lo)-4,16,8);x.fill();});x.globalAlpha=1;
+  const mx=gx0+gw*Math.min(1,mt/CHALLENGER);x.save();x.shadowColor='#ffd166';x.shadowBlur=24;x.fillStyle='#ffd166';x.beginPath();x.arc(mx,gy+8,15,0,6.3);x.fill();x.restore();x.strokeStyle='#fff3c4';x.lineWidth=4;x.beginPath();x.arc(mx,gy+8,15,0,6.3);x.stroke();
+  // trail
+  const n=results.length,sp=104,x0=W/2-(n-1)*sp/2;results.forEach((r,i)=>{const t=r.tier&&TIERS[r.tier],col=t?t.color:'#6f869c',px=x0+i*sp,py=1205;x.beginPath();x.arc(px,py,38,0,6.3);const gg=x.createRadialGradient(px,py-10,4,px,py,38);gg.addColorStop(0,'#16406a');gg.addColorStop(1,'#050f22');x.fillStyle=gg;x.fill();x.lineWidth=4;x.strokeStyle=col;x.stroke();
+    x.save();x.beginPath();x.arc(px,py,35,0,6.3);x.clip();if(tr[i])x.drawImage(tr[i],px-46,py-46,92,92);x.restore();});
+  x.fillStyle='#6f8aa4';x.font='700 24px FathomMono, monospace';x.fillText('wizardecosystem.dev/arcade/fathom',W/2,1300);
+  return new Promise(res=>c.toBlob(res,'image/png'));
 }
 function shareText(){return `Fathom 🦐 ${total}/700 · ${M(total).toLocaleString()} m\n${results.map(r=>r.tier?TIERS[r.tier].emoji:'⬛').join('')}`;}
 $('go').addEventListener('click',submit); $('form').addEventListener('submit',submit);
 $('startBtn').onclick=start; $('again').onclick=start; $('homeBtn').onclick=renderHome;
-$('share').onclick=async()=>{const t=shareText();try{await navigator.clipboard.writeText(t);$('share').textContent='Copied!';}catch{ prompt('Copy:',t); }setTimeout(()=>$('share').textContent='Share',1500);};
+$('share').onclick=async()=>{const t=shareText()+'\nwizardecosystem.dev/arcade/fathom';
+  try{const blob=await makeCard(), file=new File([blob],'fathom-dive.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:t});return;}catch(e){if(e.name==='AbortError')return;}}}catch{}
+  try{await navigator.clipboard.writeText(t);$('share').textContent='Copied!';}catch{ prompt('Copy:',t); }setTimeout(()=>$('share').textContent='Share',1500);};
+$('saveImg').onclick=async()=>{try{const blob=await makeCard(),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fathom-dive.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}catch{}};
 const mute=$('mute'); const paintMute=()=>mute.textContent=muted?'🔇':'🔊'; paintMute();
 mute.onclick=()=>{muted=!muted;store.set('muted',muted);paintMute(); muted?stopAmbient():(!$('home').hidden?0:startAmbient());};
 addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('end').hidden&&document.activeElement===document.body)start();});
