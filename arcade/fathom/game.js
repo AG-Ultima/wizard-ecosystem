@@ -93,7 +93,7 @@ const store = {get(k,d){try{const v=localStorage.getItem('fathom.'+k);return v?J
 let streak=0;
 function setStreak(){const s=$('streak');if(streak>=2){s.textContent='STREAK ×'+streak;s.classList.add('on');s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop');}else s.classList.remove('on');}
 let dailyMode=false;
-const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dayKey=(d=new Date())=>d.toISOString().slice(0,10); // the Daily Dive rolls over at 00:00 UTC for everyone
 const daySeed=()=>{let h=2166136261;for(const c of 'fathom'+dayKey()){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;};
 function newDive(daily){ streak=0; lastBiome="reef";
   const seen=new Set(daily?[]:store.get('seen',[])); const rng=daily?mulberry(daySeed()):Math.random;
@@ -258,7 +258,7 @@ function renderHome(){ dailyLabel();
 let diveToken=null;
 function start(daily){
   dailyMode=daily===true; dive=newDive(dailyMode); round=0; results=[]; total=0; depthTarget=0; sfx.start(); startAmbient();
-  diveToken=null; if(API&&!dailyMode) api('/api/fathom/dive/start','POST').then(j=>{diveToken=j.token;}).catch(()=>{});
+  diveToken=null; if(API) api('/api/fathom/dive/start','POST').then(j=>{diveToken=j.token;}).catch(()=>{});
   show('play'); nextRound();
 }
 function setDepthHud(){ $('depth').textContent=total?`−${M(total).toLocaleString()} m`:'0 m'; $('ptsv').textContent=total; }
@@ -339,7 +339,7 @@ function finish(){
   st.dives++; st.total+=total; st.best=Math.max(st.best,total); store.set('stats',st);
   const zone=biomeAt(mt).name, pct=Math.min(100,mt/CHALLENGER*100), eh=$('eh'); eh.style.setProperty('--tc',tcol);
   $('e-med').innerHTML=`<div class="rv-stage" style="--tc:${tcol}"><div class="rv-rays"></div><div class="rv-ring"><div class="rv-in"><img class="rv-art" src="tiers/${bt}.svg" alt=""></div></div></div><span class="rv-ribbon" style="--tc:${tcol}">◆ ${b[1]} ◆</span>`;
-  $('e-pb').hidden=!isPB; let dl='';if(dailyMode){const D=store.get('daily',{date:'',score:0,streak:0,last:''});const today=dayKey(),y=new Date();y.setDate(y.getDate()-1);
+  $('e-pb').hidden=!isPB; let dl='';if(dailyMode){const D=store.get('daily',{date:'',score:0,streak:0,last:''});const today=dayKey(),y=new Date(Date.now()-864e5);
     if(D.date!==today){D.streak=(D.last===dayKey(y))?D.streak+1:1;D.last=today;D.date=today;D.score=total;}else D.score=Math.max(D.score,total);store.set('daily',D);
     dl='DAILY DIVE · '+today+(D.streak>1?' · '+D.streak+'-DAY STREAK':'');}
   $('e-band').textContent=dl; $('e-text').textContent=b[2]; $('e-depth').textContent=`${mt.toLocaleString()} m · ${zone}`;
@@ -415,7 +415,7 @@ async function openLb(period){
   document.querySelectorAll('#lbTabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===lbPeriod));
   $('lbList').innerHTML='<li class="lbmsg">Loading…</li>';
   try{
-    const j=await api('/api/fathom/leaderboard?period='+lbPeriod+'&limit=50'); const me=(store.get('name','')||'').toLowerCase();
+    const j=await api(lbPeriod==='daily'?'/api/fathom/daily/leaderboard?limit=50':'/api/fathom/leaderboard?period='+lbPeriod+'&limit=50'); const me=(store.get('name','')||'').toLowerCase();
     $('lbList').innerHTML=j.rows.length?j.rows.map(r=>`<li class="${r.name.toLowerCase()===me?'me':''}"><span class="lr">${r.rank}</span><span class="ln">${esc(r.name)}${r.wizard?' <i title="Verified Wizard account">🧙</i>':''}</span><span class="ld">${M(r.score).toLocaleString()} m</span><span class="ls">${r.score}</span></li>`).join(''):'<li class="lbmsg">No dives yet. Be the first.</li>';
   }catch(e){ $('lbList').innerHTML='<li class="lbmsg">Couldn’t load the leaderboard right now.</li>'; }
 }
@@ -431,10 +431,10 @@ function prepSubmit(){
 async function sendScore(extra){
   if(submitted) return; const btn=[$('subBtn'),$('wizBtn')]; btn.forEach(b=>b.disabled=true); $('subMsg').textContent='Sending…';
   try{
-    const j=await api('/api/fathom/score','POST',{token:diveToken,score:total,tiers:results.map(r=>r.tier||'none'),player:playerId(),...extra});
+    const j=await api(dailyMode?'/api/fathom/daily/score':'/api/fathom/score','POST',{token:diveToken,score:total,tiers:results.map(r=>r.tier||'none'),player:playerId(),...extra});
     submitted=true; if(!j.wizard) store.set('name',j.name);
-    $('subMsg').innerHTML=`<b>${esc(j.name)}</b>${j.wizard?' 🧙':''}: #${j.rank.all} all-time · #${j.rank.week} this week · #${j.rank.day} today <button class="lnk" id="seeLb">See leaderboard</button>`;
-    $('seeLb').onclick=()=>openLb('all');
+    $('subMsg').innerHTML=`<b>${esc(j.name)}</b>${j.wizard?' 🧙':''}: ${dailyMode?`#${j.rank.daily} on today’s Daily Dive`:`#${j.rank.all} all-time · #${j.rank.week} this week · #${j.rank.day} today`} <button class="lnk" id="seeLb">See leaderboard</button>`;
+    $('seeLb').onclick=()=>openLb(dailyMode?'daily':'all');
   }catch(e){ btn.forEach(b=>b.disabled=false); $('subMsg').textContent=e.message==='too fast'?'That dive was too quick to count.':e.message||'Couldn’t submit. Try again.'; }
 }
 $('subBtn').onclick=()=>{ const n=$('subName').value.trim(); if(n.length<2){$('subMsg').textContent='Pick a name (2 to 20 characters).';return;} sendScore({name:n}); };
