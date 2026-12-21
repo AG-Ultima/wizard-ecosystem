@@ -1,0 +1,9 @@
+Fathom answer lists are compiled (names only, re-ordered by fame/popularity) from:
+- dariusk/corpora (CC0) - sports, dogs, cocktails, herbs, fruit/veg, instruments, gods, Fortune 500, US cities
+- zygmuntz/goodbooks-10k - book titles ranked by rating count
+- beefsack/bgg-ranking-historicals - board games ranked by number of raters (BoardGameGeek)
+- fivethirtyeight/data comic-characters (CC BY 4.0) - Marvel/DC characters ranked by appearances
+- PokeAPI/pokeapi (BSD-3) - Pokemon names
+- mledoze/countries (ODbL), samayo/country-json - country names, aliases, capitals
+- datasets/currency-codes, datasets/language-codes (Open Data Commons PDDL)
+- Hand-curated lists by the project (desserts, etc.)

@@ -56,17 +56,21 @@ function buildFromList(id, rng){
   const {noun,items}=ALL[id];
   const kinds=[];
   kinds.push({k:'plain',w:items.length>=40?3:1});
-  const by={}; items.forEach(a=>{const c=a.name[0].toUpperCase(); (by[c]=by[c]||[]).push(a);});
-  const ls=Object.keys(by).filter(c=>by[c].length>=6&&/[A-Z]/.test(c)); if(ls.length) kinds.push({k:'start',w:4,ls,by});
-  const len={}; items.forEach(a=>{const n=letters(a.name);(len[n]=len[n]||[]).push(a);});
+  // constraint prompts judge every alias: an item qualifies if ANY of its names fits, and only the fitting names are accepted
+  const view=(a,pred)=>{const ks=a.keys.filter(k=>k&&letters(k)>0&&pred(k)); return ks.length?{...a,name:ks[0],keys:ks}:null;};
+  const group=(keyOf)=>{const o={}; items.forEach(a=>{const cs=new Set(); a.keys.forEach(k=>{if(k&&letters(k)>0)keyOf(k).forEach(c=>cs.add(c));}); cs.forEach(c=>{const v=view(a,k=>keyOf(k).includes(c)); if(v)(o[c]=o[c]||[]).push(v);});}); return o;};
+  const by=group(k=>{const c=k.trim()[0].toUpperCase(); return /[A-Z]/.test(c)?[c]:[];});
+  const ls=Object.keys(by).filter(c=>by[c].length>=6); if(ls.length) kinds.push({k:'start',w:4,ls,by});
+  const len=group(k=>[String(letters(k))]);
   const ns=Object.keys(len).filter(n=>len[n].length>=6); if(ns.length) kinds.push({k:'len',w:3,ns,len});
-  const end={}; items.forEach(a=>{const c=a.name.slice(-1).toLowerCase(); (end[c]=end[c]||[]).push(a);});
-  const es=Object.keys(end).filter(c=>end[c].length>=7&&/[a-z]/.test(c)); if(es.length) kinds.push({k:'end',w:2,es,end});
-  const has={}; for(const ch of 'abcdefghijklmnopqrstuvwxyz'){const m=items.filter(a=>a.name.toLowerCase().includes(ch)); if(m.length>=8&&m.length<=items.length*.6) has[ch]=m;}
+  const end=group(k=>{const c=k.trim().slice(-1).toLowerCase(); return /[a-z]/.test(c)?[c]:[];});
+  const es=Object.keys(end).filter(c=>end[c].length>=7); if(es.length) kinds.push({k:'end',w:2,es,end});
+  const hasAll=group(k=>[...new Set(k.toLowerCase().replace(/[^a-z]/g,''))]); const has={};
+  for(const ch of 'abcdefghijklmnopqrstuvwxyz'){const m=hasAll[ch]||[]; if(m.length>=8&&m.length<=items.length*.6) has[ch]=m;}
   if(Object.keys(has).length) kinds.push({k:'has',w:4,has});
   const multi=items.filter(a=>/[ -]/.test(a.name)), single=items.filter(a=>!/[ -]/.test(a.name));
   if(multi.length>=8&&single.length>=8) kinds.push({k:'multi',w:2,multi,single});
-  const lo=items.filter(a=>letters(a.name)>=9), sh=items.filter(a=>letters(a.name)<=5);
+  const lo=items.map(a=>view(a,k=>letters(k)>=9)).filter(Boolean), sh=items.map(a=>view(a,k=>letters(k)<=5)).filter(Boolean);
   if(lo.length>=8) kinds.push({k:'long',w:2,lo}); if(sh.length>=8) kinds.push({k:'short',w:2,sh});
   const tot=kinds.reduce((s,k)=>s+k.w,0); let r=rng()*tot, kind=kinds[0];
   for(const k of kinds){ if((r-=k.w)<0){kind=k;break;} }
