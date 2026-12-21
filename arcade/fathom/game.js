@@ -408,18 +408,26 @@ if(API){
 }
 fetch('wikidata-lists.json').then(r=>r.ok?r.json():null).then(j=>{ if(j&&j.lists) addLists(j.lists); }).catch(()=>{});
 document.querySelectorAll('.lbBtn').forEach(b=>{ b.hidden=!API; b.onclick=()=>openLb(); });
-let lbPeriod='all';
+let lbPeriod='all', lbDay='';
+const DAILY_START='2026-12-21';
+function dayOptions(){const o=[],today=dayKey();let t=Date.parse(today+'T00:00:00Z');const s=Date.parse(DAILY_START+'T00:00:00Z');
+  for(let i=0;t>=s;i++,t-=864e5){const k=new Date(t).toISOString().slice(0,10);const lab=i===0?'Today':i===1?'Yesterday':new Date(t).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});o.push(`<option value="${k}">${lab}${i>1?'':' · '+k}</option>`);}
+  return o.join('');}
 function playerId(){let p=store.get('player',null);if(!p){p=Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>b.toString(16).padStart(2,'0')).join('');store.set('player',p);}return p;}
 async function openLb(period){
   lbPeriod=period||lbPeriod; $('lb').hidden=false;
   document.querySelectorAll('#lbTabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===lbPeriod));
+  const ds=$('lbDay'); ds.hidden=lbPeriod!=='daily';
+  if(!ds.dataset.built||ds.dataset.built!==dayKey()){ds.innerHTML=dayOptions();ds.dataset.built=dayKey();lbDay=dayKey();}
+  if(!lbDay) lbDay=dayKey(); ds.value=lbDay;
   $('lbList').innerHTML='<li class="lbmsg">Loading…</li>';
   try{
-    const j=await api(lbPeriod==='daily'?'/api/fathom/daily/leaderboard?limit=50':'/api/fathom/leaderboard?period='+lbPeriod+'&limit=50'); const me=(store.get('name','')||'').toLowerCase();
+    const j=await api(lbPeriod==='daily'?'/api/fathom/daily/leaderboard?limit=50&date='+(lbDay||dayKey()):'/api/fathom/leaderboard?period='+lbPeriod+'&limit=50'); const me=(store.get('name','')||'').toLowerCase();
     $('lbList').innerHTML=j.rows.length?j.rows.map(r=>`<li class="${r.name.toLowerCase()===me?'me':''}"><span class="lr">${r.rank}</span><span class="ln">${esc(r.name)}${r.wizard?' <i title="Verified Wizard account">🧙</i>':''}</span><span class="ld">${M(r.score).toLocaleString()} m</span><span class="ls">${r.score}</span></li>`).join(''):'<li class="lbmsg">No dives yet. Be the first.</li>';
   }catch(e){ $('lbList').innerHTML='<li class="lbmsg">Couldn’t load the leaderboard right now.</li>'; }
 }
 document.querySelectorAll('#lbTabs button').forEach(b=>b.onclick=()=>openLb(b.dataset.p));
+$('lbDay').onchange=e=>{lbDay=e.target.value;openLb('daily');};
 $('lbClose').onclick=()=>{$('lb').hidden=true;}; $('lb').addEventListener('click',e=>{if(e.target===$('lb'))$('lb').hidden=true;});
 addEventListener('keydown',e=>{if(e.key==='Escape')$('lb').hidden=true;});
 let submitted=false;

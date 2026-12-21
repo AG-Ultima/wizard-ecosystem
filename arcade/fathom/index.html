@@ -209,6 +209,7 @@ footer{margin-top:auto;padding-top:40px;color:rgba(160,200,230,.4);font-size:11p
 .cl #streak.on{opacity:1}.cl #streak.pop{animation:sp .5s cubic-bezier(.2,1.6,.3,1)}@keyframes sp{from{transform:translateX(-50%) scale(1.7)}}
 .daily{display:block;margin:14px auto 0;min-width:min(420px,88vw);text-align:left;padding:13px 22px;border-radius:16px;cursor:pointer;color:var(--ink);border:1px solid rgba(255,209,102,.45);background:linear-gradient(135deg,rgba(255,209,102,.16),rgba(255,140,60,.08));backdrop-filter:blur(8px);box-shadow:inset 0 1px 0 rgba(255,236,190,.25),0 8px 30px rgba(0,0,0,.3);transition:transform .15s,border-color .15s}
 .daily:hover{transform:translateY(-2px);border-color:#ffd166}.daily b{display:block;font:800 13px var(--mono);letter-spacing:.22em;color:#ffd166;text-transform:uppercase}.daily span{display:block;font:500 13px var(--font);color:#d3e6f3;margin-top:3px}
+#lbDay{display:block;width:calc(100% - 28px);margin:0 14px 10px;background:rgba(255,255,255,.06);color:var(--ink);border:1px solid var(--line);border-radius:10px;font:600 14px var(--font);padding:9px 10px;cursor:pointer}#lbDay[hidden]{display:none}#lbDay option{background:#0a1a33;color:#e8f3fb}
 </style></head><body>
 <div id="scene"><canvas id="sea"></canvas>
  <div class="cliff L"><div class="strip"></div></div><div class="cliff R"><div class="strip"></div></div>
@@ -274,6 +275,6 @@ footer{margin-top:auto;padding-top:40px;color:rgba(160,200,230,.4);font-size:11p
  </section>
  <footer>Fathom · rare-answer trivia · rankings are Wizard Arcade’s own · matching code adapted from OpenKrillion (MIT)</footer>
 </main>
-<div class="lb" id="lb" hidden><div class="lbp" role="dialog" aria-label="Leaderboard"><div class="lbh"><b>🏆 Leaderboard</b><button id="lbClose" aria-label="Close">✕</button></div><div id="lbTabs"><button data-p="daily">Daily Dive</button><button data-p="day">Today</button><button data-p="week">This week</button><button data-p="all" class="on">All time</button></div><ol id="lbList"></ol></div></div>
+<div class="lb" id="lb" hidden><div class="lbp" role="dialog" aria-label="Leaderboard"><div class="lbh"><b>🏆 Leaderboard</b><button id="lbClose" aria-label="Close">✕</button></div><div id="lbTabs"><button data-p="daily">Daily Dive</button><button data-p="day">Today</button><button data-p="week">This week</button><button data-p="all" class="on">All time</button></div><select id="lbDay" hidden aria-label="Choose a day"></select><ol id="lbList"></ol></div></div>
 <script src="config.js?v=22"></script><script src="data.js?v=22"></script><script src="game.js?v=22"></script>
 </body></html>
