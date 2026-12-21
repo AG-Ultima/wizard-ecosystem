@@ -25,12 +25,12 @@
 #amb{position:absolute;inset:0;overflow:hidden}
 .amb{position:absolute;will-change:transform;animation:drift linear forwards}
 @keyframes drift{from{transform:translateX(var(--x0))}to{transform:translateX(var(--x1))}}
-#hero{position:absolute;left:300px;bottom:13vh;width:clamp(110px,12vw,180px);transition:transform .7s cubic-bezier(.3,1.4,.4,1),bottom .5s;animation:bob 4.5s ease-in-out infinite}
+#hero{position:absolute;left:300px;bottom:13vh;width:clamp(170px,21vw,320px);transition:transform .7s cubic-bezier(.3,1.4,.4,1),bottom .5s;animation:bob 4.5s ease-in-out infinite}
 #hero img{width:100%;display:block;filter:drop-shadow(0 6px 16px rgba(0,0,0,.5))}
 body.rvmode #hero{bottom:7vh}
 #hero{transition:transform .7s cubic-bezier(.3,1.4,.4,1),bottom .5s,opacity .5s}body.homemode #hero{opacity:0}body.rvmode footer,body.playmode footer{display:none}body.endmode #ticker{display:none}body.endmode #hero{opacity:0}
 #hero.diving{transform:translateY(46px) rotate(14deg)}
-.beam{position:absolute;left:78%;top:8%;width:min(46vw,560px);height:130%;background:linear-gradient(90deg,rgba(130,240,255,.34),rgba(130,240,255,.06) 70%,transparent);clip-path:polygon(0 38%,100% 0,100% 100%,0 62%);opacity:.9;filter:blur(1px)}
+.beam{position:absolute;left:81%;top:-12%;width:min(46vw,560px);height:130%;background:linear-gradient(90deg,rgba(130,240,255,.34),rgba(130,240,255,.06) 70%,transparent);clip-path:polygon(0 38%,100% 0,100% 100%,0 62%);opacity:.9;filter:blur(1px)}
 @keyframes bob{50%{translate:0 -10px}}
 /* ---------- chrome ---------- */
 main{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:22px 16px 56px}
@@ -57,7 +57,7 @@ h1{font-weight:800;font-size:clamp(58px,13vw,128px);letter-spacing:.14em;margin:
 .hint2{font:700 12px var(--mono);letter-spacing:.14em;color:var(--mut);margin-top:26px;text-transform:uppercase;line-height:1.9}
 /* ---------- question ---------- */
 .card{background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:30px 30px 26px;backdrop-filter:blur(12px);box-shadow:0 20px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06)}
-.cl{display:flex;justify-content:space-between;font:700 12px var(--mono);letter-spacing:.28em;color:var(--cy)}
+.cl{position:relative;display:flex;justify-content:space-between;font:700 12px var(--mono);letter-spacing:.28em;color:var(--cy)}
 .cl .secs{color:var(--ink);letter-spacing:.06em;font-size:15px}.hurry .secs{color:#ff7b7b}
 #prompt{font-weight:800;font-size:clamp(28px,5.4vw,46px);line-height:1.12;letter-spacing:-.015em;margin:20px 0 24px;min-height:2.3em;text-wrap:balance}
 .track{height:8px;border-radius:9px;background:rgba(150,185,220,.14);overflow:hidden;margin-bottom:20px}
@@ -190,12 +190,29 @@ ol li{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1
 footer{margin-top:auto;padding-top:40px;color:rgba(160,200,230,.4);font-size:11px;text-align:center;max-width:60ch}
 @media(max-width:760px){#hero{display:none}.pill{padding:7px 12px}.pill b{font-size:17px}.seg{width:20px}.segs{padding:12px 12px}.card{padding:22px 18px}#ticker{display:none}.col{margin-top:130px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.cl .secs{position:relative;width:46px;height:46px;display:grid;place-items:center;font-size:17px;letter-spacing:0}
+.ring{position:absolute;inset:0;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:3.5}.rb{stroke:rgba(150,185,220,.18)}
+.rf{stroke:var(--cy);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:0;filter:drop-shadow(0 0 4px rgba(77,227,255,.8));transition:stroke-dashoffset .1s linear}
+.hurry .rf{stroke:#ff6b6b;filter:drop-shadow(0 0 5px rgba(255,90,90,.9))}.hurry .secs b{animation:tk 1s ease-in-out infinite}@keyframes tk{50%{transform:scale(1.25)}}
+.card{background:linear-gradient(180deg,rgba(40,80,125,.42),rgba(8,24,48,.66) 38%);box-shadow:inset 0 1px 0 rgba(190,235,255,.35),0 24px 70px rgba(0,0,0,.45),0 0 60px rgba(77,227,255,.08)}
+#prompt{animation:pin .45s cubic-bezier(.2,1.2,.3,1)}@keyframes pin{from{opacity:0;transform:translateY(10px) scale(.98)}}
+#gauge{background:linear-gradient(270deg,rgba(2,10,24,.55),transparent)}
+.track{height:5px}
+
+#zb{position:fixed;left:50%;top:74px;transform:translate(-50%,-10px);text-align:center;white-space:nowrap;pointer-events:none;opacity:0;z-index:30;text-shadow:0 4px 30px rgba(0,0,0,.7)}
+#zb small{display:block;font:700 11px var(--mono);letter-spacing:.5em;color:var(--cy)}
+#zb b{display:block;font:800 clamp(26px,4vw,44px)/1.1 var(--font);color:#fff;letter-spacing:-.01em}
+#zb i{display:block;font:600 13px var(--font);color:#cfe9f7;margin-top:2px}
+#zb.go{animation:zb 3.2s ease both}@keyframes zb{0%{opacity:0;transform:translate(-50%,-10px);letter-spacing:.3em}15%,70%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,8px)}}
+.cl #streak{position:absolute;left:50%;top:30px;transform:translateX(-50%);font:800 11px var(--mono);letter-spacing:.22em;color:#ffd166;opacity:0;transition:opacity .3s;text-shadow:0 0 14px rgba(255,209,102,.7);white-space:nowrap}
+.cl #streak.on{opacity:1}.cl #streak.pop{animation:sp .5s cubic-bezier(.2,1.6,.3,1)}@keyframes sp{from{transform:translateX(-50%) scale(1.7)}}
 </style></head><body>
 <div id="scene"><canvas id="sea"></canvas>
  <div class="cliff L"><div class="strip"></div></div><div class="cliff R"><div class="strip"></div></div>
  <div id="shade"></div><div id="amb"></div>
  <div id="hero"><div class="beam"></div><img src="art/krill.svg" alt=""></div>
- <div id="vig"></div></div>
+ <div id="vig"></div></div><div id="zb"><small>ENTERING</small><b></b><i></i></div>
 
 <div class="hud">
  <a class="pill" href="/arcade/">← Arcade</a>
@@ -221,7 +238,7 @@ footer{margin-top:auto;padding-top:40px;color:rgba(160,200,230,.4);font-size:11p
 
  <section id="play" class="col" hidden>
   <div class="card paused" id="card">
-   <div class="cl"><span>CLUE <b id="rno"></b></span><span class="secs"><b id="secs">25</b> s</span></div>
+   <div class="cl"><span>CLUE <b id="rno"></b></span><span id="streak"></span><span class="secs"><svg class="ring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" class="rb" pathLength="100"/><circle cx="22" cy="22" r="18" class="rf" id="ringf" pathLength="100"/></svg><b id="secs">25</b></span></div>
    <div id="prompt"></div>
    <div class="track"><div id="bar"></div></div>
    <form id="form" autocomplete="off"><input id="answer" placeholder="Type an answer…" enterkeyhint="go" autocapitalize="off" autocorrect="off" spellcheck="false"><button id="go" type="submit">DIVE</button></form>

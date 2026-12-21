@@ -86,7 +86,9 @@ function buildHand(i){
 }
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const store = {get(k,d){try{const v=localStorage.getItem('fathom.'+k);return v?JSON.parse(v):d;}catch{return d;}},set(k,v){try{localStorage.setItem('fathom.'+k,JSON.stringify(v));}catch{}}};
-function newDive(){
+let streak=0;
+function setStreak(){const s=$('streak');if(streak>=2){s.textContent='STREAK ×'+streak;s.classList.add('on');s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop');}else s.classList.remove('on');}
+function newDive(){ streak=0; lastBiome="reef";
   const seen=new Set(store.get('seen',[])); const rng=Math.random;
   const out=[], used=new Set(), usedLists=new Set();
   let guard=0;
@@ -193,6 +195,8 @@ function spawnAmbient(){
   img.style.cssText=`top:${y}px;left:0;width:${w}px;opacity:${op};--x0:${dir>0?-w-40:W+40}px;--x1:${dir>0?W+40:-w-40}px;animation-duration:${dur}s;${flip?'scale:-1 1;':''}filter:${big?'none':'drop-shadow(0 0 14px rgba(120,220,255,.45))'}`;
   img.onload=()=>ambBox.appendChild(img); img.addEventListener('animationend',()=>img.remove());
 }
+let lastBiome='reef';
+function zoneBanner(m){const b=biomeAt(m);if(b.id===lastBiome)return;const up=BIOMES.findIndex(x=>x.id===b.id)>BIOMES.findIndex(x=>x.id===lastBiome);lastBiome=b.id;if(!up||!document.body.classList.contains('playmode')&&!document.body.classList.contains('rvmode'))return;const z=$('zb');z.querySelector('b').textContent=b.name;z.querySelector('i').textContent=zoneText(m).split(' · ')[1]||'';z.classList.remove('go');void z.offsetWidth;z.classList.add('go');try{sfx.tick&&0}catch(e){}}
 const zoneText=m=>m>=10900?'Challenger Deep. Nothing is deeper':biomeAt(m).name+' · '+(m<150?'sunlight ripples overhead':m<600?'the water is still bright':m<2000?'daylight fades, the first lanterns appear':m<4500?'everything here makes its own light':m<7500?'cold, quiet, enormous':'trenches, and almost no one');
 let last=performance.now(), lastTick='';
 function frame(now){
@@ -224,7 +228,7 @@ function frame(now){
   shade.style.opacity=(f*.4).toFixed(3);
   if(now>nextAmb){spawnAmbient();nextAmb=now+5000+Math.random()*6000;}
   if(amb) amb.lp.frequency.setTargetAtTime(950-760*f,ac.currentTime,.6);
-  const m=M(depthShown), tt=`${m.toLocaleString()} m · ${zoneText(m)}`; if(tt!==lastTick){$('ticker').textContent=tt;lastTick=tt;}
+  const m=M(depthShown); zoneBanner(m); const tt=`${m.toLocaleString()} m · ${zoneText(m)}`; if(tt!==lastTick){$('ticker').textContent=tt;lastTick=tt;}
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -254,14 +258,14 @@ function nextRound(){
   locked=false; timerOn=false; missCount=0; const p=dive[round];
   show('play'); $('rno').textContent=`${round+1} / ${ROUNDS}`; $('prompt').textContent=p.text; $('hint').textContent='';
   const inp=$('answer'); inp.value=''; inp.disabled=false; $('go').disabled=false; inp.focus({preventScroll:true});
-  $('card').classList.add('paused'); $('bar').style.transform='scaleX(1)'; $('secs').textContent=Math.round(ROUND_MS/1000);
+  setStreak(); $('card').classList.add('paused'); $('bar').style.transform='scaleX(1)'; $('ringf').style.strokeDashoffset=0; $('secs').textContent=Math.round(ROUND_MS/1000);
   clearInterval(timer); clearTimeout(previewT); previewT=setTimeout(beginTimer,2000); paintSegs(); setDepthHud();
 }
 function beginTimer(){ if(timerOn||locked) return; timerOn=true; $('card').classList.remove('paused'); deadline=performance.now()+ROUND_MS; clearInterval(timer); timer=setInterval(tick,100); tick(); }
 function tick(){
   const left=Math.max(0,deadline-performance.now());
-  $('bar').style.transform=`scaleX(${left/ROUND_MS})`; $('secs').textContent=Math.ceil(left/1000);
-  document.body.classList.toggle('hurry',left<5000&&!locked);
+  $('bar').style.transform=`scaleX(${left/ROUND_MS})`; $('ringf').style.strokeDashoffset=100*(1-left/ROUND_MS); $('secs').textContent=Math.ceil(left/1000);
+  document.body.classList.toggle('hurry',left<8000&&!locked);
   if(left<=3000&&left>0&&Math.floor(left/100)%10===0) sfx.tick();
   if(left<=0&&!locked) settle(null);
 }
@@ -290,7 +294,7 @@ function settle(m,skipped){
   if(m){ t=TIERS[m.a.tier]; r={prompt:p.text,answer:m.a.name,tier:m.a.tier,score:t.score,best:p.answers[p.answers.length-1].name};
     total+=t.score; sfx.tier(m.a.tier); pulse=m.a.tier==='gem'?1.4:m.a.tier==='deepcut'?1:.7; pulseColor=t.color;
   } else { r={prompt:p.text,answer:'',tier:null,score:0,best:''}; sfx.bad(); }
-  results.push(r);
+  results.push(r); streak=m?streak+1:0;
   const key=m?m.a.tier:'none', fk=skipped?'skip':key, col=t?t.color:'#8fa6bd', idx=m?TIER_ORDER.indexOf(key):-1;
   const bandNew=bandFor(total)[1]!==bandFor(before)[1]?bandFor(total):null, bottom=total>=MAXPTS;
   const rare=p.answers.slice(-3).reverse(), flav=FLAV[fk][Math.floor(Math.random()*FLAV[fk].length)];
