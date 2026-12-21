@@ -207,6 +207,8 @@ footer{margin-top:auto;padding-top:40px;color:rgba(160,200,230,.4);font-size:11p
 #zb.go{animation:zb 3.2s ease both}@keyframes zb{0%{opacity:0;transform:translate(-50%,-10px);letter-spacing:.3em}15%,70%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,8px)}}
 .cl #streak{position:absolute;left:50%;top:30px;transform:translateX(-50%);font:800 11px var(--mono);letter-spacing:.22em;color:#ffd166;opacity:0;transition:opacity .3s;text-shadow:0 0 14px rgba(255,209,102,.7);white-space:nowrap}
 .cl #streak.on{opacity:1}.cl #streak.pop{animation:sp .5s cubic-bezier(.2,1.6,.3,1)}@keyframes sp{from{transform:translateX(-50%) scale(1.7)}}
+.daily{display:block;margin:14px auto 0;min-width:min(420px,88vw);text-align:left;padding:13px 22px;border-radius:16px;cursor:pointer;color:var(--ink);border:1px solid rgba(255,209,102,.45);background:linear-gradient(135deg,rgba(255,209,102,.16),rgba(255,140,60,.08));backdrop-filter:blur(8px);box-shadow:inset 0 1px 0 rgba(255,236,190,.25),0 8px 30px rgba(0,0,0,.3);transition:transform .15s,border-color .15s}
+.daily:hover{transform:translateY(-2px);border-color:#ffd166}.daily b{display:block;font:800 13px var(--mono);letter-spacing:.22em;color:#ffd166;text-transform:uppercase}.daily span{display:block;font:500 13px var(--font);color:#d3e6f3;margin-top:3px}
 </style></head><body>
 <div id="scene"><canvas id="sea"></canvas>
  <div class="cliff L"><div class="strip"></div></div><div class="cliff R"><div class="strip"></div></div>
@@ -230,6 +232,7 @@ footer{margin-top:auto;padding-top:40px;color:rgba(160,200,230,.4);font-size:11p
   <h1>FATHOM</h1>
   <p class="tag">Name it. The <b>rarer</b> your answer, the <b>deeper</b> you sink.</p>
   <button class="cta" id="startBtn">Begin Descent</button>
+  <button class="daily" id="dailyBtn"></button>
   <div class="homeSub"><button class="ghost lbBtn" hidden>🏆 Leaderboard</button></div>
   <div class="legend"><div class="lh">WHAT YOUR ANSWER IS WORTH</div><div class="lg5"><div class="lg" style="--c:#8fa3c4"><img src="tiers/plankton.svg" alt="" loading="lazy"><b>Plankton</b><span>+10</span></div><div class="lg" style="--c:#4de3ff"><img src="tiers/schooler.svg" alt="" loading="lazy"><b>Schooler</b><span>+30</span></div><div class="lg" style="--c:#ff6b6b"><img src="tiers/rare.svg" alt="" loading="lazy"><b>Rare</b><span>+60</span></div><div class="lg" style="--c:#a98bff"><img src="tiers/deepcut.svg" alt="" loading="lazy"><b>Deep Cut</b><span>+85</span></div><div class="lg" style="--c:#ffd166"><img src="tiers/gem.svg" alt="" loading="lazy"><b>Trench Gem</b><span>+100</span></div></div></div>
   <div class="zones"><div class="lh">THE DESCENT · 10,935 M TO THE BOTTOM</div><div class="zb"><i style="background:#2fb5b0"></i><i style="background:#2a9a6c"></i><i style="background:#4a4ad0"></i><i style="background:#7a66b0"></i><i style="background:#c04a3a"></i></div><div class="zl"><div><b>Sunlit reef</b>0 m</div><div><b>Kelp forest</b>600 m</div><div><b>Midnight</b>2 km</div><div><b>Abyss</b>4.5 km</div><div><b>Hadal trench</b>7.5 km</div></div></div>

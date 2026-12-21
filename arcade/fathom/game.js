@@ -92,8 +92,11 @@ function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1
 const store = {get(k,d){try{const v=localStorage.getItem('fathom.'+k);return v?JSON.parse(v):d;}catch{return d;}},set(k,v){try{localStorage.setItem('fathom.'+k,JSON.stringify(v));}catch{}}};
 let streak=0;
 function setStreak(){const s=$('streak');if(streak>=2){s.textContent='STREAK ×'+streak;s.classList.add('on');s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop');}else s.classList.remove('on');}
-function newDive(){ streak=0; lastBiome="reef";
-  const seen=new Set(store.get('seen',[])); const rng=Math.random;
+let dailyMode=false;
+const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const daySeed=()=>{let h=2166136261;for(const c of 'fathom'+dayKey()){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;};
+function newDive(daily){ streak=0; lastBiome="reef";
+  const seen=new Set(daily?[]:store.get('seen',[])); const rng=daily?mulberry(daySeed()):Math.random;
   const out=[], used=new Set(), usedLists=new Set();
   let guard=0;
   while(out.length<ROUNDS && guard++<400){
@@ -109,7 +112,7 @@ function newDive(){ streak=0; lastBiome="reef";
     used.add(p.id); if(!hand) usedLists.add(ALL[p.id.split('-')[0]].noun); out.push(p);
   }
   // easiest-first ordering so the dive deepens
-  const seenNow=[...seen,...out.map(p=>p.id)].slice(-250); store.set('seen',seenNow);
+  if(!daily){const seenNow=[...seen,...out.map(p=>p.id)].slice(-250); store.set('seen',seenNow);}
   return out;
 }
 
@@ -245,15 +248,17 @@ const segEls=[...document.querySelectorAll('#segs .seg')];
 function paintSegs(){segEls.forEach((s,i)=>{
   if(i<results.length){const t=results[i].tier;s.className='seg done';s.style.background=t?TIERS[t].color:'rgba(150,175,205,.5)';s.style.boxShadow=t?`0 0 10px ${TIERS[t].color}99`:'none';}
   else{s.className='seg'+(i===round&&dive.length&&$('end').hidden&&$('home').hidden?' cur':'');s.style.background='';s.style.boxShadow='';}});}
-function renderHome(){
+function dailyLabel(){const D=store.get('daily',null),t=dayKey();const s=$('dailyBtn');
+  s.innerHTML=D&&D.date===t?`<b>Daily Dive</b><span>Done today · ${D.score} pts${D.streak>1?' · '+D.streak+'-day streak':''} · tap to retry</span>`:`<b>Daily Dive</b><span>Same seven clues for everyone · ${new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'})}${D&&D.streak?' · streak '+D.streak:''}</span>`;}
+function renderHome(){ dailyLabel();
   const st=store.get('stats',{dives:0,best:0,total:0});
   $('stats').innerHTML=st.dives?`${st.dives} dive${st.dives>1?'s':''} · deepest ${M(st.best).toLocaleString()} m · ${biomeAt(M(st.best)).name}`:'Seven clues · 25 seconds each<br>Every dive asks new questions';
   depthTarget=0; dive=[]; results=[]; round=0; paintSegs(); setDepthHud(); show('home');
 }
 let diveToken=null;
-function start(){
-  dive=newDive(); round=0; results=[]; total=0; depthTarget=0; sfx.start(); startAmbient();
-  diveToken=null; if(API) api('/api/fathom/dive/start','POST').then(j=>{diveToken=j.token;}).catch(()=>{});
+function start(daily){
+  dailyMode=daily===true; dive=newDive(dailyMode); round=0; results=[]; total=0; depthTarget=0; sfx.start(); startAmbient();
+  diveToken=null; if(API&&!dailyMode) api('/api/fathom/dive/start','POST').then(j=>{diveToken=j.token;}).catch(()=>{});
   show('play'); nextRound();
 }
 function setDepthHud(){ $('depth').textContent=total?`−${M(total).toLocaleString()} m`:'0 m'; $('ptsv').textContent=total; }
@@ -334,7 +339,10 @@ function finish(){
   st.dives++; st.total+=total; st.best=Math.max(st.best,total); store.set('stats',st);
   const zone=biomeAt(mt).name, pct=Math.min(100,mt/CHALLENGER*100), eh=$('eh'); eh.style.setProperty('--tc',tcol);
   $('e-med').innerHTML=`<div class="rv-stage" style="--tc:${tcol}"><div class="rv-rays"></div><div class="rv-ring"><div class="rv-in"><img class="rv-art" src="tiers/${bt}.svg" alt=""></div></div></div><span class="rv-ribbon" style="--tc:${tcol}">◆ ${b[1]} ◆</span>`;
-  $('e-pb').hidden=!isPB; $('e-band').textContent=''; $('e-text').textContent=b[2]; $('e-depth').textContent=`${mt.toLocaleString()} m · ${zone}`;
+  $('e-pb').hidden=!isPB; let dl='';if(dailyMode){const D=store.get('daily',{date:'',score:0,streak:0,last:''});const today=dayKey(),y=new Date();y.setDate(y.getDate()-1);
+    if(D.date!==today){D.streak=(D.last===dayKey(y))?D.streak+1:1;D.last=today;D.date=today;D.score=total;}else D.score=Math.max(D.score,total);store.set('daily',D);
+    dl='DAILY DIVE · '+today+(D.streak>1?' · '+D.streak+'-DAY STREAK':'');}
+  $('e-band').textContent=dl; $('e-text').textContent=b[2]; $('e-depth').textContent=`${mt.toLocaleString()} m · ${zone}`;
   countTo($('e-score'),0,total,1300,n=>String(n));
   // vertical gauge (desktop) + horizontal bar (phone)
   const segs=BIOMES.map((x,i)=>{const lo=x.from/CHALLENGER*100, hi=(BIOMES[i+1]?BIOMES[i+1].from:CHALLENGER)/CHALLENGER*100; return {x,lo,hi};});
@@ -378,9 +386,9 @@ async function makeCard(){
   x.fillStyle='#6f8aa4';x.font='700 24px FathomMono, monospace';x.fillText('wizardecosystem.dev/arcade/fathom',W/2,1300);
   return new Promise(res=>c.toBlob(res,'image/png'));
 }
-function shareText(){return `Fathom 🦐 ${total}/700 · ${M(total).toLocaleString()} m\n${results.map(r=>r.tier?TIERS[r.tier].emoji:'⬛').join('')}`;}
+function shareText(){return `Fathom ${dailyMode?'Daily '+dayKey()+' ':''}🦐 ${total}/700 · ${M(total).toLocaleString()} m\n${results.map(r=>r.tier?TIERS[r.tier].emoji:'⬛').join('')}`;}
 $('go').addEventListener('click',submit); $('form').addEventListener('submit',submit);
-$('startBtn').onclick=start; $('again').onclick=start; $('homeBtn').onclick=renderHome;
+$('startBtn').onclick=()=>start(); $('dailyBtn').onclick=()=>start(true); $('again').onclick=()=>start(); $('homeBtn').onclick=renderHome;
 $('share').onclick=async()=>{const t=shareText()+'\nwizardecosystem.dev/arcade/fathom';
   try{const blob=await makeCard(), file=new File([blob],'fathom-dive.png',{type:'image/png'});
     if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:t});return;}catch(e){if(e.name==='AbortError')return;}}}catch{}
