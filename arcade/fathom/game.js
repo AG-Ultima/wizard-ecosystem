@@ -341,8 +341,8 @@ function finish(){
   $('e-med').innerHTML=`<div class="rv-stage" style="--tc:${tcol}"><div class="rv-rays"></div><div class="rv-ring"><div class="rv-in"><img class="rv-art" src="tiers/${bt}.svg" alt=""></div></div></div><span class="rv-ribbon" style="--tc:${tcol}">◆ ${b[1]} ◆</span>`;
   $('e-pb').hidden=!isPB; let dl='';if(dailyMode){const D=store.get('daily',{date:'',score:0,streak:0,last:''});const today=dayKey(),y=new Date(Date.now()-864e5);
     if(D.date!==today){D.streak=(D.last===dayKey(y))?D.streak+1:1;D.last=today;D.date=today;D.score=total;}else D.score=Math.max(D.score,total);store.set('daily',D);
-    dl='DAILY DIVE · '+today+(D.streak>1?' · '+D.streak+'-DAY STREAK':'');}
-  $('e-band').textContent=dl; $('e-text').textContent=b[2]; $('e-depth').textContent=`${mt.toLocaleString()} m · ${zone}`;
+    dl='DAILY DIVE · '+today+(D.streak>1?' · '+D.streak+'\u2011DAY STREAK':'');}
+  $('e-band').textContent=dl; $('e-band').classList.toggle('daily',!!dl); $('e-text').textContent=b[2]; $('e-depth').textContent=`${mt.toLocaleString()} m · ${zone}`;
   countTo($('e-score'),0,total,1300,n=>String(n));
   // vertical gauge (desktop) + horizontal bar (phone)
   const segs=BIOMES.map((x,i)=>{const lo=x.from/CHALLENGER*100, hi=(BIOMES[i+1]?BIOMES[i+1].from:CHALLENGER)/CHALLENGER*100; return {x,lo,hi};});
@@ -441,7 +441,7 @@ async function sendScore(extra){
   try{
     const j=await api(dailyMode?'/api/fathom/daily/score':'/api/fathom/score','POST',{token:diveToken,score:total,tiers:results.map(r=>r.tier||'none'),player:playerId(),...extra});
     submitted=true; if(!j.wizard) store.set('name',j.name);
-    $('subMsg').innerHTML=`<b>${esc(j.name)}</b>${j.wizard?' 🧙':''}: ${dailyMode?`#${j.rank.daily} on today’s Daily Dive`:`#${j.rank.all} all-time · #${j.rank.week} this week · #${j.rank.day} today`} <button class="lnk" id="seeLb">See leaderboard</button>`;
+    $('subMsg').innerHTML=`<b>${esc(j.name)}</b>${j.wizard?' 🧙':''}: ${dailyMode?(j.counted===false?`Already ranked today with ${j.best}. Replays don’t count, #${j.rank.daily}`:`#${j.rank.daily} on today’s Daily Dive`):`#${j.rank.all} all-time · #${j.rank.week} this week · #${j.rank.day} today`} <button class="lnk" id="seeLb">See leaderboard</button>`;
     $('seeLb').onclick=()=>openLb(dailyMode?'daily':'all');
   }catch(e){ btn.forEach(b=>b.disabled=false); $('subMsg').textContent=e.message==='too fast'?'That dive was too quick to count.':e.message||'Couldn’t submit. Try again.'; }
 }
