@@ -210,12 +210,20 @@ footer{margin-top:auto;padding-top:40px;color:rgba(160,200,230,.4);font-size:11p
 .daily{display:block;margin:14px auto 0;min-width:min(420px,88vw);text-align:left;padding:13px 22px;border-radius:16px;cursor:pointer;color:var(--ink);border:1px solid rgba(255,209,102,.45);background:linear-gradient(135deg,rgba(255,209,102,.16),rgba(255,140,60,.08));backdrop-filter:blur(8px);box-shadow:inset 0 1px 0 rgba(255,236,190,.25),0 8px 30px rgba(0,0,0,.3);transition:transform .15s,border-color .15s}
 .daily:hover{transform:translateY(-2px);border-color:#ffd166}.daily b{display:block;font:800 13px var(--mono);letter-spacing:.22em;color:#ffd166;text-transform:uppercase}.daily span{display:block;font:500 13px var(--font);color:#d3e6f3;margin-top:3px}
 #lbDay{display:block;width:calc(100% - 28px);margin:0 14px 10px;background:rgba(255,255,255,.06);color:var(--ink);border:1px solid var(--line);border-radius:10px;font:600 14px var(--font);padding:9px 10px;cursor:pointer}#lbDay[hidden]{display:none}#lbDay option{background:#0a1a33;color:#e8f3fb}
+.band.daily{font-size:clamp(13px,2.4vw,19px);letter-spacing:.14em;text-wrap:balance}
+#hk{position:fixed;left:0;top:72px;width:clamp(90px,10vw,150px);z-index:3;pointer-events:none;display:none;opacity:.92;animation:hkx 34s ease-in-out infinite}
+#hk img{width:100%;display:block;animation:hky 5s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(150,240,255,.35))}
+body.homemode #hk{display:block}
+@keyframes hkx{0%{transform:translateX(-20vw) scaleX(1)}49%{transform:translateX(105vw) scaleX(1)}50%{transform:translateX(105vw) scaleX(-1)}99%{transform:translateX(-20vw) scaleX(-1)}100%{transform:translateX(-20vw) scaleX(1)}}
+@keyframes hky{0%,100%{transform:translateY(-8px) rotate(-2deg)}50%{transform:translateY(10px) rotate(2deg)}}
+@media (max-width:760px){#hk{top:92px;width:80px}}
+@media (prefers-reduced-motion:reduce){#hk{animation:none;left:8vw}#hk img{animation:none}}
 </style></head><body>
 <div id="scene"><canvas id="sea"></canvas>
  <div class="cliff L"><div class="strip"></div></div><div class="cliff R"><div class="strip"></div></div>
  <div id="shade"></div><div id="amb"></div>
  <div id="hero"><div class="beam"></div><img src="art/krill.svg" alt=""></div>
- <div id="vig"></div></div><div id="zb"><small>ENTERING</small><b></b><i></i></div>
+ <div id="vig"></div></div><div id="hk"><img src="art/krill.svg" alt=""></div><div id="zb"><small>ENTERING</small><b></b><i></i></div>
 
 <div class="hud">
  <a class="pill" href="/arcade/">← Arcade</a>
