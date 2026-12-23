@@ -90,7 +90,9 @@ button,input{font:inherit;color:inherit}
 .info{position:absolute;right:8px;top:8px;z-index:2;display:grid;place-items:center;width:30px;height:30px;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:rgba(8,6,18,.7);backdrop-filter:blur(6px);font:600 14px var(--display);font-style:italic;cursor:pointer;opacity:0;transition:opacity .2s,border-color .2s}
 .tile:hover .info,.info:focus-visible{opacity:1}
 .info:hover{border-color:var(--gold-light);color:var(--gold-light)}
-@media (hover:none){.info{opacity:.85}}
+.fav{position:absolute;left:8px;top:8px;z-index:2;display:grid;place-items:center;width:30px;height:30px;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:rgba(8,6,18,.7);backdrop-filter:blur(6px);color:#d4d0e8;font-size:15px;line-height:1;cursor:pointer;opacity:0;transition:opacity .2s,color .2s,border-color .2s,transform .15s}
+.tile:hover .fav,.fav:focus-visible,.fav[aria-pressed=true]{opacity:1}.fav:hover{transform:scale(1.12);border-color:var(--gold-light)}.fav[aria-pressed=true]{color:#ff6b8a;border-color:rgba(255,107,138,.6)}
+@media (hover:none){.info,.fav{opacity:.85}}
 
 .empty{padding:70px 0;text-align:center}
 .empty h2{display:block;font:600 30px var(--display);margin-bottom:8px}
@@ -313,9 +315,12 @@ let cat = 'all', query = '';
 const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const whoLine = g => g.own ? 'By Arnav' : `Open source · ${g.license}`;
 
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let favs=ls.get('arc_fav',[]), recent=ls.get('arc_recent',[]);
 function tile(g){
   return `<article class="tile"><a href="${g.href}" aria-label="Play ${esc(g.title)}"><div class="cover">${art(g.slug)}<span class="play" aria-hidden="true">▶</span></div>
     <div class="meta"><h3>${esc(g.title)}</h3></div><div class="who${g.own?' own':''}">${whoLine(g)}</div></a>
+    <button class="fav" data-slug="${g.slug}" aria-pressed="${favs.includes(g.slug)}" aria-label="Favorite ${esc(g.title)}" title="Favorite">${favs.includes(g.slug)?'♥':'♡'}</button>
     <button class="info" data-slug="${g.slug}" aria-label="About ${esc(g.title)}" title="About this game">i</button></article>`;
 }
 function matches(g){
@@ -334,6 +339,10 @@ function render(){
     html += `<section class="feature" aria-label="Pick of the day"><div class="art">${art(f.slug)}</div><div class="txt">
       <span class="tagline">Pick of the day</span><h1>${esc(f.title)}</h1><p>${esc(f.blurb)}</p>
       <a class="cta" href="${f.href}">Play now</a><span class="tagline">${whoLine(f)}</span></div></section>`;
+    const bySlug=s=>GAMES.find(g=>g.slug===s);
+    const rc=recent.map(bySlug).filter(Boolean).slice(0,6), fv=favs.map(bySlug).filter(Boolean);
+    if(rc.length) html += `<section class="sec"><h2>Continue playing <small>pick up where you left off</small></h2><div class="grid">${rc.map(tile).join('')}</div></section>`;
+    if(fv.length) html += `<section class="sec"><h2>Your favorites <small>${fv.length} saved on this device</small></h2><div class="grid">${fv.map(tile).join('')}</div></section>`;
     const own = list.filter(g=>g.own), oss = list.filter(g=>!g.own);
     html += `<section class="sec"><h2>Made by Arnav <small>${own.length} original games</small></h2><div class="grid">${own.map(tile).join('')}</div></section>`;
     html += `<section class="sec"><h2>Open-source favorites <small>${oss.length} games, each credited</small></h2><div class="grid">${oss.map(tile).join('')}</div></section>`;
@@ -354,6 +363,10 @@ $('#cats').addEventListener('click',e=>{const b=e.target.closest('.cat');if(!b)r
 q.addEventListener('input',()=>{query=q.value.trim().toLowerCase();render()});
 addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==q&&!e.metaKey&&!e.ctrlKey){e.preventDefault();q.focus()}else if(e.key==='Escape'&&document.activeElement===q){q.blur()}});
 
+main.addEventListener('click',e=>{
+  const f=e.target.closest('.fav'); if(f){const s=f.dataset.slug; favs=favs.includes(s)?favs.filter(x=>x!==s):[s,...favs]; ls.set('arc_fav',favs); const y=scrollY; render(); scrollTo(0,y); return;}
+  const a=e.target.closest('.tile > a'); if(a){const s=GAMES.find(g=>a.getAttribute('href')===g.href); if(s){recent=[s.slug,...recent.filter(x=>x!==s.slug)].slice(0,8); ls.set('arc_recent',recent);}}
+});
 /* about dialog */
 const dlg=$('#dlg');
 main.addEventListener('click',e=>{

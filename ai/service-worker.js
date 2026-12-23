@@ -1,6 +1,6 @@
 // Wizard.AI service worker: network first, cached copy only when offline.
-const CACHE = 'wizard-ai-v18';
-const SHELL = ['./', 'index.html', 'style.css', 'script.js', 'manifest.json'];
+const CACHE = 'wizard-ai-v19';
+const SHELL = ['./', 'index.html', 'style.css', 'script.js', 'manifest.json', 'fonts/fonts.css'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

@@ -837,7 +837,7 @@ function messageHTML(m, i, isLast) {
     return '<article class="msg assistant' + (isLast ? ' last' : '') + '" data-i="' + i + '" aria-label="Wizard.AI replied">' +
         '<div class="ava" aria-hidden="true">' + esc(p ? p.emoji : mode.emoji) + '</div>' +
         '<div class="body"><div class="meta"><span class="who">' + esc(p ? p.name : 'Wizard.AI') + '</span><span class="mtag">' + esc(mode.name) + '</span>' + (m.model ? '<span class="mtag mmodel" title="Model that wrote this">' + esc(String(m.model).slice(0, 30)) + '</span>' : '') + '<time>' + esc(fmtDay(t)) + '</time></div>' +
-        imgCard(m.image, m.prompt) +
+        reasonHTML(m.thoughts) + imgCard(m.image, m.prompt) +
         (m.text ? '<div class="content md">' + md(m.text) + '</div>' : '') +
         toolChips(m.tools) + memChips(m.memory, i) +
         (m.truncated && isLast ? '<div class="cont-row"><span>This reply hit the length limit.</span><button type="button" class="btn ghost sm" data-act="continue"><i data-icon="play"></i>Continue generating</button></div>' : '') +
@@ -850,6 +850,7 @@ function pendingHTML() {
         '<div class="ava" aria-hidden="true">' + esc(p ? p.emoji : mode.emoji) + '</div>' +
         '<div class="body"><div class="meta"><span class="who">' + esc(p ? p.name : 'Wizard.AI') + '</span><span class="mtag">' + esc(mode.name) + '</span></div>' +
         '<div class="thinking" id="think"><span class="dots"><i></i><i></i><i></i></span><span id="think-label">Thinking…</span></div>' +
+        '<div class="reason open" id="reason" hidden><button type="button" class="reason-head" data-act="reason" aria-expanded="true"><i data-icon="sparkles"></i><span id="reason-title">Thinking…</span><i class="chev" data-icon="chevron-down"></i></button><div class="reason-body md" id="reason-body"></div></div>' +
         '<div class="content md" id="pending-content" hidden></div></div></article>';
 }
 
@@ -1090,6 +1091,31 @@ function twFinish() { // resolves when everything is revealed
 function twSkip() { TW.shown = TW.full.length; twPaint(); if (TW.netDone && TW.resolve) { const r = TW.resolve; TW.resolve = null; r(); } }
 
 function setThink(text) { const l = $('think-label'); if (l) l.textContent = text; }
+// --- reasoning notes: the model's own thought summaries, shown live and kept collapsed afterwards
+const TH = { text: '', t0: 0 };
+function thReset() { TH.text = ''; TH.t0 = Date.now(); }
+function thAdd(chunk) {
+    TH.text += chunk;
+    const box = $('reason'), body = $('reason-body'); if (!box || !body) return;
+    box.hidden = false;
+    const t = $('think'); if (t) t.hidden = true;
+    body.innerHTML = md(TH.text);
+    body.scrollTop = body.scrollHeight;
+    scrollToBottom(false);
+}
+function thFinish() {            // first answer token (or image) arrived
+    const t = $('think'); if (t) t.remove();
+    const box = $('reason'); if (!box) return;
+    if (!TH.text.trim()) { box.remove(); return; }
+    const secs = Math.max(1, Math.round((Date.now() - TH.t0) / 1000));
+    $('reason-title').textContent = 'Thought for ' + secs + 's';
+    box.classList.remove('open'); box.classList.add('done');
+    box.querySelector('.reason-head').setAttribute('aria-expanded', 'false');
+}
+function reasonHTML(text) {
+    if (!text) return '';
+    return '<div class="reason done"><button type="button" class="reason-head" data-act="reason" aria-expanded="false"><i data-icon="sparkles"></i><span>Thought process</span><i class="chev" data-icon="chevron-down"></i></button><div class="reason-body md">' + md(text) + '</div></div>';
+}
 function setBusy(b) {
     S.busy = b;
     if (b) CV.dismissed = false;
@@ -1175,6 +1201,7 @@ async function send(text, opt) {
 
     const ctl = S.ctl = new AbortController();
     let done = null, errorText = null, images = [], tools = [], gotAny = false;
+    thReset();
     progress(true);
     try {
         const res = await fetch(API + '/api/compound/stream', {
@@ -1190,6 +1217,7 @@ async function send(text, opt) {
         } else {
             const handle = ev => {
                 gotAny = true;
+                if (typeof ev.thought === 'string') thAdd(ev.thought);
                 if (typeof ev.thinking === 'string') {
                     setThink(ev.thinking);
                     const m = /^🔧 Used:\s*(.+)$/.exec(ev.thinking);
@@ -1199,11 +1227,11 @@ async function send(text, opt) {
                     images.push({ url: ev.image, prompt: ev.prompt });
                     const pc = $('pending-content');
                     if (pc && safeImg(ev.image)) pc.insertAdjacentHTML('beforebegin', imgCard(ev.image, ev.prompt));
-                    const t = $('think'); if (t) t.remove();
+                    thFinish();
                     scrollToBottom(true);
                 }
                 if (typeof ev.token === 'string') {
-                    const t = $('think'); if (t) t.remove();
+                    thFinish();
                     TW.full += ev.token; twKick();
                 }
                 if (ev.done) done = ev;
@@ -1253,6 +1281,7 @@ async function send(text, opt) {
     const aMsg = { sender: 'assistant', text: reply, mode: chat.mode, timestamp: new Date().toISOString() };
     if (images[0]) { aMsg.image = images[0].url; aMsg.prompt = images[0].prompt; }
     if (tools.length) aMsg.tools = tools;
+    if (TH.text.trim()) aMsg.thoughts = TH.text.trim().slice(0, 6000);
     if (done.truncated) aMsg.truncated = true;
     if (Array.isArray(done.memory) && done.memory.length) aMsg.memory = done.memory;
     chat.messages.push(aMsg);
@@ -1485,6 +1514,11 @@ async function onThreadClick(e) {
     else if (act === 'open-canvas') { if (btn.closest('#pending')) { CV.versions = cvVersions(); if (!CV.open) { cvOpenPanel(); } canvasLive(mdPages()); } else if (i >= 0) openCanvas(i, +btn.dataset.pi); }
     else if (act === 'retry') { const l = S.lastSend; if (l) { const em = qs('.msg.error'); if (em) em.remove(); if (S.chat) S.chat.messages = S.chat.messages.slice(0, l.replaceFrom); renderThread(true); send(l.text, { replaceFrom: l.replaceFrom }); } }
     else if (act === 'earlier') showEarlier();
+    else if (act === 'reason') {
+        const box = btn.closest('.reason'); if (!box) return;
+        const open = !box.classList.contains('open');
+        box.classList.toggle('open', open); btn.setAttribute('aria-expanded', open);
+    }
 }
 function onThreadKey(e) {
     if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('artifact-card')) { e.preventDefault(); e.target.click(); return; }
