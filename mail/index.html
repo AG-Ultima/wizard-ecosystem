@@ -12,9 +12,17 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%99%3C/text%3E%3C/svg%3E">
     <title>Wizard Mail — Magical Email Client</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Fonts are self-hosted on wizardecosystem.dev/fonts (no third-party font servers) -->
+    <link rel="preload" href="https://wizardecosystem.dev/fonts/dm-sans.woff" as="font" type="font/woff" crossorigin>
+    <link rel="preload" href="https://wizardecosystem.dev/fonts/cormorant-garamond.woff" as="font" type="font/woff" crossorigin>
+    <style>
+        @font-face { font-family: 'DM Sans'; font-style: normal; font-weight: 300 500; font-display: swap;
+            src: url('https://wizardecosystem.dev/fonts/dm-sans.woff') format('woff'); }
+        @font-face { font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 300 600; font-display: swap;
+            src: url('https://wizardecosystem.dev/fonts/cormorant-garamond.woff') format('woff'); }
+        @font-face { font-family: 'Cormorant Garamond'; font-style: italic; font-weight: 300 600; font-display: swap;
+            src: url('https://wizardecosystem.dev/fonts/cormorant-garamond-italic.woff') format('woff'); }
+    </style>
     <!-- Sanitizer for any HTML we inject. If this fails to load, the app falls back to plain text. -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js" defer></script>
 
@@ -645,6 +653,81 @@
             body.layout-cards .reader-empty { background: radial-gradient(circle at 50% 42%, rgba(var(--gold-rgb),0.09), transparent 60%); }
         }
     </style>
+
+    <style id="wm-v3">
+        /* ===== inbox category tabs ===== */
+        .cat-tabs { display: flex; gap: 2px; padding: 10px 12px 0; margin: 0; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--border); }
+        .cat-tabs::-webkit-scrollbar { display: none; }
+        .cat-tabs[hidden] { display: none; }
+        .cat-tab { position: relative; display: inline-flex; align-items: center; gap: 7px; background: none; border: 0; padding: 9px 13px 11px; font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap; border-radius: 10px 10px 0 0; transition: color .18s, background .18s; }
+        .cat-tab:hover { color: var(--silver); background: rgba(255,255,255,0.035); }
+        .cat-tab.active { color: var(--gold-light); }
+        .cat-tab::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--gold); transform: scaleX(0); transition: transform .22s cubic-bezier(.3,.9,.3,1); }
+        .cat-tab.active::after { transform: scaleX(1); }
+        .cat-tab .cc { min-width: 18px; padding: 1px 6px; border-radius: 100px; font-size: 10.5px; font-weight: 700; line-height: 16px; text-align: center; background: var(--gold-dim); color: var(--gold-light); border: 1px solid var(--border); }
+        .cat-tab .cc[hidden] { display: none; }
+        .cat-tab:focus-visible, .unsub-bar button:focus-visible, .tpl-item:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+        /* ===== unsubscribe bar ===== */
+        .unsub-bar { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 9px 12px; border-radius: 12px; font-size: 12.5px; color: var(--silver-dim); background: rgba(255,255,255,0.03); border: 1px solid var(--border); }
+        .unsub-bar[hidden] { display: none; }
+        .unsub-bar .ub-ic { opacity: .7; }
+        .unsub-bar .ub-text { flex: 1; min-width: 0; line-height: 1.4; }
+        .unsub-bar button { flex: none; background: transparent; color: var(--gold-light); border: 1px solid var(--border-strong); border-radius: 100px; padding: 5px 14px; font-size: 12px; font-weight: 600; transition: background .15s, transform .1s; }
+        .unsub-bar button:hover:not(:disabled) { background: var(--gold-dim); }
+        .unsub-bar button:active { transform: scale(.97); }
+        .unsub-bar button:disabled { opacity: .6; }
+        .unsub-bar.done { background: rgba(52,211,153,0.07); border-color: rgba(52,211,153,0.25); }
+
+        /* ===== templates ===== */
+        .tpl-btn .tpl-lbl { display: none; }
+        .tpl-menu { position: fixed; z-index: 9000; max-height: 320px; overflow-y: auto; padding: 6px; border-radius: 14px; background: rgba(19,16,42,0.97); border: 1px solid var(--border-strong); box-shadow: 0 18px 50px rgba(0,0,0,.55); backdrop-filter: blur(14px); animation: tplIn .16s ease-out; }
+        .tpl-menu[hidden] { display: none; }
+        @keyframes tplIn { from { opacity: 0; transform: translateY(6px) scale(.98); } }
+        .tpl-item { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; background: none; border: 0; border-radius: 10px; padding: 8px 10px; color: var(--silver); }
+        .tpl-item:hover, .tpl-item:focus-visible { background: var(--gold-dim); }
+        .tpl-item b { font-size: 13px; font-weight: 600; }
+        .tpl-item span { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tpl-manage { width: 100%; margin-top: 4px; padding: 8px 10px; background: none; border: 0; border-top: 1px solid var(--border); border-radius: 0 0 10px 10px; font-size: 12px; color: var(--gold-light); text-align: left; }
+        .tpl-manage:hover { text-decoration: underline; }
+        .tpl-empty { padding: 10px; font-size: 12px; color: var(--muted); }
+        .tpl-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 4px 0 10px; }
+        .tpl-row { min-width: 0; box-sizing: border-box; }
+        #tpl-name { margin-top: 2px; }
+        .tpl-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); }
+        .tpl-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+        .tpl-info b { font-size: 13px; font-weight: 600; }
+        .tpl-info span { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tpl-del { background: none; border: 0; color: var(--muted); font-size: 12px; padding: 4px 8px; border-radius: 8px; }
+        .tpl-del:hover { color: #f87171; background: rgba(248,113,113,0.1); }
+        #tpl-body { margin-top: 8px; resize: vertical; }
+
+        /* ===== polish ===== */
+        html { scroll-behavior: smooth; }
+        * { scrollbar-width: thin; scrollbar-color: rgba(var(--gold-rgb),0.22) transparent; }
+        .email-item { transition: background .16s ease, box-shadow .16s ease, transform .16s ease; }
+        .email-item:not(.open):hover { transform: translateX(2px); }
+        .email-item .avatar, .email-item [class*="avatar"] { transition: transform .2s ease, box-shadow .2s ease; }
+        .email-item:hover [class*="avatar"] { transform: scale(1.05); }
+        .email-item.unread .email-subject { letter-spacing: -.005em; }
+        .email-subject-lg { line-height: 1.18; letter-spacing: -0.025em; text-wrap: balance; }
+        .sender-name { font-weight: 600; }
+        .sender-addr { opacity: .7; }
+        .action-btn, .pill-filter, .chip, .icon-btn, .mini-btn, .fmt-btn, .batch-btn { transition: background .15s, color .15s, border-color .15s, transform .1s; }
+        .action-btn:active, .chip:active, .icon-btn:active, .mini-btn:active, .fmt-btn:active { transform: scale(.96); }
+        .compose-btn { transition: transform .15s, box-shadow .2s; }
+        .compose-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(var(--gold-rgb),0.28); }
+        .snack, .toast { backdrop-filter: blur(12px); }
+        .group-head { backdrop-filter: blur(8px); }
+        .reader-empty { animation: wmFade .5s ease both; }
+        @keyframes wmFade { from { opacity: 0; transform: translateY(6px); } }
+        :focus-visible { outline-color: var(--gold); }
+        @media (max-width: 520px) { .cat-tab { padding: 9px 9px 11px; gap: 5px; font-size: 12.5px; } .cat-tabs { padding: 8px 6px 0; } }
+        @media (prefers-reduced-motion: reduce) {
+            .email-item, .cat-tab::after, .tpl-menu, .reader-empty { transition: none !important; animation: none !important; transform: none !important; }
+        }
+        body.lite .email-item:not(.open):hover { transform: none; }
+    </style>
 </head>
 <body>
     <canvas id="starfield" aria-hidden="true"></canvas>
@@ -719,6 +802,12 @@
 
             <div class="content" id="content">
                 <section class="list-pane" aria-label="Messages">
+                    <div class="cat-tabs" id="cat-tabs" role="tablist" aria-label="Inbox categories" hidden>
+                        <button class="cat-tab active" data-cat="all" role="tab">All<span class="cc"></span></button>
+                        <button class="cat-tab" data-cat="primary" role="tab">Primary<span class="cc"></span></button>
+                        <button class="cat-tab" data-cat="newsletters" role="tab">Newsletters<span class="cc"></span></button>
+                        <button class="cat-tab" data-cat="updates" role="tab">Updates<span class="cc"></span></button>
+                    </div>
                     <div class="list-head">
                         <div class="filters" role="tablist" aria-label="Filter">
                             <button class="pill-filter active" data-filter="all" role="tab">All</button>
@@ -782,6 +871,11 @@
                             </div>
                         </div>
                         <div class="reader-scroll">
+                            <div id="unsub-bar" class="unsub-bar" hidden>
+                                <span class="ub-ic" aria-hidden="true">✉</span>
+                                <span class="ub-text" id="unsub-text"></span>
+                                <button type="button" id="unsub-btn">Unsubscribe</button>
+                            </div>
                             <div id="remote-banner" class="remote-banner" style="display:none;">
                                 <span>Remote images are blocked to protect your privacy.</span>
                                 <span class="btns"><button id="load-images">Load images</button><button id="trust-sender">Always from this sender</button></span>
@@ -868,12 +962,15 @@
                     <option value="3" selected>Normal</option>
                     <option value="4">Large</option>
                 </select>
+                <button class="fmt-btn tpl-btn" id="tpl-btn" type="button" aria-label="Insert a template" aria-haspopup="true" title="Insert a template"><span class="ic" data-icon="sparkle"></span><span class="tpl-lbl">Templates</span></button>
                 <button class="fmt-btn" id="attach-trigger" aria-label="Attach files" title="Attach files"><span class="ic" data-icon="paperclip"></span></button>
                 <span class="foot-spacer"></span>
                 <button class="fmt-btn" id="discard-btn" aria-label="Discard draft" title="Discard draft"><span class="ic" data-icon="trash"></span></button>
             </div>
         </div>
     </div>
+
+    <div id="tpl-menu" class="tpl-menu" role="menu" hidden></div>
 
     <!-- Command palette -->
     <div id="palette-modal" class="modal-overlay top" role="dialog" aria-modal="true" aria-label="Command palette">
@@ -946,11 +1043,20 @@
                 <select id="set-lite" aria-label="Reduce effects"><option value="0">Off</option><option value="1">On</option></select></div>
             <div class="set-row"><div><div class="l">Group conversations</div><div class="d">Show replies together as one conversation</div></div>
                 <select id="set-threads" aria-label="Group conversations"><option value="1">On</option><option value="0">Off</option></select></div>
+            <div class="set-row"><div><div class="l">Inbox tabs</div><div class="d">Sort mail into Primary, Newsletters and Updates</div></div>
+                <select id="set-tabs" aria-label="Inbox tabs"><option value="1">On</option><option value="0">Off</option></select></div>
             <div class="set-row"><div><div class="l">Desktop notifications</div><div class="d" id="set-notif-d">New mail alerts while this tab is open</div></div>
                 <button class="pill-btn" style="margin:0;" id="set-notif">Enable</button></div>
             <div class="set-block">
                 <label class="small-label" for="set-signature">Signature</label>
                 <textarea class="field" id="set-signature" rows="3" placeholder="Added to new messages, replies and forwards"></textarea>
+            </div>
+            <div class="set-block">
+                <label class="small-label">Reply templates</label>
+                <div id="tpl-list" class="tpl-list"></div>
+                <input class="field" type="text" id="tpl-name" placeholder="Template name (e.g. Thanks)" maxlength="40">
+                <textarea class="field" id="tpl-body" rows="3" placeholder="Text to insert. Use {name} for the recipient's first name."></textarea>
+                <button class="pill-btn" type="button" id="tpl-add" style="margin:8px 0 0;">Save template</button>
             </div>
             <div class="set-actions">
                 <button id="set-clear">Clear local cache</button>
@@ -1040,7 +1146,7 @@
         const $ = id => document.getElementById(id);
         const TITLES = { INBOX: 'Inbox', STARRED: 'Starred', SENT: 'Sent', SPAM: 'Spam', TRASH: 'Trash', DRAFTS: 'Drafts', ARCHIVE: 'Archive' };
         const UNDO_DELETE_MS = 6000, POLL_MS = 30000;
-        const LS = { inbox: 'wm:inbox:v1', settings: 'wm:settings:v1', contacts: 'wm:contacts:v1', draft: 'wm:draft:v1', trusted: 'wm:trusted:v1', sidebar: 'wm:sidebar:v1' };
+        const LS = { inbox: 'wm:inbox:v1', settings: 'wm:settings:v1', contacts: 'wm:contacts:v1', draft: 'wm:draft:v1', trusted: 'wm:trusted:v1', sidebar: 'wm:sidebar:v1', tpl: 'wm:tpl:v1', unsub: 'wm:unsub:v1', cat: 'wm:cat:v1' };
         const IS_MAC = /Mac|iPhone|iPad/i.test((navigator.platform || '') + ' ' + (navigator.userAgent || ''));
 
         // <PURE>
@@ -1131,7 +1237,7 @@
             set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
             del(k) { try { localStorage.removeItem(k); } catch (e) {} }
         };
-        const settings = Object.assign({ density: 'comfortable', undoSend: 8000, signature: '', accent: 'gold', theme: 'midnight', layout: 'cards', lite: (navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 2, threads: true }, store.get(LS.settings, {}));
+        const settings = Object.assign({ density: 'comfortable', undoSend: 8000, signature: '', accent: 'gold', theme: 'midnight', layout: 'cards', lite: (navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 2, threads: true, tabs: true }, store.get(LS.settings, {}));
         const ACCENTS = { gold: ['201,168,76', '#c9a84c', '#e8c97a', '#a8751e'], violet: ['167,139,250', '#a78bfa', '#c4b5fd', '#6d4bd1'], emerald: ['52,211,153', '#34d399', '#86efac', '#0f8a5f'], rose: ['244,114,182', '#f472b6', '#f9a8d4', '#be185d'], azure: ['96,165,250', '#60a5fa', '#93c5fd', '#1d4ed8'] };
         function applySettings() {
             document.body.classList.toggle('compact', settings.density === 'compact');
@@ -1313,6 +1419,10 @@
             return heads;
         }
         function vis() {
+            const r = vis0();
+            return catActive() && catTab !== 'all' ? r.filter(h => catOf(h) === catTab) : r;
+        }
+        function vis0() {
             if (!groupOn()) {
                 tinfo = new Map(); tHead = new Map();
                 if (filter === 'unread') return currentEmails.filter(e => e.unread);
@@ -1534,7 +1644,7 @@
         }
                 function renderList() {
             const el = $('email-list'), list = vis();
-            updateCount();
+            updateCats(); updateCount();
             if (!list.length) { el.innerHTML = emptyState(); return; }
             let html = folderBannerHtml(), last = null, i = 0;
             const now = new Date();
@@ -1795,6 +1905,7 @@
             $('content').classList.remove('open'); document.body.classList.remove('reading');
             $('email-view').classList.remove('show');
             $('reader-empty').style.display = '';
+            $('unsub-bar').hidden = true;
             $('body-host').innerHTML = ''; $('thread-stack').replaceChildren(); $('email-view').classList.remove('threaded');
             document.querySelectorAll('.email-item.open').forEach(r => r.classList.remove('open'));
             if (histPushed) { histPushed = false; if (!fromPop) { try { history.back(); } catch (e) {} } }
@@ -1812,7 +1923,7 @@
             $('email-to-row').textContent = toSummary(m.to, myEmail);
             $('email-date-row').textContent = fullDate(m.date);
             $('details-box').innerHTML = '<dt>From</dt><dd>' + esc(m.from) + '</dd>' + (m.to ? '<dt>To</dt><dd>' + esc(m.to) + '</dd>' : '') + (m.cc ? '<dt>Cc</dt><dd>' + esc(m.cc) + '</dd>' : '') + '<dt>Date</dt><dd>' + esc(fullDate(m.date)) + '</dd>';
-            syncReaderStar(); updatePos();
+            syncReaderStar(); updatePos(); showUnsub();
         }
         // Message bodies render inside a sandboxed iframe: no scripts, no remote loads (CSP), links open in a new tab.
         // The sanitizer is a second layer, not the only one.
@@ -1864,7 +1975,7 @@
         }
         function applyBody(d) {
             if (!openMsg) return;
-            Object.assign(openMsg, { to: d.to || '', cc: d.cc || '', message_id: d.message_id || '', references: d.references || '', attachments: d.attachments || [] });
+            Object.assign(openMsg, { to: d.to || '', cc: d.cc || '', message_id: d.message_id || '', references: d.references || '', attachments: d.attachments || [], unsubscribe: d.unsubscribe || null });
             if (d.subject) openMsg.subject = d.subject;
             learn([d.to, d.cc], 0.5);
             paintHeader();
@@ -2389,6 +2500,102 @@
             setTimeout(() => it.run(), 0);
         }
 
+
+        // ---------- inbox categories ----------
+        let catTab = store.get(LS.cat, 'all');
+        if (!['all', 'primary', 'newsletters', 'updates'].includes(catTab)) catTab = 'all';
+        const TXN_RE = /(receipt|invoice|order\b|shipped|delivery|tracking|verification code|verify your|security alert|sign-?in|password|confirm|statement|payment|booking|reservation|one-time|\botp\b)/i;
+        const AUTO_FROM_RE = /^(no-?reply|do-?not-?reply|notifications?|alerts?|billing|receipts?|orders?|security|accounts?|mailer-daemon|postmaster|noreply)/i;
+        function catOf(e) {
+            if (e._cat) return e._cat;
+            const local = (parseAddr(e.from).email || '').split('@')[0];
+            const autoish = !!e.auto || AUTO_FROM_RE.test(local);
+            let c = 'primary';
+            if (TXN_RE.test(e.subject || '') && (autoish || e.bulk)) c = 'updates';
+            else if (e.bulk || e.unsub) c = 'newsletters';
+            else if (autoish) c = 'updates';
+            return (e._cat = c);
+        }
+        function catActive() { return settings.tabs !== false && currentFolder === 'INBOX' && !currentQuery; }
+        function updateCats() {
+            const bar = $('cat-tabs'); if (!bar) return;
+            const on = catActive(); bar.hidden = !on;
+            if (!on) return;
+            const n = { all: 0, primary: 0, newsletters: 0, updates: 0 };
+            for (const e of currentEmails) if (e.unread) { n.all++; n[catOf(e)]++; }
+            bar.querySelectorAll('.cat-tab').forEach(b => {
+                b.classList.toggle('active', b.dataset.cat === catTab);
+                b.setAttribute('aria-selected', String(b.dataset.cat === catTab));
+                const c = b.querySelector('.cc'), v = n[b.dataset.cat];
+                c.textContent = v > 99 ? '99+' : (v || ''); c.hidden = !v;
+            });
+        }
+
+        // ---------- unsubscribe ----------
+        const unsubDone = new Set(store.get(LS.unsub, []));
+        function showUnsub() {
+            const bar = $('unsub-bar'), u = openMsg && openMsg.unsubscribe;
+            if (!u || !u.available) { bar.hidden = true; return; }
+            const a = parseAddr(openMsg.from), done = unsubDone.has((a.email || '').toLowerCase());
+            $('unsub-text').textContent = done ? 'You unsubscribed from ' + (a.name || a.email) + '. New mail may take a few days to stop.' : 'This is a mailing list from ' + (a.name || a.email) + '.';
+            const b = $('unsub-btn'); b.hidden = done; b.disabled = false; b.textContent = u.method === 'link' ? 'Open unsubscribe page' : 'Unsubscribe';
+            bar.classList.toggle('done', done); bar.hidden = false;
+        }
+        async function doUnsub() {
+            const m = openMsg, u = m && m.unsubscribe; if (!u || !u.available) return;
+            const a = parseAddr(m.from), who = a.name || a.email;
+            if (u.method === 'link' && u.link) { window.open(u.link, '_blank', 'noopener,noreferrer'); return; }
+            if (!confirm('Unsubscribe from ' + who + '?' + (u.method === 'mailto' ? '\n\nWizard Mail will send them an unsubscribe request from your address.' : ''))) return;
+            const b = $('unsub-btn'); b.disabled = true; b.textContent = 'Unsubscribing…';
+            const r = await api('/api/mail/unsubscribe/' + encodeURIComponent(m.id), { method: 'POST', json: { folder: currentFolder } });
+            if (r.ok && r.data.success) {
+                if (r.data.method === 'link' && r.data.link) window.open(r.data.link, '_blank', 'noopener,noreferrer');
+                unsubDone.add((a.email || '').toLowerCase()); store.set(LS.unsub, [...unsubDone].slice(-300));
+                toast('Unsubscribed from ' + who);
+            } else {
+                toast(r.data.error || 'Could not unsubscribe', 'err');
+                if (r.data && r.data.link && confirm('The automatic request failed. Open the sender\u2019s unsubscribe page instead?')) window.open(r.data.link, '_blank', 'noopener,noreferrer');
+            }
+            if (openMsg === m) showUnsub();
+        }
+
+        // ---------- reply templates ----------
+        const TPL_DEFAULT = [
+            { id: 't1', name: 'Thanks', body: 'Hi {name},\n\nThanks so much, I really appreciate it.\n\nBest,' },
+            { id: 't2', name: 'Need a bit more time', body: 'Hi {name},\n\nThanks for your patience. I need a little more time on this and will get back to you shortly.\n\nBest,' },
+            { id: 't3', name: 'Follow up', body: 'Hi {name},\n\nJust following up on my earlier message. Let me know if you need anything else from me.\n\nBest,' }
+        ];
+        let tpls = store.get(LS.tpl, null); if (!Array.isArray(tpls)) tpls = TPL_DEFAULT.slice();
+        function saveTpls() { store.set(LS.tpl, tpls); }
+        function tplFirstName() {
+            const c = rc && rc.to && rc.to.list && rc.to.list[0];
+            const a = c ? { name: c.name, email: c.email } : parseAddr((openMsg && openMsg.from) || '');
+            const n = (a.name && a.name !== a.email ? a.name : (a.email || '').split('@')[0]).split(/[ ._-]+/)[0];
+            return n ? n.charAt(0).toUpperCase() + n.slice(1) : 'there';
+        }
+        function renderTplList() {
+            const el = $('tpl-list'); if (!el) return;
+            el.innerHTML = tpls.length ? tpls.map(t => '<div class="tpl-row" data-id="' + esc(t.id) + '"><div class="tpl-info"><b>' + esc(t.name) + '</b><span>' + esc(t.body.replace(/\{name\}/gi, 'there').replace(/\s+/g, ' ').slice(0, 70)) + '</span></div><button type="button" class="tpl-del" aria-label="Delete template ' + esc(t.name) + '">Delete</button></div>').join('') : '<div class="tpl-empty">No templates yet.</div>';
+        }
+        function openTplMenu() {
+            const m = $('tpl-menu'), b = $('tpl-btn');
+            m.innerHTML = (tpls.length ? tpls.map(t => '<button type="button" role="menuitem" class="tpl-item" data-id="' + esc(t.id) + '"><b>' + esc(t.name) + '</b><span>' + esc(t.body.replace(/\{name\}/gi, 'there').replace(/\s+/g, ' ').slice(0, 56)) + '</span></button>').join('') : '<div class="tpl-empty">No templates yet. Add some in Settings.</div>') + '<button type="button" class="tpl-manage" id="tpl-manage">Manage templates…</button>';
+            m.hidden = false;
+            const r = b.getBoundingClientRect(), w = Math.min(300, window.innerWidth - 16);
+            m.style.width = w + 'px'; m.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
+            m.style.bottom = (window.innerHeight - r.top + 8) + 'px';
+        }
+        function closeTplMenu() { $('tpl-menu').hidden = true; }
+        function insertTpl(id) {
+            const t = tpls.find(x => x.id === id); if (!t) return;
+            const body = $('compose-body'); body.focus();
+            const sel = window.getSelection();
+            if (!sel.rangeCount || !body.contains(sel.anchorNode)) focusBodyStart();
+            const html = textToHtml(t.body.replace(/\{name\}/gi, tplFirstName()));
+            document.execCommand('insertHTML', false, html);
+            markDirty(); closeTplMenu();
+        }
+
         // ---------- navigation / sidebar ----------
         function setFolder(folder) {
             currentFolder = folder; currentQuery = ''; $('search-input').value = ''; filter = 'all'; cursorId = null;
@@ -2543,6 +2750,7 @@
 
         // settings
         $('settings-btn').onclick = () => {
+            $('set-tabs').value = settings.tabs === false ? '0' : '1'; renderTplList();
             $('set-density').value = settings.density; $('set-accent').value = settings.accent; $('set-theme').value = settings.theme || 'midnight'; $('set-layout').value = settings.layout === 'classic' ? 'classic' : 'cards'; $('set-lite').value = settings.lite ? '1' : '0'; $('set-threads').value = settings.threads === false ? '0' : '1'; $('set-undo').value = String(settings.undoSend); $('set-signature').value = settings.signature;
             updateNotifUi(); closeSidebar(); openModal('settings-modal');
         };
@@ -2554,6 +2762,24 @@
         $('set-accent').onchange = e => { settings.accent = e.target.value; saveSettings(); applySettings(); };
         $('set-lite').onchange = e => { settings.lite = e.target.value === '1'; saveSettings(); applySettings(); };
         $('set-threads').onchange = e => { settings.threads = e.target.value === '1'; saveSettings(); closeReader(); selected.clear(); recountUnread(); renderList(); updateBatchBar(); };
+        $('set-tabs').onchange = e => { settings.tabs = e.target.value === '1'; saveSettings(); renderList(); };
+        $('unsub-btn').onclick = doUnsub;
+        document.querySelectorAll('.cat-tab').forEach(b => b.onclick = () => { catTab = b.dataset.cat; store.set(LS.cat, catTab); cursorId = null; selected.clear(); updateBatchBar(); renderList(); });
+        $('tpl-btn').addEventListener('mousedown', e => e.preventDefault());
+        $('tpl-btn').onclick = () => { $('tpl-menu').hidden ? openTplMenu() : closeTplMenu(); };
+        $('tpl-menu').addEventListener('mousedown', e => e.preventDefault());
+        $('tpl-menu').onclick = e => {
+            const it = e.target.closest('.tpl-item'); if (it) return insertTpl(it.dataset.id);
+            if (e.target.closest('#tpl-manage')) { closeTplMenu(); renderTplList(); openModal('settings-modal'); }
+        };
+        document.addEventListener('click', e => { if (!$('tpl-menu').hidden && !e.target.closest('#tpl-menu, #tpl-btn')) closeTplMenu(); });
+        $('tpl-add').onclick = () => {
+            const n = $('tpl-name').value.trim(), b = $('tpl-body').value.trim();
+            if (!n || !b) { toast('Give the template a name and some text', 'err'); return; }
+            tpls.push({ id: 't' + Date.now().toString(36), name: n.slice(0, 40), body: b.slice(0, 4000) }); saveTpls();
+            $('tpl-name').value = ''; $('tpl-body').value = ''; renderTplList(); toast('Template saved');
+        };
+        $('tpl-list').onclick = e => { const d = e.target.closest('.tpl-del'); if (!d) return; const id = d.closest('.tpl-row').dataset.id; tpls = tpls.filter(t => t.id !== id); saveTpls(); renderTplList(); };
         $('set-signature').addEventListener('input', debounce(e => { settings.signature = e.target.value; saveSettings(); }, 300));
         $('set-notif').onclick = enableNotifications;
         $('notif-btn').onclick = enableNotifications;
