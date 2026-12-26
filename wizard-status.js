@@ -39,28 +39,28 @@
 
   function showOverlay(kind, d) {
     css();
-    var off = kind === 'paused';
+    var off = kind === 'paused', sus = kind === 'suspended';
     var moon = '<svg class="i" viewBox="0 0 84 84" aria-hidden="true"><defs><linearGradient id="wzg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e7b4"/><stop offset="1" stop-color="#c9a84c"/></linearGradient></defs>' +
       (off ? '<path d="M54 12a30 30 0 1 0 18 52A25 25 0 0 1 54 12z" fill="url(#wzg)"/><path d="M66 18l1.6 4.2 4.2 1.6-4.2 1.6L66 29.6l-1.6-4.2-4.2-1.6 4.2-1.6z" fill="#f6e7b4"/><circle cx="72" cy="40" r="1.6" fill="#f6e7b4"/><circle cx="58" cy="8" r="1.2" fill="#f6e7b4"/>' :
         '<path d="M16 68L58 26" stroke="url(#wzg)" stroke-width="5" stroke-linecap="round"/><path d="M58 26l6-6" stroke="#fff6d8" stroke-width="5" stroke-linecap="round"/><path d="M64 8l2.4 6.2L72.6 16.6l-6.2 2.4L64 25.2l-2.4-6.2-6.2-2.4 6.2-2.4z" fill="#f6e7b4"/><path d="M28 14l1.4 3.6 3.6 1.4-3.6 1.4L28 24l-1.4-3.6-3.6-1.4 3.6-1.4z" fill="#c9a84c"/><circle cx="72" cy="48" r="2" fill="#f6e7b4"/><circle cx="40" cy="12" r="1.4" fill="#c9a84c"/>') + '</svg>';
     var stars = ''; for (var k = 0; k < 36; k++) stars += '<i style="left:' + ((k * 37 + 11) % 100) + '%;top:' + ((k * 53 + 7) % 100) + '%;animation-delay:' + ((k % 9) * .35) + 's"></i>';
     var html = '<div class="st" aria-hidden="true">' + stars + '</div><div class="c">' + moon +
-      '<div class="e">' + (off ? 'The lamps are out' : 'Mending in progress') + '</div>' +
-      '<h2>' + (off ? 'The tower is closed for now' : 'The wizard is mending a spell') + '</h2>' +
-      '<p>' + (off ? 'Every spell has been put to sleep. Nothing is lost, and everything wakes together when the wizard returns.' : 'A few enchantments are being tended to. It won’t take long.') + '</p>' +
-      (d.reason ? '<div class="r">“' + esc(d.reason) + '”<b>A note from the wizard</b></div>' : '') +
-      '<button id="wzs-r">Knock again</button><small>The door opens by itself the moment the spells wake.</small></div>';
+      '<div class="e">' + (sus ? 'The door is sealed' : off ? 'The lamps are out' : 'Mending in progress') + '</div>' +
+      '<h2>' + (sus ? 'This account is resting' : off ? 'The tower is closed for now' : 'The wizard is mending a spell') + '</h2>' +
+      '<p>' + (sus ? 'An administrator has suspended this account' + (d.until ? ' until ' + new Date(d.until * 1000).toLocaleString() : '') + '. Your data is untouched.' : off ? 'Every spell has been put to sleep. Nothing is lost, and everything wakes together when the wizard returns.' : 'A few enchantments are being tended to. It won\u2019t take long.') + '</p>' +
+      (d.reason ? '<div class="r">\u201c' + esc(d.reason) + '\u201d<b>A note from the wizard</b></div>' : '') +
+      (sus ? '<button id="wzs-r">Back to the homepage</button><small>Think this is a mistake? Write to ag@wizardecosystem.dev.</small></div>' : '<button id="wzs-r">Knock again</button><small>The door opens by itself the moment the spells wake.</small></div>');
     if (!overlay) { overlay = document.createElement('div'); overlay.id = 'wzs'; overlay.setAttribute('role', 'alertdialog'); (document.body||document.documentElement).appendChild(overlay); }
     overlay.innerHTML = html;
-    overlay.querySelector('#wzs-r').onclick = function () { location.reload(); };
-    if (!poll) poll = setInterval(function () {
+    overlay.querySelector('#wzs-r').onclick = function () { if (sus) location.href = 'https://wizardecosystem.dev/'; else location.reload(); };
+    if (!sus && !poll) poll = setInterval(function () {
       origFetch(API + '/api/announcement', {cache: 'no-store'}).then(function (r) { if (r.ok) location.reload(); }).catch(function () {});
     }, 20000);
   }
   function showFeature(d) {
     css();
     if (!feat) { feat = document.createElement('div'); feat.id = 'wzf'; (document.body||document.documentElement).appendChild(feat); }
-    feat.innerHTML = '<b>☾ Resting</b> &nbsp;' + esc(d.error || 'This spell is resting for a while. Try again soon.');
+    feat.innerHTML = '<b>\u263e Resting</b> &nbsp;' + esc(d.error || 'This spell is resting for a while. Try again soon.');
     clearTimeout(featTimer); featTimer = setTimeout(function () { if (feat) { feat.remove(); feat = null; } }, 7000);
   }
 
@@ -74,6 +74,9 @@
           else if (d.status === 'feature_paused') showFeature(d);
         }).catch(function () {});
       }
+      else if ((res.status === 403 || res.status === 401) && /json/.test(res.headers.get('content-type') || '')) {
+        res.clone().json().then(function (d) { if (d && (d.status === 'suspended' || d.suspended)) showOverlay('suspended', d); }).catch(function () {});
+      }
       return res;
     });
   };
@@ -83,7 +86,7 @@
     window.fetch(API + '/api/announcement').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (!d || !d.announcement || closed === d.announcement) return;
       css(); var b = document.createElement('div'); b.id = 'wza';
-      b.innerHTML = '<em>✦ From the wizard</em>' + esc(d.announcement) + '<button aria-label="Dismiss">×</button>';
+      b.innerHTML = '<em>\u2726 From the wizard</em>' + esc(d.announcement) + '<button aria-label="Dismiss">\u00d7</button>';
       (document.body||document.documentElement).appendChild(b);
       // push the page (and anything pinned to the top) down so the bar covers nothing
       var h = b.offsetHeight, moved = [];

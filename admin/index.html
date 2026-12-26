@@ -241,6 +241,44 @@ tbody tr{transition:background .12s}
 .pal .none{padding:22px;text-align:center;color:var(--ink-3)}
 .scrim.top-aligned{place-items:start center}
 @media(max-width:820px){.kbtn .kl,.kbtn kbd{display:none}}
+
+/* ---------- v3: users, aliases, drawer ---------- */
+.mini{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.mini button{flex:1;min-width:140px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;transition:border-color .15s,background .15s}
+.mini button:hover{border-color:var(--line-2)}.mini button.on{background:var(--gold-dim);border-color:var(--line-2)}
+.mini b{display:block;font-family:var(--serif);font-weight:500;font-size:28px;line-height:1.05;color:var(--gold-2);font-variant-numeric:lining-nums tabular-nums}
+.mini span{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3)}
+.mini button.red b{color:#ff9393}.mini button.green b{color:#8fe0a9}
+select.field{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink-3) 50%),linear-gradient(135deg,var(--ink-3) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
+.tools select.field{width:auto}
+.bulk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--gold-dim);border:1px solid var(--line-2);border-radius:14px;padding:10px 14px;margin-bottom:14px}
+.bulk b{margin-right:auto;color:var(--gold-2);font-weight:600}
+.cb{width:17px;height:17px;accent-color:var(--gold);cursor:pointer}
+td.cbc,th.cbc{width:38px;padding-right:0}
+.av-w{position:relative;display:inline-flex}.odot{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:var(--ok);border:2px solid var(--panel)}
+tr.is-susp td{opacity:.62}tr.is-susp td.main-c{opacity:1}
+.tags{display:flex;gap:5px;flex-wrap:wrap}
+.dh{display:flex;gap:14px;align-items:center;margin:6px 0 16px}.dh .av-w>*{width:56px;height:56px;font-size:20px}
+.dh h3{margin:0}.dh .sub{margin:2px 0 0}
+.sban{background:var(--bad-dim);border:1px solid rgba(239,91,91,.45);border-radius:14px;padding:12px 14px;margin-bottom:16px;color:#ffb0b0}
+.sban b{display:block;color:#ff9d9d}.sban small{color:rgba(255,176,176,.75)}.sban .btn{margin-top:10px}
+.dgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.dgrid div{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.dgrid b{display:block;font-family:var(--serif);font-weight:500;font-size:24px;line-height:1.1;color:var(--gold-2)}
+.dgrid span{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3)}
+.dsec{margin-top:20px}.dsec>h4{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:8px}
+.dli{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05);word-break:break-all}
+.dli small{color:var(--ink-3)}.dli:last-child{border:0}
+textarea.field{min-height:72px;resize:vertical;font:inherit}
+.drawer .acts.col{flex-direction:column}.drawer .acts .btn{justify-content:flex-start}
+.dz{border:1px solid rgba(239,91,91,.3);border-radius:14px;padding:12px;margin-top:20px}.dz h4{color:#ff9d9d;font-size:11px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:8px}
+.dz .acts{margin-top:0}
+.anote{display:flex;gap:12px;align-items:flex-start;background:var(--warn-dim);border:1px solid rgba(240,168,50,.35);border-radius:14px;padding:12px 16px;margin-bottom:14px;color:#ffd58a;line-height:1.5}
+.anote small{display:block;color:rgba(255,213,138,.75);margin-top:2px}
+.addr{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:var(--gold-2);word-break:break-all}
+.copy{background:none;border:0;color:var(--ink-3);padding:0 4px;font-size:12px}.copy:hover{color:var(--gold-2)}
+td .btns{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+@media(max-width:820px){.dgrid{grid-template-columns:repeat(2,1fr)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -308,8 +346,15 @@ tbody tr{transition:background .12s}
 
       <!-- users -->
       <section id="v-users">
-        <div class="tools"><input class="field" id="userQ" type="search" placeholder="Search name or email…"><span class="grow"></span><span class="tag" id="userTotal"></span></div>
-        <div class="card"><div class="table-wrap"><table><thead><tr><th>User</th><th>Joined</th><th>Last active</th><th class="r">Messages</th><th class="r">Keys</th><th>Status</th></tr></thead><tbody id="usersBody"></tbody></table></div>
+        <div class="mini" id="uMini"></div>
+        <div class="tools">
+          <input class="field" id="userQ" type="search" placeholder="Search name, email or #id…">
+          <div class="chips" id="userChips"><button class="chip on" data-f="all">All</button><button class="chip" data-f="online">Online</button><button class="chip" data-f="verified">Verified</button><button class="chip" data-f="unverified">Unverified</button><button class="chip" data-f="suspended">Suspended</button></div>
+          <select class="field" id="userSort" aria-label="Sort"><option value="newest">Newest first</option><option value="active">Recently active</option><option value="messages">Most messages</option><option value="name">Name A–Z</option><option value="oldest">Oldest first</option></select>
+          <span class="grow"></span><button class="btn sm danger" id="kickAll">Sign everyone out</button>
+        </div>
+        <div class="bulk" id="bulk" hidden><b id="bulkN"></b><button class="btn sm" data-b="kick">Sign out</button><button class="btn sm danger" data-b="suspend">Suspend…</button><button class="btn sm" data-b="unsuspend">Lift suspension</button><button class="btn sm" data-b="verify">Mark verified</button><button class="btn sm" data-b="clear">Clear</button></div>
+        <div class="card"><div class="table-wrap"><table><thead><tr><th class="cbc"><input class="cb" type="checkbox" id="uAll" aria-label="Select all"></th><th>User</th><th>Joined</th><th>Last active</th><th class="r">Messages</th><th>Status</th></tr></thead><tbody id="usersBody"></tbody></table></div>
           <div class="pager"><span id="userRange"></span><button class="btn sm" id="uPrev">← Prev</button><button class="btn sm" id="uNext">Next →</button></div></div>
       </section>
 
@@ -317,7 +362,17 @@ tbody tr{transition:background .12s}
       <section id="v-keys"><div class="card"><div class="table-wrap"><table><thead><tr><th>Owner</th><th>Name</th><th>Created</th><th>Last used</th><th class="r">Requests</th><th>Status</th><th></th></tr></thead><tbody id="keysBody"></tbody></table></div></div></section>
 
       <!-- aliases -->
-      <section id="v-aliases"><div class="card"><div class="table-wrap"><table><thead><tr><th>Alias</th><th>Forwards to</th><th>Owner</th><th>Created</th><th>Status</th><th></th></tr></thead><tbody id="aliasBody"></tbody></table></div></div></section>
+      <section id="v-aliases">
+        <div class="mini" id="aMini"></div>
+        <div class="anote" id="aNote" hidden><span>ⓘ</span><div id="aNoteT"></div></div>
+        <div class="tools">
+          <input class="field" id="aliasQ" type="search" placeholder="Search address, owner or forwarding email…">
+          <div class="chips" id="aliasChips"><button class="chip on" data-f="">All</button><button class="chip" data-f="status=active">Active</button><button class="chip" data-f="status=disabled">Disabled</button><button class="chip" data-f="problem=orphan">Orphaned</button><button class="chip" data-f="problem=unlinked">Not linked</button></div>
+          <span class="grow"></span><button class="btn sm danger" id="aOrph" hidden>Remove orphans</button>
+        </div>
+        <div class="card"><div class="table-wrap"><table><thead><tr><th>Address</th><th>Owner</th><th>Forwards to</th><th>Created</th><th>Status</th><th></th></tr></thead><tbody id="aliasBody"></tbody></table></div>
+          <div class="pager"><span id="aliasRange"></span><button class="btn sm" id="aPrev">← Prev</button><button class="btn sm" id="aNext">Next →</button></div></div>
+      </section>
 
       <!-- logs -->
       <section id="v-logs">
@@ -375,7 +430,7 @@ const API = 'https://arnav0928.pythonanywhere.com';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num = n => Number(n || 0).toLocaleString();
-let token = null, sys = null, userPage = 0, userTimer = null, logLevel = '', logCache = [];
+let token = null, sys = null, uFilter = 'all', uSel = new Set(), aPage = 0, aFilter = '', userPage = 0, userTimer = null, logLevel = '', logCache = [];
 const PAGE = 25;
 const TITLES = {overview:'Overview', users:'Users', keys:'API keys', aliases:'Aliases', logs:'Activity log', broadcast:'Broadcast', system:'System'};
 
@@ -418,7 +473,7 @@ function ask({title, text, confirm = 'Confirm', danger = false, type = null, fie
   return new Promise(resolve => {
     const host = $('modalHost'), id = 'm' + Date.now();
     host.innerHTML = `<div class="scrim" id="${id}"><form class="modal ${danger ? 'bad' : ''}" role="dialog" aria-modal="true"><h3>${esc(title)}</h3><p>${text || ''}</p>
-      ${fields.map(f => `<input class="field" data-f="${f.key}" ${f.type ? `type="${f.type}"` : ''} placeholder="${esc(f.placeholder || '')}" value="${esc(f.value || '')}" ${f.max ? `maxlength="${f.max}"` : ''}>`).join('')}
+      ${fields.map(f => f.options ? `<select class="field" data-f="${f.key}" aria-label="${esc(f.label || f.key)}">${f.options.map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select>` : `<input class="field" data-f="${f.key}" ${f.type ? `type="${f.type}"` : ''} placeholder="${esc(f.placeholder || '')}" value="${esc(f.value || '')}" ${f.max ? `maxlength="${f.max}"` : ''} autocomplete="off">`).join('')}
       ${type ? `<input class="field" id="typed" placeholder="Type ${esc(type)} to continue" autocomplete="off">` : ''}
       <div class="row"><button type="button" class="btn" data-x>Cancel</button><button type="submit" class="btn ${danger ? 'solid-danger' : 'primary'}" id="okBtn" ${type ? 'disabled' : ''}>${esc(confirm)}</button></div></form></div>`;
     const scrim = $(id), form = scrim.querySelector('form'), ok = form.querySelector('#okBtn');
@@ -461,7 +516,7 @@ function show(v) {
   document.querySelectorAll('.nav[data-view]').forEach(n => n.classList.toggle('active', n.dataset.view === v));
   document.querySelectorAll('.view>section').forEach(s => s.classList.toggle('active', s.id === 'v-' + v));
   $('title').textContent = TITLES[v]; $('side').classList.remove('open'); history.replaceState(null, '', '#' + v);
-  ({overview: loadOverview, users: loadUsers, keys: loadKeys, aliases: loadAliases, logs: loadLogs, broadcast: loadBroadcast, system: loadSystem})[v]();
+  ({overview: loadOverview, users: () => { loadUsers(); loadUserMini(); }, keys: loadKeys, aliases: loadAliases, logs: loadLogs, broadcast: loadBroadcast, system: loadSystem})[v]();
 }
 document.querySelectorAll('.nav[data-view]').forEach(n => n.onclick = () => show(n.dataset.view));
 $('burger').onclick = () => $('side').classList.toggle('open');
@@ -507,8 +562,8 @@ async function endMaint() { const d = await act('/admin/system/mode', {mode: 'no
 $('maintBtn').onclick = startMaint; $('maintEnd').onclick = endMaint; $('bannerMaintEnd').onclick = endMaint;
 
 /* ---------- overview ---------- */
-const STAT_DEFS = [['total_users','Users','👥'],['active_today','Active today',''],['total_messages','Messages',''],['total_files','Files',''],
-  ['total_aliases','Email aliases',''],['total_api_keys','API keys',''],['total_images','Images made',''],['total_searches','Web searches','']];
+const STAT_DEFS = [['total_users','Users',''],['active_now','Online now',''],['active_today','Active today',''],['total_messages','Messages',''],
+  ['suspended','Suspended',''],['total_aliases','Email aliases',''],['total_api_keys','API keys',''],['total_files','Files','']];
 async function loadOverview() {
   $('stats').innerHTML = STAT_DEFS.map(() => '<div class="card stat"><div class="skeleton" style="width:50%"></div><div class="skeleton" style="height:30px;width:35%;margin-top:6px"></div></div>').join('');
   try {
@@ -533,6 +588,8 @@ async function loadOverview() {
     else if (bdays !== null && bdays > 7) A.push(['warn', '💾', `Last backup was ${Math.round(bdays)} days ago`, 'A fresh one takes a second.', 'backup', 'Back up now']);
     if (d.health.disk && d.health.disk.percent >= 85) A.push([d.health.disk.percent >= 97 ? 'bad' : 'warn', '📦', `Storage is ${d.health.disk.percent}% full`, `${num(d.health.disk.used_mb)} of ${num(d.health.disk.quota_mb)} MB used.`, 'system', 'Manage backups']);
     if (d.legacy_password) A.push(['warn', '🔑', 'Admin password is still in the source code', 'Set WIZARD_ADMIN_PASSWORD_HASH on the server.', null, '']);
+    if (d.stats.suspended) A.push(['warn', '🚫', `${d.stats.suspended} account${d.stats.suspended > 1 ? 's are' : ' is'} suspended`, 'They cannot sign in until you lift it.', 'users:suspended', 'Review']);
+    if (d.stats.unverified > 0) A.push(['info', '✉', `${d.stats.unverified} unverified account${d.stats.unverified > 1 ? 's' : ''}`, 'Signed up but never confirmed their email.', 'users:unverified', 'Review']);
     const paused = Object.values(d.system.features_info || {}).filter(f => !f.enabled).length;
     if (paused && d.system.mode === 'normal') A.push(['warn', '⏸', `${paused} area${paused > 1 ? 's are' : ' is'} paused`, 'Some Wizard features are switched off.', 'system', 'Open System']);
     if (!A.length) A.push(['ok', '✓', 'Everything looks healthy', 'Recent backup, plenty of storage, all areas on.', null, '']);
@@ -541,46 +598,97 @@ async function loadOverview() {
   } catch (e) { if (e.message !== 'expired') toast(e.message, 'err'); }
 }
 $('refreshOverview').onclick = loadOverview;
-$('attn').onclick = async e => { const b = e.target.closest('[data-go]'); if (!b) return; if (b.dataset.go === 'backup') { if (await act('/admin/backup')) loadOverview(); } else show(b.dataset.go); };
+$('attn').onclick = async e => { const b = e.target.closest('[data-go]'); if (!b) return; if (b.dataset.go === 'backup') { if (await act('/admin/backup')) loadOverview(); } else if (b.dataset.go.startsWith('users:')) { uFilter = b.dataset.go.split(':')[1]; userPage = 0; show('users'); } else show(b.dataset.go); };
 $('qBackup').onclick = async () => { if (await act('/admin/backup')) loadOverview(); };
 $('qCache').onclick = () => act('/admin/clear-cache');
 $('qExport').onclick = async () => { try { download('wizard-stats.json', JSON.stringify(await api('/admin/export-stats'), null, 2), 'application/json'); } catch (e) { toast(e.message, 'err'); } };
 function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
 
 /* ---------- users ---------- */
+const fullName = u => ((u.first_name || '') + ' ' + (u.last_name || '')).trim();
+const av = (u, big) => `<span class="av-w">${avatar(fullName(u), u.email)}${u.online ? '<i class="odot" title="Online now"></i>' : ''}</span>`;
+function untilTxt(t) { if (!t) return 'until you lift it'; const h = Math.max(0, (t * 1000 - Date.now()) / 36e5); return 'for another ' + (h < 1 ? Math.max(1, Math.round(h * 60)) + ' min' : h < 48 ? Math.round(h) + ' h' : Math.round(h / 24) + ' days'); }
+function paintBulk() { $('bulk').hidden = !uSel.size; $('bulkN').textContent = uSel.size + ' selected'; }
 async function loadUsers() {
   if (!$('usersBody').children.length) $('usersBody').innerHTML = SKEL(6);
+  document.querySelectorAll('#userChips .chip').forEach(c => c.classList.toggle('on', c.dataset.f === uFilter));
   try {
     const q = $('userQ').value.trim();
-    const d = await api(`/admin/users?limit=${PAGE}&offset=${userPage * PAGE}` + (q ? '&q=' + encodeURIComponent(q) : ''));
-    $('usersBody').innerHTML = d.users.map(u => `<tr class="click" data-id="${u.id}"><td class="main-c"><div class="who-c">${avatar(((u.first_name || '') + ' ' + (u.last_name || '')).trim(), u.email)}<div><b style="font-weight:500">${esc(((u.first_name || '') + ' ' + (u.last_name || '')).trim()) || '—'}</b><br><small style="color:var(--ink-3)">${esc(u.email)}</small></div></div></td>
-      <td title="${esc(absTime(u.created_at))}">${ago(u.created_at)}</td><td title="${esc(absTime(u.last_active))}">${ago(u.last_active)}</td><td class="r">${num(u.message_count)}</td><td class="r">${num(u.api_keys)}</td>
-      <td>${u.verified ? '<span class="tag ok">Verified</span>' : '<span class="tag warn">Unverified</span>'}</td></tr>`).join('') || '<tr><td colspan="6">'+EMPTY('No users found.')+'</td></tr>';
-    $('userTotal').textContent = num(d.total) + ' user' + (d.total === 1 ? '' : 's');
-    const from = d.total ? d.offset + 1 : 0, to = Math.min(d.total, d.offset + PAGE);
-    $('userRange').textContent = `${from}–${to} of ${num(d.total)}`; $('uPrev').disabled = d.offset === 0; $('uNext').disabled = to >= d.total;
+    const d = await api(`/admin/users?limit=${PAGE}&offset=${userPage * PAGE}&filter=${uFilter}&sort=${$('userSort').value}` + (q ? '&q=' + encodeURIComponent(q) : ''));
+    $('usersBody').innerHTML = d.users.map(u => `<tr class="click ${u.suspended ? 'is-susp' : ''}" data-id="${u.id}"><td class="cbc"><input class="cb" type="checkbox" data-sel="${u.id}" ${uSel.has(u.id) ? 'checked' : ''} aria-label="Select"></td>
+      <td class="main-c"><div class="who-c">${av(u)}<div><b style="font-weight:500">${esc(fullName(u)) || '—'}</b>${u.has_note ? ' <span title="Has a private note">📝</span>' : ''}<br><small style="color:var(--ink-3)">${esc(u.email)}</small></div></div></td>
+      <td title="${esc(absTime(u.created_at))}">${ago(u.created_at)}</td><td title="${esc(absTime(u.last_active))}">${u.online ? '<span class="tag ok">Online</span>' : ago(u.last_active)}</td><td class="r">${num(u.message_count)}</td>
+      <td><div class="tags">${u.suspended ? '<span class="tag bad">Suspended</span>' : ''}${u.verified ? '<span class="tag ok">Verified</span>' : '<span class="tag warn">Unverified</span>'}</div></td></tr>`).join('') || '<tr><td colspan="6">' + EMPTY('No users match.') + '</td></tr>';
+    $('uAll').checked = false;
+    $('userRange').textContent = (d.total ? d.offset + 1 : 0) + '–' + Math.min(d.total, d.offset + PAGE) + ' of ' + num(d.total);
+    $('uPrev').disabled = d.offset === 0; $('uNext').disabled = d.offset + PAGE >= d.total; paintBulk();
   } catch (e) { if (e.message !== 'expired') toast(e.message, 'err'); }
 }
+async function loadUserMini() {
+  try {
+    const s = (await api('/admin/stats'));
+    $('uMini').innerHTML = [['all', num(s.total_users), 'All users', ''], ['online', num(s.active_now), 'Online now', 'green'], ['unverified', num(s.unverified), 'Unverified', ''], ['suspended', num(s.suspended), 'Suspended', s.suspended ? 'red' : '']]
+      .map(([f, n, l, c]) => `<button class="${c} ${uFilter === f ? 'on' : ''}" data-f="${f}"><b>${n}</b><span>${l}</span></button>`).join('');
+  } catch (e) {}
+}
+$('uMini').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { uFilter = b.dataset.f; userPage = 0; loadUsers(); loadUserMini(); } };
+$('userChips').onclick = e => { const c = e.target.closest('.chip'); if (c) { uFilter = c.dataset.f; userPage = 0; loadUsers(); loadUserMini(); } };
+$('userSort').onchange = () => { userPage = 0; loadUsers(); };
 $('userQ').oninput = () => { clearTimeout(userTimer); userTimer = setTimeout(() => { userPage = 0; loadUsers(); }, 280); };
 $('uPrev').onclick = () => { userPage = Math.max(0, userPage - 1); loadUsers(); };
 $('uNext').onclick = () => { userPage++; loadUsers(); };
-$('usersBody').onclick = e => { const tr = e.target.closest('tr[data-id]'); if (tr) openUser(tr.dataset.id); };
+$('usersBody').onclick = e => {
+  const cb = e.target.closest('[data-sel]'); if (cb) { const id = +cb.dataset.sel; cb.checked ? uSel.add(id) : uSel.delete(id); paintBulk(); return; }
+  const tr = e.target.closest('tr[data-id]'); if (tr) openUser(tr.dataset.id);
+};
+$('uAll').onchange = e => { document.querySelectorAll('#usersBody [data-sel]').forEach(c => { c.checked = e.target.checked; e.target.checked ? uSel.add(+c.dataset.sel) : uSel.delete(+c.dataset.sel); }); paintBulk(); };
+const SUSP_FIELDS = [{key: 'reason', placeholder: 'Reason (they will see this)', max: 200}, {key: 'hours', options: [['', 'Until I lift it'], ['1', 'For 1 hour'], ['24', 'For 1 day'], ['168', 'For 7 days'], ['720', 'For 30 days']], label: 'Duration'}];
+$('bulk').onclick = async e => {
+  const b = e.target.closest('[data-b]'); if (!b) return; const act_ = b.dataset.b, ids = [...uSel];
+  if (act_ === 'clear') { uSel.clear(); document.querySelectorAll('#usersBody [data-sel]').forEach(c => c.checked = false); return paintBulk(); }
+  let extra = {};
+  if (act_ === 'suspend') { const v = await ask({title: `Suspend ${ids.length} user${ids.length > 1 ? 's' : ''}?`, danger: true, confirm: 'Suspend', text: 'They are signed out, cannot sign in, and their API keys are revoked.', fields: SUSP_FIELDS}); if (!v) return; extra = v; }
+  else if (act_ === 'kick' && !await ask({title: `Sign out ${ids.length} user${ids.length > 1 ? 's' : ''}?`, confirm: 'Sign out', text: 'They are signed out on every device and can sign back in.'})) return;
+  if (await act('/admin/users/bulk', {ids, action: act_, ...extra})) { uSel.clear(); loadUsers(); loadUserMini(); }
+};
+$('kickAll').onclick = async () => { if (await ask({title: 'Sign every user out?', danger: true, confirm: 'Sign everyone out', type: 'SIGN OUT', text: 'Everyone has to sign in again, on every device. Nobody is blocked, and this admin session is not affected.'})) act('/admin/users/kick-all'); };
+
 async function openUser(id) {
   const dr = $('drawer'); dr.innerHTML = '<div class="skeleton" style="width:60%;height:26px"></div>'; dr.classList.add('open');
+  const close = '<button class="btn sm" id="dClose" style="float:right">✕</button>';
   try {
-    const u = await api('/admin/users/' + id);
-    const name = ((u.first_name || '') + ' ' + (u.last_name || '')).trim() || 'User #' + u.id;
-    dr.innerHTML = `<button class="btn sm" id="dClose" style="float:right">✕</button><h3>${esc(name)}</h3><div class="sub">${esc(u.email)}</div>
-      <div class="kv"><span>Status</span><span>${u.verified ? '<span class="tag ok">Verified</span>' : '<span class="tag warn">Unverified</span>'}</span></div>
-      <div class="kv"><span>Joined</span><span>${ago(u.created_at)}</span></div><div class="kv"><span>Last active</span><span>${ago(u.last_active)}</span></div>
-      <div class="kv"><span>Messages</span><span>${num(u.message_count)}</span></div><div class="kv"><span>API keys</span><span>${num(u.active_keys)} active / ${num(u.api_keys)}</span></div>
-      <div class="kv"><span>Email aliases</span><span>${num(u.aliases)}</span></div><div class="kv"><span>Files</span><span>${num(u.files)}</span></div>
-      <div class="kv"><span>Images / code / searches</span><span>${num(u.image_count)} / ${num(u.code_count)} / ${num(u.search_count)}</span></div>
-      <div class="acts"><button class="btn" id="dVerify">${u.verified ? 'Mark unverified' : 'Mark verified'}</button><button class="btn danger" id="dKeys" ${u.active_keys ? '' : 'disabled'}>Revoke API keys</button></div>`;
+    const u = await api('/admin/users/' + id), name = fullName(u) || 'User #' + u.id, sp = u.suspension;
+    const nm = {first_name: u.first_name, last_name: u.last_name, email: u.email};
+    dr.innerHTML = `${close}<div class="dh"><span class="av-w">${avatar(name, u.email)}</span><div><h3>${esc(name)}</h3><div class="sub">${esc(u.email)} · #${u.id}</div></div></div>
+      <div class="tags" style="margin-bottom:14px">${u.verified ? '<span class="tag ok">Verified</span>' : '<span class="tag warn">Unverified</span>'}${u.gmail_synced ? '<span class="tag info">Gmail synced</span>' : ''}</div>
+      ${sp ? `<div class="sban"><b>Suspended ${untilTxt(sp.until)}</b>${sp.reason ? esc(sp.reason) : '<small>No reason given</small>'}<br><button class="btn sm" id="dLift">Lift suspension</button></div>` : ''}
+      <div class="dgrid"><div><b>${num(u.message_count)}</b><span>Messages</span></div><div><b>${num(u.chats)}</b><span>Chats</span></div><div><b>${num(u.files)}</b><span>Files</span></div><div><b>${num(u.memories)}</b><span>Memories</span></div><div><b>${num(u.aliases.length)}</b><span>Aliases</span></div><div><b>${num(u.keys.filter(k => k.active).length)}</b><span>Active keys</span></div></div>
+      <div class="dsec"><div class="kv"><span>Joined</span><span title="${esc(absTime(u.created_at))}">${ago(u.created_at)}</span></div><div class="kv"><span>Last active</span><span title="${esc(absTime(u.last_active))}">${ago(u.last_active)}</span></div><div class="kv"><span>Last sign-in</span><span>${u.last_login ? ago(u.last_login) : '—'}</span></div><div class="kv"><span>Images / code / searches</span><span>${num(u.image_count)} / ${num(u.code_count)} / ${num(u.search_count)}</span></div></div>
+      ${u.aliases.length ? `<div class="dsec"><h4>Email aliases</h4>${u.aliases.map(a => `<div class="dli"><span class="addr">${esc(a.address)}<br><small>→ ${esc(a.target_email)}</small></span><span class="tag ${a.status === 'active' ? 'ok' : 'warn'}">${esc(a.status)}</span></div>`).join('')}</div>` : ''}
+      ${u.keys.length ? `<div class="dsec"><h4>API keys</h4>${u.keys.map(k => `<div class="dli"><span>${esc(k.name)}<br><small>${num(k.requests)} requests · ${k.last_used ? 'used ' + ago(k.last_used) : 'never used'}</small></span><span class="tag ${k.active ? 'ok' : 'bad'}">${k.active ? 'Active' : 'Revoked'}</span></div>`).join('')}</div>` : ''}
+      <div class="dsec"><h4>Private note</h4><textarea class="field" id="dNote" maxlength="1000" placeholder="Only you see this.">${esc(u.note || '')}</textarea><button class="btn sm" id="dNoteSave">Save note</button></div>
+      <div class="dsec"><h4>Account</h4><div class="acts col"><button class="btn" id="dVerify">${u.verified ? '✕ Mark unverified' : '✓ Mark verified'}</button><button class="btn" id="dKick">⎋ Sign out everywhere</button><button class="btn" id="dReset">🔑 Reset password…</button><button class="btn" id="dExport">⬇ Export their data</button></div></div>
+      <div class="dz"><h4>Restrict</h4><div class="acts col">${sp ? '' : '<button class="btn danger" id="dSusp">🚫 Suspend…</button>'}<button class="btn danger" id="dKeys" ${u.keys.some(k => k.active) ? '' : 'disabled'}>Revoke all API keys</button><button class="btn danger" id="dDel">🗑 Delete account…</button></div></div>`;
+    const again = () => { openUser(id); loadUsers(); loadUserMini(); };
     $('dClose').onclick = closeDrawer;
-    $('dVerify').onclick = async () => { if (await act(`/admin/users/${id}/verify`, {verified: !u.verified})) { openUser(id); loadUsers(); } };
-    $('dKeys').onclick = async () => { if (!await ask({title: 'Revoke all API keys?', danger: true, confirm: 'Revoke', text: 'Apps using this user\u2019s keys stop working immediately.'})) return; if (await act(`/admin/users/${id}/revoke-keys`)) openUser(id); };
-  } catch (e) { dr.innerHTML = `<button class="btn sm" id="dClose" style="float:right">✕</button><p class="empty">${esc(e.message)}</p>`; $('dClose').onclick = closeDrawer; }
+    if ($('dLift')) $('dLift').onclick = async () => { if (await act(`/admin/users/${id}/unsuspend`)) again(); };
+    $('dNoteSave').onclick = async () => { if (await act(`/admin/users/${id}/note`, {note: $('dNote').value})) loadUsers(); };
+    $('dVerify').onclick = async () => { if (await act(`/admin/users/${id}/verify`, {verified: !u.verified})) again(); };
+    $('dKick').onclick = async () => { if (await ask({title: `Sign ${u.first_name || 'them'} out?`, confirm: 'Sign out', text: 'Every device is signed out. They can sign back in right away.'})) act(`/admin/users/${id}/kick`); };
+    if ($('dSusp')) $('dSusp').onclick = async () => { const v = await ask({title: `Suspend ${esc(name)}?`, danger: true, confirm: 'Suspend', text: 'They are signed out, cannot sign in, and their API keys are revoked. Their data stays untouched.', fields: SUSP_FIELDS}); if (v && await act(`/admin/users/${id}/suspend`, v)) again(); };
+    $('dKeys').onclick = async () => { if (await ask({title: 'Revoke all API keys?', danger: true, confirm: 'Revoke', text: 'Apps using this user\u2019s keys stop working immediately.'}) && await act(`/admin/users/${id}/revoke-keys`)) again(); };
+    $('dReset').onclick = async () => {
+      if (!await ask({title: 'Reset their password?', confirm: 'Reset', text: 'Their old password stops working and they are signed out. You will get a temporary password to give them. It is shown only once.'})) return;
+      const d = await act(`/admin/users/${id}/reset-password`, null, 'Password reset'); if (!d || !d.password) return;
+      await ask({title: 'Temporary password', confirm: 'Copy & close', text: `Give this to ${esc(u.first_name || 'them')} privately:<br><code style="display:block;margin-top:10px;padding:10px;border-radius:10px;background:rgba(255,255,255,.06);font-size:16px;user-select:all">${esc(d.password)}</code>`});
+      try { await navigator.clipboard.writeText(d.password); toast('Copied', 'ok'); } catch (e) {}
+    };
+    $('dExport').onclick = async () => { try { download(`wizard-user-${id}.json`, JSON.stringify(await api(`/admin/users/${id}/export`), null, 2), 'application/json'); } catch (e) { toast(e.message, 'err'); } };
+    $('dDel').onclick = async () => {
+      const v = await ask({title: `Delete ${esc(name)}?`, danger: true, confirm: 'Delete forever', text: `This removes the account and everything tied to it (chats, memories, keys, aliases, notes). A database backup is saved first. Files kept in Drive storage are not removed.<br><br>Type <b>${esc(u.email)}</b> to confirm.`, fields: [{key: 'confirm_email', placeholder: u.email}]});
+      if (!v) return; const d = await act(`/admin/users/${id}/delete`, v); if (d) { closeDrawer(); loadUsers(); loadUserMini(); }
+    };
+  } catch (e) { dr.innerHTML = `${close}<p class="empty">${esc(e.message)}</p>`; $('dClose').onclick = closeDrawer; }
 }
 function closeDrawer() { $('drawer').classList.remove('open'); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
@@ -602,14 +710,39 @@ $('keysBody').onclick = async e => {
 };
 async function loadAliases() {
   if (!$('aliasBody').children.length) $('aliasBody').innerHTML = SKEL(6, 3);
+  document.querySelectorAll('#aliasChips .chip').forEach(c => c.classList.toggle('on', c.dataset.f === aFilter));
   try {
-    const d = await api('/admin/aliases');
-    $('aliasBody').innerHTML = d.aliases.map(a => `<tr><td class="main-c">${esc(a.alias)}</td><td>${esc(a.target_email)}</td><td>${esc(a.user_email)}</td><td>${ago(a.created_at)}</td>
+    const q = $('aliasQ').value.trim();
+    const d = await api(`/admin/aliases?limit=50&offset=${aPage * 50}` + (aFilter ? '&' + aFilter : '') + (q ? '&q=' + encodeURIComponent(q) : ''));
+    const m = d.summary;
+    $('aMini').innerHTML = [['', m.total, 'Aliases', ''], ['status=active', m.active, 'Active', 'green'], ['status=disabled', m.disabled, 'Disabled', ''], ['problem=orphan', m.orphaned, 'Orphaned', m.orphaned ? 'red' : ''], ['problem=unlinked', m.unlinked, 'Not linked', '']]
+      .map(([f, n, l, c]) => `<button class="${c} ${aFilter === f ? 'on' : ''}" data-f="${f}"><b>${num(n)}</b><span>${l}</span></button>`).join('');
+    $('aNote').hidden = !(m.unlinked && m.total);
+    $('aNoteT').innerHTML = `<b>${num(m.unlinked)} of ${num(m.total)} aliases aren’t linked to a Cloudflare rule.</b><small>They are records in your database. Disabling or deleting one changes the record but cannot stop mail by itself, unless your mail forwarding checks the status.</small>`;
+    $('aOrph').hidden = !m.orphaned;
+    $('aliasBody').innerHTML = d.aliases.map(a => `<tr>
+      <td class="main-c" style="max-width:none;overflow:visible;white-space:normal"><span class="addr">${esc(a.alias)}</span><button class="copy" data-copy="${esc(a.alias)}" title="Copy">⧉</button><div class="tags" style="margin-top:3px">${a.duplicate ? '<span class="tag bad">Duplicate name</span>' : ''}${a.linked ? '<span class="tag info">Cloudflare linked</span>' : ''}</div></td>
+      <td>${a.orphan ? '<span class="tag bad">Owner deleted</span>' : `<div class="who-c"><div><b style="font-weight:500">${esc(a.owner_name || '—')}</b>${a.owner_suspended ? ' <span class="tag bad">Suspended</span>' : ''}<br><small style="color:var(--ink-3)">${esc(a.owner_email)}</small></div></div>`}</td>
+      <td>${esc(a.target_email)}${a.forwards_elsewhere ? '<br><span class="tag warn">Not the owner’s email</span>' : ''}</td>
+      <td title="${esc(absTime(a.created_at))}">${ago(a.created_at)}</td>
       <td>${a.status === 'active' ? '<span class="tag ok">Active</span>' : `<span class="tag warn">${esc(a.status)}</span>`}</td>
-      <td class="r"><button class="btn sm" data-al="${a.id}" data-to="${a.status === 'active' ? 'disabled' : 'active'}">${a.status === 'active' ? 'Disable' : 'Enable'}</button></td></tr>`).join('') || '<tr><td colspan="6">'+EMPTY('No aliases yet.')+'</td></tr>';
+      <td class="r"><div class="btns"><button class="btn sm" data-al="${a.id}" data-to="${a.status === 'active' ? 'disabled' : 'active'}">${a.status === 'active' ? 'Disable' : 'Enable'}</button><button class="btn sm" data-edit="${a.id}" data-cur="${esc(a.target_email)}">Edit</button><button class="btn sm danger" data-del="${a.id}" data-name="${esc(a.alias)}">Delete</button></div></td></tr>`).join('') || '<tr><td colspan="6">' + EMPTY('No aliases match.') + '</td></tr>';
+    $('aliasRange').textContent = (d.total ? d.offset + 1 : 0) + '–' + Math.min(d.total, d.offset + d.aliases.length) + ' of ' + num(d.total);
+    $('aPrev').disabled = d.offset === 0; $('aNext').disabled = d.offset + 50 >= d.total;
   } catch (e) { if (e.message !== 'expired') toast(e.message, 'err'); }
 }
-$('aliasBody').onclick = async e => { const b = e.target.closest('[data-al]'); if (b && await act(`/admin/aliases/${b.dataset.al}/status`, {status: b.dataset.to})) loadAliases(); };
+$('aMini').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { aFilter = b.dataset.f; aPage = 0; loadAliases(); } };
+$('aliasChips').onclick = e => { const c = e.target.closest('.chip'); if (c) { aFilter = c.dataset.f; aPage = 0; loadAliases(); } };
+$('aliasQ').oninput = () => { clearTimeout(userTimer); userTimer = setTimeout(() => { aPage = 0; loadAliases(); }, 280); };
+$('aPrev').onclick = () => { aPage = Math.max(0, aPage - 1); loadAliases(); };
+$('aNext').onclick = () => { aPage++; loadAliases(); };
+$('aOrph').onclick = async () => { if (await ask({title: 'Remove orphaned aliases?', danger: true, confirm: 'Remove', text: 'These belong to accounts that no longer exist. Their names become free to claim again.'}) && await act('/admin/aliases/cleanup-orphans')) loadAliases(); };
+$('aliasBody').onclick = async e => {
+  const c = e.target.closest('[data-copy]'); if (c) { try { await navigator.clipboard.writeText(c.dataset.copy); toast('Copied', 'ok'); } catch (x) {} return; }
+  const t = e.target.closest('[data-al]'); if (t) { if (await act(`/admin/aliases/${t.dataset.al}/status`, {status: t.dataset.to})) loadAliases(); return; }
+  const ed = e.target.closest('[data-edit]'); if (ed) { const v = await ask({title: 'Change forwarding address', confirm: 'Save', text: 'Mail for this alias is forwarded here.', fields: [{key: 'target_email', type: 'email', value: ed.dataset.cur, placeholder: 'name@example.com'}]}); if (v && await act(`/admin/aliases/${ed.dataset.edit}/target`, v)) loadAliases(); return; }
+  const dl = e.target.closest('[data-del]'); if (dl && await ask({title: 'Delete this alias?', danger: true, confirm: 'Delete', text: `<b>${esc(dl.dataset.name)}</b> is removed and the name becomes free for anyone to claim.`}) && await act(`/admin/aliases/${dl.dataset.del}/delete`)) loadAliases();
+};
 
 /* ---------- logs ---------- */
 function paintLogs() {
