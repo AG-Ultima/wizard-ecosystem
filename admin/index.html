@@ -242,6 +242,20 @@ tbody tr{transition:background .12s}
 .scrim.top-aligned{place-items:start center}
 @media(max-width:820px){.kbtn .kl,.kbtn kbd{display:none}}
 
+/* ---------- v3b: health ---------- */
+.dbars{display:flex;align-items:flex-end;gap:6px;height:130px;padding-top:8px}
+.dbar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:100%;position:relative;cursor:default;min-width:0}
+.dbar i{display:block;border-radius:5px 5px 2px 2px;min-height:0}.dbar .ok{background:linear-gradient(180deg,var(--gold-2),rgba(201,168,76,.4))}.dbar .no{background:var(--bad);margin-top:2px;border-radius:3px}
+.dbar span{font-size:9.5px;color:var(--ink-3);text-align:center;margin-top:6px}
+.dbar .tip{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:#000c;border:1px solid var(--line-2);border-radius:8px;padding:4px 9px;font-size:11.5px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;z-index:5}
+.dbar:hover .tip{opacity:1}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink-3);margin-bottom:6px}.legend b{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--ink-2);word-break:break-all}
+.tl{position:relative;margin-left:6px;border-left:1px solid var(--line-2);padding-left:16px}
+.tl>div{position:relative;padding:5px 0 11px}.tl>div::before{content:'';position:absolute;left:-21px;top:11px;width:9px;height:9px;border-radius:50%;background:var(--gold);border:2px solid var(--panel-2)}
+.tl>div.warning::before{background:var(--warn)}.tl>div.error::before{background:var(--bad)}
+.tl small{display:block;color:var(--ink-3)}
+.hist{font-size:12.5px;color:var(--ink-2)}.hist div{display:flex;gap:10px;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05)}.hist div:last-child{border:0}
 /* ---------- v3: users, aliases, drawer ---------- */
 .mini{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .mini button{flex:1;min-width:140px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;transition:border-color .15s,background .15s}
@@ -305,6 +319,7 @@ td .btns{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
     <button class="nav" data-view="users"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c2 .7 3.2 2.4 3.5 5.2"/></svg></span>Users</button>
     <button class="nav" data-view="keys"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></svg></span>API keys</button>
     <button class="nav" data-view="aliases"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></span>Aliases</button>
+    <button class="nav" data-view="health"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></span>Health<span class="count" id="navErr" hidden></span></button>
     <button class="nav" data-view="logs"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>Activity log</button>
     <button class="nav" data-view="broadcast"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1zM15 9a4 4 0 010 6M18 6.5a8 8 0 010 11"/></svg></span>Broadcast</button>
     <button class="nav" data-view="system"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9M6.3 6.6a8 8 0 1011.4 0"/></svg></span>System <span class="count" id="navAlert" hidden>!</span></button>
@@ -374,6 +389,20 @@ td .btns{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
           <div class="pager"><span id="aliasRange"></span><button class="btn sm" id="aPrev">← Prev</button><button class="btn sm" id="aNext">Next →</button></div></div>
       </section>
 
+      <!-- health -->
+      <section id="v-health">
+        <div class="mini" id="hMini"></div>
+        <div class="grid g2e">
+          <div class="card"><div class="card-h"><h3>AI usage</h3><span class="grow"></span><small>last 14 days</small></div><div class="card-b">
+            <div class="legend"><span><b style="background:var(--gold)"></b>Answered</span><span><b style="background:var(--bad)"></b>Model failed &amp; was skipped</span></div>
+            <div class="dbars" id="aiBars"></div></div></div>
+          <div class="card"><div class="card-h"><h3>Models</h3><span class="grow"></span><small id="aiNote"></small></div>
+            <div class="table-wrap"><table><thead><tr><th>Model</th><th class="r">Answered</th><th class="r">Failed</th><th>State</th></tr></thead><tbody id="aiModels"></tbody></table></div></div>
+        </div>
+        <div class="card" style="margin-top:16px"><div class="card-h"><h3>Server errors</h3><span class="grow"></span><div class="chips" id="errChips"></div><button class="btn sm danger" id="errClear">Clear</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Problem</th><th>Where</th><th class="r">Times</th><th>Last seen</th></tr></thead><tbody id="errBody"></tbody></table></div></div>
+      </section>
+
       <!-- logs -->
       <section id="v-logs">
         <div class="tools">
@@ -410,8 +439,13 @@ td .btns{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
           </div></div>
           <div class="card"><div class="card-h"><h3>Pause one area</h3></div><div class="card-b" id="features"></div></div>
         </div>
+        <div class="card" style="margin-top:16px"><div class="card-h"><h3>Email alerts</h3><span class="grow"></span><small id="alTo"></small><button class="btn sm" id="alTest">Send test email</button></div>
+          <div class="card-b"><div class="anote" id="alWarn" hidden><span>ⓘ</span><div><b>RESEND_API_KEY isn’t set on the server.</b><small>Alerts can’t be sent until it is. Verification emails need it too.</small></div></div>
+            <div id="alKinds"></div>
+            <div class="dsec"><h4>Recent alerts</h4><div class="hist" id="alHist"></div></div></div></div>
         <div class="card" style="margin-top:16px"><div class="card-h"><h3>Database backups</h3><span class="grow"></span><small id="bkInfo"></small><button class="btn primary sm" id="bkNew">Back up now</button></div>
-          <div class="table-wrap"><table><thead><tr><th>File</th><th>Created</th><th class="r">Size</th><th></th></tr></thead><tbody id="bkBody"></tbody></table></div></div>
+          <div class="table-wrap"><table><thead><tr><th>File</th><th>Created</th><th class="r">Size</th><th></th></tr></thead><tbody id="bkBody"></tbody></table></div>
+          <div class="card-b" style="border-top:1px solid var(--line)"><div class="sw-row" style="padding:0;border:0"><div class="t"><b>Automatic daily backup</b><small id="abNote">Runs once a day while Wizard has visitors. Add a Scheduled task for quiet days (see below).</small></div><label class="switch"><input type="checkbox" id="abSw" aria-label="Automatic backups"><i></i></label></div></div></div>
         <div class="card danger-zone" style="margin-top:16px"><div class="card-h"><h3>Security</h3></div><div class="card-b" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
           <button class="btn danger" id="logoutAll">Sign out of every admin session</button><span class="help" style="margin:0">Use this if you ever signed in on a device you don't trust.</span></div></div>
       </section>
@@ -432,7 +466,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const num = n => Number(n || 0).toLocaleString();
 let token = null, sys = null, uFilter = 'all', uSel = new Set(), aPage = 0, aFilter = '', userPage = 0, userTimer = null, logLevel = '', logCache = [];
 const PAGE = 25;
-const TITLES = {overview:'Overview', users:'Users', keys:'API keys', aliases:'Aliases', logs:'Activity log', broadcast:'Broadcast', system:'System'};
+const TITLES = {overview:'Overview', users:'Users', keys:'API keys', aliases:'Aliases', health:'Health', logs:'Activity log', broadcast:'Broadcast', system:'System'};
 
 /* ---------- helpers ---------- */
 function toast(msg, kind) {
@@ -516,7 +550,7 @@ function show(v) {
   document.querySelectorAll('.nav[data-view]').forEach(n => n.classList.toggle('active', n.dataset.view === v));
   document.querySelectorAll('.view>section').forEach(s => s.classList.toggle('active', s.id === 'v-' + v));
   $('title').textContent = TITLES[v]; $('side').classList.remove('open'); history.replaceState(null, '', '#' + v);
-  ({overview: loadOverview, users: () => { loadUsers(); loadUserMini(); }, keys: loadKeys, aliases: loadAliases, logs: loadLogs, broadcast: loadBroadcast, system: loadSystem})[v]();
+  ({overview: loadOverview, users: () => { loadUsers(); loadUserMini(); }, keys: loadKeys, aliases: loadAliases, health: loadHealth, logs: loadLogs, broadcast: loadBroadcast, system: loadSystem})[v]();
 }
 document.querySelectorAll('.nav[data-view]').forEach(n => n.onclick = () => show(n.dataset.view));
 $('burger').onclick = () => $('side').classList.toggle('open');
@@ -579,6 +613,7 @@ async function loadOverview() {
       <div class="kv"><span>App memory</span><span>${h.memory_mb ? h.memory_mb + ' MB' : 'N/A'}</span></div>
       <div class="kv"><span>Last backup</span><span>${esc(h.last_backup)}</span></div>
       ${h.disk ? `<div style="padding-top:10px"><div class="kv" style="border:0;padding:0"><span>Your storage</span><span>${num(h.disk.used_mb)} / ${num(h.disk.quota_mb)} MB</span></div><div class="meter"><i class="${pct > 85 ? 'hi' : ''}" style="width:${pct}%"></i></div></div>` : ''}`;
+    $('navErr').hidden = !d.stats.errors_24h; $('navErr').textContent = d.stats.errors_24h || '';
     $('bannerPw').hidden = !d.legacy_password; paintSystem(d.system);
     const A = [];
     if (d.system.mode === 'stopped') A.push(['bad', '⏻', 'Everything is switched off', 'Visitors see a “switched off” message.', 'system', 'Open System']);
@@ -590,6 +625,7 @@ async function loadOverview() {
     if (d.legacy_password) A.push(['warn', '🔑', 'Admin password is still in the source code', 'Set WIZARD_ADMIN_PASSWORD_HASH on the server.', null, '']);
     if (d.stats.suspended) A.push(['warn', '🚫', `${d.stats.suspended} account${d.stats.suspended > 1 ? 's are' : ' is'} suspended`, 'They cannot sign in until you lift it.', 'users:suspended', 'Review']);
     if (d.stats.unverified > 0) A.push(['info', '✉', `${d.stats.unverified} unverified account${d.stats.unverified > 1 ? 's' : ''}`, 'Signed up but never confirmed their email.', 'users:unverified', 'Review']);
+    if (d.stats.errors_24h) A.push(['warn', '⚠', `${d.stats.errors_24h} server error${d.stats.errors_24h > 1 ? 's' : ''} in the last 24 hours`, 'Something crashed. Details are on the Health page.', 'health', 'Open Health']);
     const paused = Object.values(d.system.features_info || {}).filter(f => !f.enabled).length;
     if (paused && d.system.mode === 'normal') A.push(['warn', '⏸', `${paused} area${paused > 1 ? 's are' : ' is'} paused`, 'Some Wizard features are switched off.', 'system', 'Open System']);
     if (!A.length) A.push(['ok', '✓', 'Everything looks healthy', 'Recent backup, plenty of storage, all areas on.', null, '']);
@@ -667,9 +703,11 @@ async function openUser(id) {
       ${u.aliases.length ? `<div class="dsec"><h4>Email aliases</h4>${u.aliases.map(a => `<div class="dli"><span class="addr">${esc(a.address)}<br><small>→ ${esc(a.target_email)}</small></span><span class="tag ${a.status === 'active' ? 'ok' : 'warn'}">${esc(a.status)}</span></div>`).join('')}</div>` : ''}
       ${u.keys.length ? `<div class="dsec"><h4>API keys</h4>${u.keys.map(k => `<div class="dli"><span>${esc(k.name)}<br><small>${num(k.requests)} requests · ${k.last_used ? 'used ' + ago(k.last_used) : 'never used'}</small></span><span class="tag ${k.active ? 'ok' : 'bad'}">${k.active ? 'Active' : 'Revoked'}</span></div>`).join('')}</div>` : ''}
       <div class="dsec"><h4>Private note</h4><textarea class="field" id="dNote" maxlength="1000" placeholder="Only you see this.">${esc(u.note || '')}</textarea><button class="btn sm" id="dNoteSave">Save note</button></div>
+      <div class="dsec"><h4>Timeline</h4><div class="tl" id="dTl"><small style="color:var(--ink-3)">Loading…</small></div></div>
       <div class="dsec"><h4>Account</h4><div class="acts col"><button class="btn" id="dVerify">${u.verified ? '✕ Mark unverified' : '✓ Mark verified'}</button><button class="btn" id="dKick">⎋ Sign out everywhere</button><button class="btn" id="dReset">🔑 Reset password…</button><button class="btn" id="dExport">⬇ Export their data</button></div></div>
       <div class="dz"><h4>Restrict</h4><div class="acts col">${sp ? '' : '<button class="btn danger" id="dSusp">🚫 Suspend…</button>'}<button class="btn danger" id="dKeys" ${u.keys.some(k => k.active) ? '' : 'disabled'}>Revoke all API keys</button><button class="btn danger" id="dDel">🗑 Delete account…</button></div></div>`;
     const again = () => { openUser(id); loadUsers(); loadUserMini(); };
+    api(`/admin/users/${id}/timeline`).then(t => { const el = $('dTl'); if (el) el.innerHTML = t.timeline.map(x => `<div class="${esc(x.level)}">${esc(x.text)}<small title="${esc(absTime(x.t))}">${ago(x.t)}</small></div>`).join('') || '<small style="color:var(--ink-3)">Nothing yet.</small>'; }).catch(() => {});
     $('dClose').onclick = closeDrawer;
     if ($('dLift')) $('dLift').onclick = async () => { if (await act(`/admin/users/${id}/unsuspend`)) again(); };
     $('dNoteSave').onclick = async () => { if (await act(`/admin/users/${id}/note`, {note: $('dNote').value})) loadUsers(); };
@@ -796,7 +834,46 @@ async function loadBackups() {
       <td class="r"><button class="btn sm" data-dl="${esc(b.name)}">Download</button> <button class="btn sm danger" data-del="${esc(b.name)}">Delete</button></td></tr>`).join('') || '<tr><td colspan="4" class="empty">No backups yet.</td></tr>';
   } catch (e) { if (e.message !== 'expired') toast(e.message, 'err'); }
 }
-async function loadSystem() { await refreshSystem(); paintSystemView(); loadBackups(); }
+
+/* ---------- health ---------- */
+let errApp = '';
+const AGO_S = s => s == null ? '' : s < 90 ? s + ' s ago' : s < 5400 ? Math.round(s / 60) + ' min ago' : s < 172800 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' d ago';
+async function loadHealth() {
+  try {
+    const [a, e] = await Promise.all([api('/admin/ai-usage?days=14'), api('/admin/errors')]);
+    const t = a.totals, tok = t.ptok >= 1e6 ? (t.ptok / 1e6).toFixed(1) + 'M' : t.ptok >= 1e3 ? Math.round(t.ptok / 1e3) + 'k' : t.ptok;
+    $('hMini').innerHTML = `<button class="${e.day ? 'red' : 'green'}" data-go="err"><b>${num(e.day)}</b><span>Errors, 24 h</span></button><button><b>${num(t.ok)}</b><span>AI answers, 14 d</span></button><button class="${t.failovers ? '' : 'green'}"><b>${num(t.failovers)}</b><span>Model failovers</span></button><button class="${t.all_failed ? 'red' : 'green'}"><b>${num(t.all_failed)}</b><span>Every model failed</span></button><button><b>≈${tok}</b><span>Prompt tokens</span></button>`;
+    const mx = Math.max(1, ...a.per_day.map(d => d.ok + d.fail));
+    $('aiBars').innerHTML = a.per_day.map(d => `<div class="dbar"><div class="tip">${esc(new Date(d.day + 'T12:00:00').toLocaleDateString(undefined, {weekday: 'short', month: 'short', day: 'numeric'}))} · ${d.ok} answered${d.fail ? ', ' + d.fail + ' failed' : ''}</div><i class="no" style="height:${d.fail / mx * 100}%"></i><i class="ok" style="height:${d.ok / mx * 100}%"></i><span>${d.day.slice(8)}</span></div>`).join('');
+    $('aiNote').textContent = 'token figure is an estimate of prompts only';
+    $('aiModels').innerHTML = a.models.map(m => `<tr><td class="main-c">${esc(m.name)}<br><small class="mono">${esc(m.id)}</small></td><td class="r">${num(m.ok)}</td><td class="r">${num(m.fail)}</td>
+      <td>${m.cooling ? `<span class="tag warn">Resting ${m.cooling < 90 ? m.cooling + ' s' : Math.round(m.cooling / 60) + ' min'}</span>` : '<span class="tag ok">Ready</span>'}${m.last_error ? `<br><small title="${esc(m.last_error)}" style="color:var(--ink-3)">${AGO_S(m.last_error_ago)}: ${esc(m.last_error.slice(0, 50))}…</small>` : ''}</td></tr>`).join('') || '<tr><td colspan="4">' + EMPTY('No AI calls recorded yet. They appear after the first chat.') + '</td></tr>';
+    const apps = Object.keys(e.by_app);
+    $('errChips').innerHTML = ['', ...apps].map(k => `<button class="chip ${k === errApp ? 'on' : ''}" data-a="${esc(k)}">${k ? esc(k) + ' ' + e.by_app[k].total : 'All ' + e.total}</button>`).join('');
+    const g = e.groups.filter(x => !errApp || x.app === errApp);
+    $('errBody').innerHTML = g.map(x => `<tr><td class="main-c"><b style="font-weight:500">${esc(x.type)}</b><br><small style="color:var(--ink-3)">${esc(x.msg.slice(0, 140))}</small></td><td><span class="tag">${esc(x.app)}</span><br><small class="mono">${esc((x.method + ' ' + x.path).trim())}</small></td><td class="r">${num(x.count)}</td><td title="${esc(absTime(x.last))}">${ago(x.last)}</td></tr>`).join('') || '<tr><td colspan="4">' + EMPTY('No server errors in the last 7 days.') + '</td></tr>';
+    $('navErr').hidden = !e.day; $('navErr').textContent = e.day;
+  } catch (er) { if (er.message !== 'expired') toast(er.message, 'err'); }
+}
+$('hMini').onclick = e => { if (e.target.closest('[data-go=err]')) $('errBody').scrollIntoView({behavior: 'smooth', block: 'center'}); };
+$('errChips').onclick = ev => { const c = ev.target.closest('.chip'); if (c) { errApp = c.dataset.a; loadHealth(); } };
+$('errClear').onclick = async () => { if (await ask({title: 'Clear the error feed?', danger: true, confirm: 'Clear', text: 'This only empties the list. It does not fix anything.'}) && await act('/admin/errors/clear')) loadHealth(); };
+
+/* ---------- email alerts + automatic backups ---------- */
+async function loadAlerts() {
+  try {
+    const d = await api('/admin/alerts');
+    $('alTo').textContent = 'to ' + d.to; $('alWarn').hidden = d.resend_configured;
+    $('alKinds').innerHTML = d.kinds.map(k => `<div class="sw-row"><div class="t"><b>${esc(k.label)}</b><small>${esc(k.description)}</small></div><label class="switch"><input type="checkbox" data-kind="${esc(k.key)}" ${k.enabled ? 'checked' : ''} aria-label="${esc(k.label)}"><i></i></label></div>`).join('');
+    $('alHist').innerHTML = d.history.map(h => `<div><span>${h.ok ? '✓' : '<b style="color:var(--bad)">✕</b>'} ${esc(h.subject || '')}${h.ok ? '' : ' <small style="color:var(--bad)">' + esc(h.detail || '') + '</small>'}</span><small style="color:var(--ink-3)">${ago(h.time)}</small></div>`).join('') || '<small style="color:var(--ink-3)">Nothing sent yet.</small>';
+    $('abSw').checked = d.auto_backup;
+    $('abNote').textContent = (d.auto_backup ? 'On. ' : 'Off. ') + 'Last backup: ' + d.last_backup + '. Runs while Wizard has visitors; for quiet days add a PythonAnywhere Scheduled task running wizard_cron.py.';
+  } catch (e) { if (e.message !== 'expired') toast(e.message, 'err'); }
+}
+$('alKinds').onchange = async e => { const c = e.target.closest('[data-kind]'); if (c && !await act('/admin/alerts', {enabled: {[c.dataset.kind]: c.checked}}, 'Saved')) loadAlerts(); };
+$('abSw').onchange = async e => { if (!await act('/admin/alerts', {auto_backup: e.target.checked}, e.target.checked ? 'Automatic backups on' : 'Automatic backups off')) loadAlerts(); else loadAlerts(); };
+$('alTest').onclick = async () => { $('alTest').disabled = true; await act('/admin/alerts/test'); $('alTest').disabled = false; loadAlerts(); };
+async function loadSystem() { await refreshSystem(); paintSystemView(); loadBackups(); loadAlerts(); }
 $('bkNew').onclick = async () => { if (await act('/admin/backup')) loadBackups(); };
 $('bkBody').onclick = async e => {
   const dl = e.target.closest('[data-dl]'), del = e.target.closest('[data-del]');
