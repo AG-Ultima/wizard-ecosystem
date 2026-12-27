@@ -77,8 +77,9 @@ footer a:hover { color: var(--gold-light); }
 </div>
 
 <script>
+// Set ready:true as each app ships. Until then its card shows "Coming soon" instead of a dead link.
 var APPS = [
-  { key: 'docs', name: 'Docs', kind: 'Documents', href: '/studio/docs/', ready: false,
+  { key: 'docs', name: 'Docs', kind: 'Documents', href: '/studio/docs/', ready: true,
     blurb: 'Letters, essays and reports with rich formatting. Exports to Word and PDF.',
     icon: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/>' },
   { key: 'sheets', name: 'Sheets', kind: 'Spreadsheets', href: '/studio/sheets/', ready: false,
