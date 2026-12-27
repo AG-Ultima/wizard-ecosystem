@@ -314,6 +314,32 @@
         .small-label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
         .btn-primary { width: 100%; background: linear-gradient(135deg, var(--gold), var(--gold-deep)); border: none; border-radius: 14px; padding: 12px; font-size: 14px; font-weight: 600; color: var(--ink); margin-top: 4px; }
         .btn-primary:disabled { opacity: .6; }
+        .folder-subs { display: flex; flex-direction: column; gap: 1px; margin: -2px 0 4px 34px; }
+        .folder-subs[hidden] { display: none; }
+        .folder-sub { display: flex; justify-content: space-between; align-items: center; background: none; border: 0; color: var(--muted); font-size: 12px; padding: 4px 10px; border-radius: 8px; text-align: left; }
+        .folder-sub:hover { background: rgba(255,255,255,.05); color: var(--text, #d4d0e8); }
+        .folder-sub .fc { font-size: 10.5px; font-weight: 700; color: var(--gold-light); }
+        .folder-sub .fc:empty { display: none; }
+        .sidebar.collapsed .folder-subs { display: none; }
+        .cat-readall { margin-left: auto; align-self: center; background: none; border: 1px solid var(--border); color: var(--muted); font-size: 11.5px; padding: 4px 10px; border-radius: 100px; white-space: nowrap; margin-bottom: 4px; }
+        .cat-readall:hover { color: var(--gold-light); border-color: var(--border-strong); }
+        .cat-readall[hidden] { display: none; }
+        .ub-danger { margin-left: 6px; }
+        .when-presets { display: grid; gap: 8px; margin-bottom: 14px; }
+        .when-presets button { display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; background: var(--ink-3); border: 1px solid var(--border); color: inherit; border-radius: 12px; padding: 11px 14px; font-size: 14px; }
+        .when-presets button:hover { border-color: var(--border-strong); }
+        .when-presets .w { color: var(--muted); font-size: 12.5px; }
+        .sp-head { padding: 14px 16px 6px; color: var(--muted); font-size: 12.5px; }
+        .sp-row { display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+        .sp-main { flex: 1; min-width: 0; }
+        .sp-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sp-sub { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sp-when { font-size: 12px; color: var(--gold-light); white-space: nowrap; }
+        .sp-when.bad { color: #ff8f8f; }
+        .sp-btns { display: flex; gap: 6px; }
+        .sp-btns button { background: none; border: 1px solid var(--border); color: inherit; border-radius: 100px; font-size: 12px; padding: 5px 11px; }
+        .sp-btns button:hover { border-color: var(--border-strong); }
+        .sp-empty { padding: 48px 20px; text-align: center; color: var(--muted); }
         .btn-secondary { width: 100%; background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 14px; padding: 10px; font-size: 13px; color: var(--muted); margin-top: 10px; }
         .btn-secondary:hover { color: var(--silver); border-color: var(--border-strong); }
         .warning-box { background: rgba(251,191,36,0.07); border: 1px solid rgba(251,191,36,0.25); border-radius: 12px; padding: 12px; font-size: 12px; color: var(--warning); margin-top: 10px; line-height: 1.6; }
@@ -757,7 +783,14 @@
             <nav class="folder-section" aria-label="Folders">
                 <div class="folder-label">Folders</div>
                 <button class="folder-item active" data-folder="INBOX" title="Inbox (G then I)"><span class="ic" data-icon="inbox"></span><span class="folder-name">Inbox</span><span class="folder-count" id="inbox-count"></span></button>
+                <div class="folder-subs" id="inbox-subs" hidden>
+                    <button type="button" class="folder-sub" data-subcat="primary">Primary<span class="fc"></span></button>
+                    <button type="button" class="folder-sub" data-subcat="newsletters">Newsletters<span class="fc"></span></button>
+                    <button type="button" class="folder-sub" data-subcat="updates">Updates<span class="fc"></span></button>
+                </div>
                 <button class="folder-item" data-folder="STARRED" title="Starred (G then S)"><span class="ic" data-icon="star"></span><span class="folder-name">Starred</span></button>
+                <button class="folder-item" data-folder="SNOOZED" title="Snoozed"><span class="ic" data-icon="clock"></span><span class="folder-name">Snoozed</span><span class="folder-count" id="snz-count"></span></button>
+                <button class="folder-item" data-folder="SCHEDULED" title="Scheduled to send"><span class="ic" data-icon="send"></span><span class="folder-name">Scheduled</span><span class="folder-count" id="sch-count"></span></button>
                 <button class="folder-item" data-folder="SENT" title="Sent (G then T)"><span class="ic" data-icon="send"></span><span class="folder-name">Sent</span></button>
                 <button class="folder-item" data-folder="DRAFTS" title="Drafts (G then D)"><span class="ic" data-icon="draft"></span><span class="folder-name">Drafts</span></button>
                 <button class="folder-item" data-folder="ARCHIVE" title="Archive"><span class="ic" data-icon="archive"></span><span class="folder-name">Archive</span></button>
@@ -807,6 +840,7 @@
                         <button class="cat-tab" data-cat="primary" role="tab">Primary<span class="cc"></span></button>
                         <button class="cat-tab" data-cat="newsletters" role="tab">Newsletters<span class="cc"></span></button>
                         <button class="cat-tab" data-cat="updates" role="tab">Updates<span class="cc"></span></button>
+                        <button type="button" class="cat-readall" id="cat-readall" title="Mark the unread messages in this tab as read">✓ Mark tab read</button>
                     </div>
                     <div class="list-head">
                         <div class="filters" role="tablist" aria-label="Filter">
@@ -852,6 +886,7 @@
                                     <button class="action-btn" data-act="aidraft" title="Draft a reply with AI"><span class="ic" data-icon="sparkle"></span><span class="lbl">AI reply</span></button>
                                     <button class="action-btn icon" data-act="star" id="star-current" aria-label="Star" title="Star (S)"><span class="ic" data-icon="star"></span></button>
                                     <button class="action-btn icon" data-act="unread" aria-label="Mark as unread" title="Mark as unread (Shift+U)"><span class="ic" data-icon="mail"></span></button>
+                                    <button class="action-btn icon" data-act="snooze" aria-label="Snooze" title="Snooze (B)"><span class="ic" data-icon="clock"></span></button>
                                     <button class="action-btn icon" data-act="archive" aria-label="Archive" title="Archive (E)"><span class="ic" data-icon="archive"></span></button>
                                     <button class="action-btn icon" data-act="spam" aria-label="Report spam" title="Report spam (!)"><span class="ic" data-icon="spam"></span></button>
                                     <button class="action-btn icon" data-act="inbox" aria-label="Move to inbox" title="Move to inbox" hidden><span class="ic" data-icon="inbox"></span></button>
@@ -875,6 +910,7 @@
                                 <span class="ub-ic" aria-hidden="true">✉</span>
                                 <span class="ub-text" id="unsub-text"></span>
                                 <button type="button" id="unsub-btn">Unsubscribe</button>
+                                <button type="button" id="unsub-del-btn" class="ub-danger">Unsubscribe &amp; delete all</button>
                             </div>
                             <div id="remote-banner" class="remote-banner" style="display:none;">
                                 <span>Remote images are blocked to protect your privacy.</span>
@@ -963,6 +999,7 @@
                     <option value="4">Large</option>
                 </select>
                 <button class="fmt-btn tpl-btn" id="tpl-btn" type="button" aria-label="Insert a template" aria-haspopup="true" title="Insert a template"><span class="ic" data-icon="sparkle"></span><span class="tpl-lbl">Templates</span></button>
+                <button class="fmt-btn tpl-btn" id="later-btn" type="button" aria-label="Send later" title="Send later"><span class="ic" data-icon="clock"></span><span class="tpl-lbl">Send later</span></button>
                 <button class="fmt-btn" id="attach-trigger" aria-label="Attach files" title="Attach files"><span class="ic" data-icon="paperclip"></span></button>
                 <span class="foot-spacer"></span>
                 <button class="fmt-btn" id="discard-btn" aria-label="Discard draft" title="Discard draft"><span class="ic" data-icon="trash"></span></button>
@@ -971,6 +1008,18 @@
     </div>
 
     <div id="tpl-menu" class="tpl-menu" role="menu" hidden></div>
+
+    <!-- Snooze / send later -->
+    <div id="when-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="when-title">
+        <div class="modal-box when-box">
+            <h2 class="modal-title" id="when-title">Snooze until…</h2>
+            <div id="when-presets" class="when-presets"></div>
+            <label class="small-label" for="when-custom">Pick a date and time</label>
+            <input type="datetime-local" id="when-custom" class="field">
+            <button class="btn-primary" id="when-go">Choose this time</button>
+            <button class="btn-secondary" id="when-cancel">Cancel</button>
+        </div>
+    </div>
 
     <!-- Command palette -->
     <div id="palette-modal" class="modal-overlay top" role="dialog" aria-modal="true" aria-label="Command palette">
@@ -1144,7 +1193,8 @@
 
         const API = 'https://arnav0928.pythonanywhere.com';
         const $ = id => document.getElementById(id);
-        const TITLES = { INBOX: 'Inbox', STARRED: 'Starred', SENT: 'Sent', SPAM: 'Spam', TRASH: 'Trash', DRAFTS: 'Drafts', ARCHIVE: 'Archive' };
+        const TITLES = { INBOX: 'Inbox', STARRED: 'Starred', SENT: 'Sent', SPAM: 'Spam', TRASH: 'Trash', DRAFTS: 'Drafts', ARCHIVE: 'Archive', SNOOZED: 'Snoozed', SCHEDULED: 'Scheduled' };
+        const SPECIAL = new Set(['SNOOZED', 'SCHEDULED']);
         const UNDO_DELETE_MS = 6000, POLL_MS = 30000;
         const LS = { inbox: 'wm:inbox:v1', settings: 'wm:settings:v1', contacts: 'wm:contacts:v1', draft: 'wm:draft:v1', trusted: 'wm:trusted:v1', sidebar: 'wm:sidebar:v1', tpl: 'wm:tpl:v1', unsub: 'wm:unsub:v1', cat: 'wm:cat:v1' };
         const IS_MAC = /Mac|iPhone|iPad/i.test((navigator.platform || '') + ' ' + (navigator.userAgent || ''));
@@ -1257,6 +1307,7 @@
             forward: svg('<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0-6 6v3"/>'),
             star: svg('<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'),
             trash: svg('<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/>'),
+            clock: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
             mail: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'),
             chevup: svg('<path d="m6 15 6-6 6 6"/>'),
             chevdown: svg('<path d="m6 9 6 6 6-6"/>'),
@@ -1573,6 +1624,7 @@
         async function loadEmails(opts) {
             const o = opts || {}, silent = !!o.silent, append = !!o.append;
             if (!connected) return;
+            if (SPECIAL.has(currentFolder)) { renderSpecial(); return; }
             const seq = ++loadSeq, nextPage = append ? page + 1 : 0, key = cacheKey(), folder = currentFolder, query = currentQuery;
             if (!append && !silent) {
                 const cached = listCache.get(key);
@@ -1611,6 +1663,9 @@
             }
         }
         function afterInboxLoad(list) {
+            const woke = list.filter(e => e.woke);
+            if (woke.length) toast(woke.length === 1 ? 'A snoozed message is back: ' + (woke[0].subject || '(no subject)') : woke.length + ' snoozed messages are back');
+            refreshCounts();
             if (inboxPrimed) { const fresh = detectNew(knownIds, list); if (fresh.length) notifyNew(fresh); }
             list.forEach(e => knownIds.add(e.id)); inboxPrimed = true;
         }
@@ -2441,6 +2496,10 @@
         let palItems = [], palIdx = 0;
         function commands() {
             const c = [];
+            c.push({ icon: 'clock', label: 'Snooze…', hint: 'B', run: () => openWhen('snooze') });
+            c.push({ icon: 'send', label: 'Go to Scheduled', hint: '', run: () => setFolder('SCHEDULED') });
+            c.push({ icon: 'clock', label: 'Go to Snoozed', hint: '', run: () => setFolder('SNOOZED') });
+            if (catActive()) c.push({ icon: 'mail', label: 'Mark this tab as read', hint: '', run: markTabRead });
             if (openMsg) {
                 const em = currentEmails.find(e => e.id === openMsg.id), starred = em && em.is_starred;
                 c.push({ icon: 'reply', label: 'Reply', hint: 'R', run: () => openReply(false) });
@@ -2518,6 +2577,7 @@
         }
         function catActive() { return settings.tabs !== false && currentFolder === 'INBOX' && !currentQuery; }
         function updateCats() {
+            updateSubs();
             const bar = $('cat-tabs'); if (!bar) return;
             const on = catActive(); bar.hidden = !on;
             if (!on) return;
@@ -2559,6 +2619,199 @@
             if (openMsg === m) showUnsub();
         }
 
+
+        // ---------- snooze, send later, scheduled/snoozed views ----------
+        const pad2 = n => String(n).padStart(2, '0');
+        function atHour(d, h) { const x = new Date(d); x.setHours(h, 0, 0, 0); return x; }
+        function whenPresets() {
+            const now = new Date(), day = now.getDay(), out = [];
+            const later = new Date(now.getTime() + 3 * 3600e3); later.setMinutes(0, 0, 0); later.setHours(later.getHours() + 1);
+            out.push(['Later today', later]);
+            const tom = new Date(now); tom.setDate(tom.getDate() + 1);
+            out.push(['Tomorrow morning', atHour(tom, 8)]);
+            out.push(['Tomorrow afternoon', atHour(tom, 13)]);
+            const sat = new Date(now); sat.setDate(sat.getDate() + ((6 - day + 7) % 7 || 7));
+            if (day !== 5 && day !== 6 && day !== 0) out.push(['This weekend', atHour(sat, 9)]);
+            const mon = new Date(now); mon.setDate(mon.getDate() + ((1 - day + 7) % 7 || 7));
+            out.push(['Next week', atHour(mon, 8)]);
+            return out.filter(x => x[1] - now > 60e3);
+        }
+        const whenFmt = d => d.toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+        let whenState = null;
+        function openWhen(mode, ids) {
+            if (mode === 'snooze') {
+                ids = (ids || targetIds()).slice(); if (!ids.length) return;
+                if (SPECIAL.has(currentFolder)) return;
+            }
+            whenState = { mode, ids };
+            $('when-title').textContent = mode === 'snooze' ? 'Snooze until…' : 'Send later…';
+            $('when-go').textContent = mode === 'snooze' ? 'Snooze until this time' : 'Schedule for this time';
+            $('when-presets').innerHTML = whenPresets().map((p, i) => '<button type="button" data-i="' + i + '">' + esc(p[0]) + '<span class="w">' + esc(whenFmt(p[1])) + '</span></button>').join('');
+            const mn = new Date(Date.now() + 120e3); $('when-custom').min = mn.getFullYear() + '-' + pad2(mn.getMonth() + 1) + '-' + pad2(mn.getDate()) + 'T' + pad2(mn.getHours()) + ':' + pad2(mn.getMinutes());
+            $('when-custom').value = '';
+            openModal('when-modal');
+        }
+        function whenChosen(d) {
+            const st = whenState; closeModal('when-modal'); whenState = null;
+            if (!st) return;
+            const t = Math.floor(d.getTime() / 1000);
+            if (st.mode === 'snooze') snoozeIds(st.ids, t); else scheduleSend(t);
+        }
+        $('when-presets').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) whenChosen(whenPresets()[+b.dataset.i][1]); });
+        $('when-go').onclick = () => {
+            const v = $('when-custom').value; if (!v) { toast('Pick a date and time first', 'err'); return; }
+            const d = new Date(v); if (isNaN(d) || d - Date.now() < 60e3) { toast('Pick a time in the future', 'err'); return; }
+            whenChosen(d);
+        };
+        $('when-cancel').onclick = () => { whenState = null; closeModal('when-modal'); };
+
+        async function snoozeIds(ids, until) {
+            ids = expandIds(ids);
+            const folder = currentFolder, idset = new Set(ids);
+            const items = currentEmails.filter(e => idset.has(e.id));
+            if (!items.length) return;
+            const info = {}; items.forEach(e => { info[e.id] = { subject: e.subject || '', from: e.from || '' }; });
+            const r = await api('/api/mail/snooze', { method: 'POST', json: { ids: items.map(e => e.id), folder, until, info } });
+            if (!r.ok) { toast(r.data.error || 'Could not snooze', 'err'); return; }
+            const openGone = openMsg && idset.has(openMsg.id);
+            const nextId = openGone && !isMobileLayout() ? neighborId(openMsg.id) : null;
+            currentEmails = currentEmails.filter(e => !idset.has(e.id)); ids.forEach(id => selected.delete(id));
+            syncCache(); recountUnread(); updateBatchBar(); renderList();
+            if (openGone) { if (nextId) openEmail(nextId); else closeReader(); }
+            refreshCounts(true);
+            showSnack('Snoozed until ' + whenFmt(new Date(until * 1000)), 'Undo', async () => {
+                await api('/api/mail/unsnooze', { method: 'POST', json: { ids: items.map(e => e.id), folder } });
+                refreshCounts(true); if (currentFolder === folder) loadEmails({ silent: true }); toast('Snooze removed');
+            }, 7000);
+        }
+        async function scheduleSend(t) {
+            rc.to.commit(); rc.cc.commit(); rc.bcc.commit();
+            if (!rc.to.list.length) { toast('Add a recipient', 'err'); rc.to.input.focus(); return; }
+            const bad = [...rc.to.list, ...rc.cc.list, ...rc.bcc.list].filter(c => !c.valid);
+            if (bad.length) { toast('\u201c' + bad[0].email + '\u201d isn\u2019t a valid address', 'err'); return; }
+            if (attachments.length) { toast('Messages with attachments can\u2019t be scheduled yet. Send it now, or remove the attachments.', 'err'); return; }
+            let subject = $('compose-subject').value.trim();
+            if (!subject) { if (!confirm('Schedule without a subject?')) return; subject = '(no subject)'; }
+            const p = captureCompose(); p.subject = subject;
+            const r = await api('/api/mail/schedule', { method: 'POST', json: { to: p.to.join(', '), cc: p.cc.join(', '), bcc: p.bcc.join(', '), subject, body: p.html, in_reply_to: p.inReplyTo, references: p.references, send_at: t } });
+            if (!r.ok) { toast(r.data.error || 'Could not schedule', 'err'); return; }
+            composeDirty = false; clearDraft(); hideCompose(); resetCompose();
+            learn([...p.to, ...p.cc, ...p.bcc], 3);
+            refreshCounts(true);
+            showSnack('Scheduled for ' + whenFmt(new Date(t * 1000)), 'View', () => setFolder('SCHEDULED'), 6000);
+            if (currentFolder === 'SCHEDULED') renderSpecial();
+        }
+        let cntAt = 0;
+        async function refreshCounts(force) {
+            if (!connected || (!force && Date.now() - cntAt < 45e3)) return;
+            cntAt = Date.now();
+            const [a, b] = await Promise.all([api('/api/mail/snoozed', { quiet: true }), api('/api/mail/scheduled', { quiet: true })]);
+            const set = (id, r, k) => { $(id).textContent = r.ok && (r.data[k] || []).length ? String(r.data[k].length) : ''; };
+            set('snz-count', a, 'snoozed'); set('sch-count', b, 'scheduled');
+        }
+        async function renderSpecial() {
+            const folder = currentFolder, list = $('email-list');
+            currentEmails = []; hasMore = false; $('list-count').textContent = ''; updateCats();
+            const hf = document.querySelector('.list-head .filters'); if (hf) hf.hidden = true;
+            const snz = folder === 'SNOOZED';
+            const r = await api(snz ? '/api/mail/snoozed' : '/api/mail/scheduled', { quiet: true });
+            if (currentFolder !== folder) return;
+            if (!r.ok) { list.innerHTML = '<div class="sp-empty">' + esc(r.data.error || 'Could not load this view.') + '</div>'; return; }
+            const rows = snz ? r.data.snoozed : r.data.scheduled, now = r.data.now || Date.now() / 1000;
+            $(snz ? 'snz-count' : 'sch-count').textContent = rows.length ? String(rows.length) : '';
+            if (!rows.length) { list.innerHTML = '<div class="sp-empty">' + (snz ? 'Nothing snoozed.<br>Snooze a message to bring it back when you need it.' : 'Nothing scheduled.<br>Use \u201cSend later\u201d when writing a message.') + '</div>'; return; }
+            const head = snz ? 'These come back to your inbox, unread, at the time shown.' : 'Sent automatically at the time shown. If the tower is quiet they can go out a minute or two late.';
+            list.innerHTML = '<div class="sp-head">' + head + '</div>' + rows.map(x => {
+                const when = new Date((snz ? x.until : x.send_at) * 1000);
+                const failed = x.status === 'failed', late = !snz && !failed && x.send_at < now - 90;
+                const whenTxt = failed ? 'Failed: ' + (x.error || 'could not send') : (late ? 'Due ' : '') + when.toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+                const title = snz ? (x.subject || '(no subject)') : (x.subject || '(no subject)');
+                const sub = snz ? (parseAddr(x.sender || '').name || x.sender || '') : 'To ' + (x.to_addr || '');
+                return '<div class="sp-row" data-sp-id="' + esc(String(x.id)) + '" data-uid="' + esc(String(x.uid || '')) + '" data-fld="' + esc(x.folder || '') + '"><div class="sp-main"><div class="sp-title">' + esc(title) + '</div><div class="sp-sub">' + esc(sub) + '</div></div><div class="sp-when' + (failed || late ? ' bad' : '') + '">' + esc(whenTxt) + '</div><div class="sp-btns">' +
+                    (snz ? '<button type="button" data-sp="unsnooze">Bring back now</button>' : '<button type="button" data-sp="edit">Edit</button><button type="button" data-sp="cancel">Cancel</button>') + '</div></div>';
+            }).join('');
+        }
+        $('email-list').addEventListener('click', async e => {
+            const b = e.target.closest('[data-sp]'); if (!b) return;
+            const row = b.closest('.sp-row'); b.disabled = true;
+            if (b.dataset.sp === 'unsnooze') {
+                await api('/api/mail/unsnooze', { method: 'POST', json: { ids: [row.dataset.uid], folder: row.dataset.fld } });
+                toast('Back in your inbox'); invalidateCache('INBOX');
+            } else {
+                if (b.dataset.sp === 'cancel' && !confirm('Cancel this scheduled message? It will be discarded.')) { b.disabled = false; return; }
+                const r = await api('/api/mail/scheduled/' + encodeURIComponent(row.dataset.spId) + '/cancel', { method: 'POST' });
+                if (!r.ok) toast(r.data.error || 'Could not change it', 'err');
+                else if (b.dataset.sp === 'edit') {
+                    const d = r.data.draft;
+                    restoreCompose({ title: 'Edit scheduled message', to: splitAddrs(d.to || ''), cc: splitAddrs(d.cc || ''), bcc: splitAddrs(d.bcc || ''), subject: d.subject, html: d.body, inReplyTo: d.in_reply_to, references: d.references, files: [] });
+                    toast('Unscheduled. Send it now or pick a new time.');
+                } else toast('Scheduled message cancelled');
+            }
+            refreshCounts(true); renderSpecial();
+        });
+        $('later-btn').onclick = () => { if (attachments.length) { toast('Messages with attachments can\u2019t be scheduled yet.', 'err'); return; } openWhen('schedule'); };
+
+        // ---------- mark a tab read / sidebar tab counts ----------
+        async function markTabRead() {
+            if (!catActive()) return;
+            const ids = currentEmails.filter(e => e.unread && (catTab === 'all' || catOf(e) === catTab)).map(e => e.id);
+            if (!ids.length) { toast('Nothing unread in this tab'); return; }
+            const folder = currentFolder; let fail = false;
+            for (let i = 0; i < ids.length; i += 200) {
+                const r = await api('/api/mail/batch', { method: 'POST', json: { action: 'read', ids: ids.slice(i, i + 200), folder }, quiet: true });
+                if (!r.ok) fail = true;
+            }
+            if (currentFolder !== folder) return;
+            const set = new Set(ids);
+            currentEmails.forEach(e => { if (set.has(e.id) && !fail) { e.unread = false; e.is_read = true; } });
+            syncCache(); recountUnread(); renderList(); updateBatchBar();
+            if (fail) { toast('Some messages could not be updated', 'err'); loadEmails({ silent: true }); }
+            else toast('Marked ' + ids.length + ' as read' + (hasMore ? ' (loaded messages only)' : ''));
+        }
+        $('cat-readall').onclick = markTabRead;
+        let subCounts = { primary: 0, newsletters: 0, updates: 0 };
+        function updateSubs() {
+            const box = $('inbox-subs'); if (!box) return;
+            const on = settings.tabs !== false;
+            box.hidden = !on; if (!on) return;
+            if (currentFolder === 'INBOX' && !currentQuery) {
+                subCounts = { primary: 0, newsletters: 0, updates: 0 };
+                for (const e of currentEmails) if (e.unread) subCounts[catOf(e)]++;
+            }
+            const n = subCounts;
+            box.querySelectorAll('.folder-sub').forEach(b => { const c = b.querySelector('.fc'), v = n[b.dataset.subcat]; c.textContent = v > 99 ? '99+' : (v || ''); });
+        }
+        $('inbox-subs').addEventListener('click', e => {
+            const b = e.target.closest('[data-subcat]'); if (!b) return;
+            catTab = b.dataset.subcat; store.set(LS.cat, catTab);
+            if (currentFolder !== 'INBOX') setFolder('INBOX'); else { cursorId = null; selected.clear(); updateBatchBar(); renderList(); }
+            closeSidebar();
+        });
+
+        // ---------- unsubscribe & delete everything from the sender ----------
+        async function doUnsubDelete() {
+            const m = openMsg; if (!m) return;
+            const a = parseAddr(m.from), who = a.name || a.email, folder = currentFolder;
+            const c = await api('/api/mail/sender-count', { method: 'POST', json: { uid: m.id, folder } });
+            if (!c.ok) { toast(c.data.error || 'Could not look up this sender', 'err'); return; }
+            const u = m.unsubscribe, canUnsub = u && u.available && u.method !== 'link';
+            if (!confirm((canUnsub ? 'Unsubscribe from ' + who + ' and move' : 'Move') + ' all ' + c.data.count + ' message' + (c.data.count === 1 ? '' : 's') + ' from ' + c.data.address + ' in ' + (TITLES[folder] || 'this folder') + ' to Trash?' + (canUnsub ? '' : '\n\n(This sender has no one-click unsubscribe, so only the deleting happens.)'))) return;
+            const b = $('unsub-del-btn'); b.disabled = true; b.textContent = 'Working\u2026';
+            if (canUnsub) {
+                const r = await api('/api/mail/unsubscribe/' + encodeURIComponent(m.id), { method: 'POST', json: { folder } });
+                if (r.ok && r.data.success) { unsubDone.add((a.email || '').toLowerCase()); store.set(LS.unsub, [...unsubDone].slice(-300)); }
+                else toast(r.data.error || 'Could not unsubscribe, deleting anyway', 'err');
+            }
+            const d = await api('/api/mail/delete-sender', { method: 'POST', json: { uid: m.id, folder } });
+            b.disabled = false; b.textContent = 'Unsubscribe & delete all';
+            if (!d.ok) { toast(d.data.error || 'Could not delete', 'err'); return; }
+            const gone = new Set(d.data.uids || []);
+            if (currentFolder === folder) { currentEmails = currentEmails.filter(e => !gone.has(e.id)); }
+            closeReader(); syncCache(); recountUnread(); renderList(); updateBatchBar(); invalidateCache('TRASH');
+            toast(d.data.deleted + ' message' + (d.data.deleted === 1 ? '' : 's') + ' from ' + who + ' moved to Trash');
+        }
+        $('unsub-del-btn').onclick = doUnsubDelete;
+
         // ---------- reply templates ----------
         const TPL_DEFAULT = [
             { id: 't1', name: 'Thanks', body: 'Hi {name},\n\nThanks so much, I really appreciate it.\n\nBest,' },
@@ -2598,6 +2851,7 @@
 
         // ---------- navigation / sidebar ----------
         function setFolder(folder) {
+            const hf0 = document.querySelector('.list-head .filters'); if (hf0) hf0.hidden = false;
             currentFolder = folder; currentQuery = ''; $('search-input').value = ''; filter = 'all'; cursorId = null;
             document.querySelectorAll('.pill-filter').forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
             document.querySelectorAll('.folder-item').forEach(x => x.classList.toggle('active', x.dataset.folder === folder));
@@ -2660,7 +2914,7 @@
         $('email-view').addEventListener('click', e => {
             const b = e.target.closest('[data-act]'); if (b && openMsg) {
                 const id = openMsg.id;
-                ({ reply: () => openReply(false), replyall: () => openReply(true), forward: openForward, star: () => toggleStar(id), unread: () => markUnread(id), delete: () => queueDelete([id]), archive: () => queueAction([id], 'archive'), spam: () => queueAction([id], 'spam'), inbox: () => queueAction([id], 'inbox'), more: () => openPalette(), aidraft: () => { aiReplyContext = true; $('ai-draft-result').style.display = 'none'; openModal('ai-draft-modal'); } })[b.dataset.act]();
+                ({ reply: () => openReply(false), replyall: () => openReply(true), forward: openForward, star: () => toggleStar(id), unread: () => markUnread(id), delete: () => queueDelete([id]), archive: () => queueAction([id], 'archive'), spam: () => queueAction([id], 'spam'), inbox: () => queueAction([id], 'inbox'), snooze: () => openWhen('snooze', [id]), more: () => openPalette(), aidraft: () => { aiReplyContext = true; $('ai-draft-result').style.display = 'none'; openModal('ai-draft-modal'); } })[b.dataset.act]();
                 return;
             }
             if (e.target.closest('#thread-stack')) { threadClick(e); return; }
@@ -2868,6 +3122,7 @@
                 case 'U': { const id = openMsg ? openMsg.id : cursorId; if (id) { e.preventDefault(); markUnread(id); } break; }
                 case 's': { const ids = targetIds(); if (ids.length === 1) { e.preventDefault(); toggleStar(ids[0]); } else if (ids.length) { e.preventDefault(); batchStar(); } break; }
                 case 'x': if (cursorId && !openMsg) { e.preventDefault(); toggleSelect(cursorId, !selected.has(cursorId)); } break;
+                case 'b': { const ids = targetIds(); if (ids.length && !SPECIAL.has(currentFolder)) { e.preventDefault(); openWhen('snooze', ids); } break; }
                 case 'e': { const ids = targetIds(); if (ids.length) { e.preventDefault(); queueAction(ids, moveKind()); } break; }
                 case '!': { const ids = targetIds(); if (ids.length) { e.preventDefault(); queueAction(ids, 'spam'); } break; }
                 case '#': case 'Delete': { const ids = targetIds(); if (ids.length) { e.preventDefault(); queueDelete(ids); } break; }
