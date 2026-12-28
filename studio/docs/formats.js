@@ -25,7 +25,7 @@ function parseColor(c) {
   return null;
 }
 function parsePt(v) {              // CSS length -> points
-  if (!v) return null; var m = String(v).trim().match(/^([\d.]+)\s*(pt|px|em|rem|%)?$/i); if (!m) return null;
+  if (!v) return null; var m = String(v).trim().match(/^(-?[\d.]+)\s*(pt|px|em|rem|%)?$/i); if (!m) return null;
   var n = parseFloat(m[1]), u = (m[2] || 'px').toLowerCase();
   if (u === 'pt') return n; if (u === 'px') return n * 0.75; if (u === 'em' || u === 'rem') return n * 11; return null;
 }
@@ -36,6 +36,28 @@ function cleanFont(f) {
   if (l === 'serif' || l === 'ui-serif') return 'Times New Roman';
   if (l === 'monospace' || l === 'ui-monospace') return 'Courier New';
   return first;
+}
+var PAGES = { letter: [8.5, 11], a4: [8.2677, 11.6929], legal: [8.5, 14] };
+function normMeta(m) {
+  m = m && typeof m === 'object' ? m : {};
+  var mg = m.margins || {}, num = function (v, d, lo, hi) { v = parseFloat(v); return isNaN(v) ? d : Math.max(lo, Math.min(hi, v)); };
+  function hf(x) { return x && typeof x.text === 'string' && x.text.trim() ? { text: x.text.slice(0, 200), align: /^(left|center|right)$/.test(x.align) ? x.align : 'left' } : null; }
+  return {
+    page: PAGES[m.page] ? m.page : 'letter', orient: m.orient === 'landscape' ? 'landscape' : 'portrait',
+    margins: { t: num(mg.t, 1, 0.2, 3), r: num(mg.r, 1, 0.2, 3), b: num(mg.b, 1, 0.2, 3), l: num(mg.l, 1, 0.2, 3) },
+    font: typeof m.font === 'string' && m.font.trim() ? m.font.replace(/["'<>&;]/g, '').slice(0, 60) : 'Arial',
+    size: num(m.size, 11, 6, 72), lh: num(m.lh, 1.15, 1, 4), pa: num(m.pa, 6, 0, 72),
+    header: hf(m.header), footer: hf(m.footer)
+  };
+}
+function pageDims(M) { var d = PAGES[M.page]; return M.orient === 'landscape' ? [d[1], d[0]] : [d[0], d[1]]; }
+function paraProps(n) {
+  var o = {}, lh = (sty(n, 'line-height') || '').trim();
+  if (/^[\d.]+$/.test(lh) && +lh >= 0.5 && +lh <= 5) o.lh = +lh; else if (/^[\d.]+%$/.test(lh)) o.lh = parseFloat(lh) / 100;
+  var mt = parsePt(sty(n, 'margin-top')), mb = parsePt(sty(n, 'margin-bottom')), ti = parsePt(sty(n, 'text-indent')), ml = parsePt(sty(n, 'margin-left'));
+  if (mt !== null && sty(n, 'margin-top')) o.mt = Math.round(mt * 10) / 10; if (mb !== null && sty(n, 'margin-bottom')) o.mb = Math.round(mb * 10) / 10;
+  if (ti !== null && sty(n, 'text-indent')) o.ti = Math.round(ti * 10) / 10; if (ml !== null && sty(n, 'margin-left')) o.ml = Math.round(ml * 10) / 10;
+  return o;
 }
 function b64ToBytes(b64) { var s = atob(b64), n = s.length, u = new Uint8Array(n); for (var i = 0; i < n; i++) u[i] = s.charCodeAt(i); return u; }
 function bytesToB64(u) { var s = '', ch = 0x8000; for (var i = 0; i < u.length; i += ch) s += String.fromCharCode.apply(null, u.subarray(i, i + ch)); return btoa(s); }
@@ -69,7 +91,7 @@ function alignOf(el) {
   var a = (sty(el, 'text-align') || (el.getAttribute && el.getAttribute('align')) || '').toLowerCase();
   return a === 'center' || a === 'right' || a === 'justify' ? a : null;
 }
-function newP(kind, align) { return { t: 'p', kind: kind || 'p', align: align || null, runs: [] }; }
+function newP(kind, align, pp) { var p = { t: 'p', kind: kind || 'p', align: align || null, runs: [] }; if (pp) for (var k in pp) p[k] = pp[k]; return p; }
 function hasBlockChild(n) { for (var c = n.firstChild; c; c = c.nextSibling) if (c.nodeType === 1 && BLOCK.test(c.tagName)) return true; return false; }
 
 function addText(p, text, fmt) {
@@ -137,30 +159,31 @@ function blocksOf(parent, fmt, ctx) {
   function flush() { if (cur) { if (cur.runs.length) out.push(cur); cur = null; } }
   for (var n = parent.firstChild; n; n = n.nextSibling) {
     if (n.nodeType === 3) {
-      if (!cur) { if (!n.nodeValue.trim()) continue; cur = newP(ctx.kind, ctx.align); }
+      if (!cur) { if (!n.nodeValue.trim()) continue; cur = newP(ctx.kind, ctx.align, ctx.pp); }
       addText(cur, n.nodeValue, fmt);
     } else if (n.nodeType === 1) {
       if (BLOCK.test(n.tagName)) { flush(); blockEl(n, out, fmt, ctx); }
-      else { if (!cur) cur = newP(ctx.kind, ctx.align); inline(n, cur, fmt); }
+      else { if (!cur) cur = newP(ctx.kind, ctx.align, ctx.pp); inline(n, cur, fmt); }
     }
   }
   flush(); return out;
 }
 function blockEl(n, out, fmt, ctx) {
   var tag = n.tagName, al = alignOf(n) || ctx.align;
+  var pp = Object.assign({}, ctx.pp, paraProps(n));
   if (/^H[1-6]$/.test(tag)) {
-    var p = newP('h' + tag[1], al); walkInline(n, p, fmt); if (p.runs.length) out.push(p); return;
+    var p = newP('h' + tag[1], al, pp); walkInline(n, p, fmt); if (p.runs.length) out.push(p); return;
   }
   if (tag === 'P' || tag === 'DIV' || tag === 'FIGURE' || tag === 'SECTION' || tag === 'ARTICLE' || tag === 'HEADER' || tag === 'FOOTER') {
-    if (hasBlockChild(n)) { blocksOf(n, fmt, { kind: ctx.kind, align: al }).forEach(function (b) { out.push(b); }); return; }
-    var q = newP(ctx.kind, al); walkInline(n, q, fmt);
+    if (hasBlockChild(n)) { blocksOf(n, fmt, { kind: ctx.kind, align: al, pp: pp }).forEach(function (b) { out.push(b); }); return; }
+    var q = newP(ctx.kind, al, pp); walkInline(n, q, fmt);
     if (q.runs.length === 1 && q.runs[0].br) q.runs = [];                  // <p><br></p> is just an empty line
     if (q.runs.length) out.push(q); else if (tag === 'P') out.push(q);      // an empty <p> is a blank line
     return;
   }
-  if (tag === 'BLOCKQUOTE') { blocksOf(n, fmt, { kind: 'quote', align: al }).forEach(function (b) { out.push(b); }); return; }
-  if (tag === 'PRE') { var c = newP('code', al); walkInline(n, c, Object.assign({}, fmt, { pre: true })); out.push(c); return; }
-  if (tag === 'HR') { out.push({ t: 'hr' }); return; }
+  if (tag === 'BLOCKQUOTE') { blocksOf(n, fmt, { kind: 'quote', align: al, pp: pp }).forEach(function (b) { out.push(b); }); return; }
+  if (tag === 'PRE') { var c = newP('code', al, pp); walkInline(n, c, Object.assign({}, fmt, { pre: true })); out.push(c); return; }
+  if (tag === 'HR') { out.push(n.getAttribute('data-pb') ? { t: 'pb' } : { t: 'hr' }); return; }
   if (tag === 'UL' || tag === 'OL') { out.push(listOf(n, fmt)); return; }
   if (tag === 'TABLE') { var t = tableOf(n, fmt); if (t) out.push(t); return; }
   if (tag === 'LI') { blocksOf(n, fmt, ctx).forEach(function (b) { out.push(b); }); return; }
@@ -172,7 +195,7 @@ function listOf(n, fmt) {
     if (li.nodeType !== 1 || li.tagName !== 'LI') continue;
     var item = { blocks: [], subs: [] }, shell = li.cloneNode(true);
     for (var c = shell.firstChild; c;) { var nx = c.nextSibling; if (c.nodeType === 1 && (c.tagName === 'UL' || c.tagName === 'OL')) { item.subs.push(listOf(c, fmt)); shell.removeChild(c); } c = nx; }
-    item.blocks = blocksOf(shell, fmt, { align: alignOf(li) });
+    item.blocks = blocksOf(shell, fmt, { align: alignOf(li), pp: (function () { var q = paraProps(li); delete q.ml; delete q.ti; return q; })() });
     if (!item.blocks.length) item.blocks.push(newP());
     L.items.push(item);
   }
@@ -199,7 +222,16 @@ function tableOf(n, fmt) {
   rows = rows.filter(function (r) { return r.cells.length; });
   return rows.length ? { t: 'table', rows: rows } : null;
 }
-function htmlToIR(html) { var doc = parseHtml(html || ''); return blocksOf(doc.body, {}, {}); }
+function htmlToIR(html) {
+  var doc = parseHtml(html || ''), ir = blocksOf(doc.body, {}, {}), out = [], pending = false;
+  ir.forEach(function (b) {             // a page break becomes "break before" on the next paragraph
+    if (b.t === 'pb') { pending = true; return; }
+    if (pending) { if (b.t === 'p') b.pbb = true; else out.push({ t: 'p', kind: 'p', align: null, runs: [], pbb: true }); pending = false; }
+    out.push(b);
+  });
+  if (pending) out.push({ t: 'p', kind: 'p', align: null, runs: [], pbb: true });
+  return out;
+}
 
 // lay a table out on a grid: each row becomes [{cell, span, vcont}], so rowspans/colspans work in both formats
 function gridOf(tbl) {
@@ -269,7 +301,17 @@ function docxPara(b, x, o) {
   o = o || {};
   var pp = '', st = o.list ? 'ListParagraph' : DOCX_STYLE[b.kind];
   if (st) pp += '<w:pStyle w:val="' + st + '"/>';
+  if (b.pbb) pp += '<w:pageBreakBefore/>';
   if (o.list) pp += '<w:numPr><w:ilvl w:val="' + o.list.lvl + '"/><w:numId w:val="' + o.list.numId + '"/></w:numPr>';
+  var sp = '';
+  if (b.mt !== undefined) sp += ' w:before="' + Math.round(b.mt * 20) + '"'; if (b.mb !== undefined) sp += ' w:after="' + Math.round(b.mb * 20) + '"';
+  if (b.lh) sp += ' w:line="' + Math.round(b.lh * 240) + '" w:lineRule="auto"';
+  if (sp) pp += '<w:spacing' + sp + '/>';
+  if (!o.list && (b.ml !== undefined || b.ti !== undefined)) {
+    var ind = ''; if (b.ml) ind += ' w:left="' + Math.round(b.ml * 20) + '"';
+    if (b.ti > 0) ind += ' w:firstLine="' + Math.round(b.ti * 20) + '"'; else if (b.ti < 0) ind += ' w:hanging="' + Math.round(-b.ti * 20) + '"';
+    if (ind) pp += '<w:ind' + ind + '/>';
+  }
   var jc = { center: 'center', right: 'right', justify: 'both' }[b.align]; if (jc) pp += '<w:jc w:val="' + jc + '"/>';
   return '<w:p>' + (pp ? '<w:pPr>' + pp + '</w:pPr>' : '') + docxRuns(b.runs, x, o.force) + '</w:p>';
 }
@@ -319,12 +361,12 @@ function docxTable(t, x) {
   });
   return out + '</w:tbl><w:p/>';
 }
-function docxStyles() {
+function docxStyles(M) {
   function head(id, name, sz, before) {
     return '<w:style w:type="paragraph" w:styleId="' + id + '"><w:name w:val="' + name + '"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="9"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="' + before + '" w:after="80"/><w:outlineLvl w:val="' + (+id.slice(-1) - 1) + '"/></w:pPr><w:rPr><w:b/><w:bCs/><w:sz w:val="' + sz + '"/><w:szCs w:val="' + sz + '"/></w:rPr></w:style>';
   }
   return XML_HEAD + '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
-    '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="Arial" w:cs="Arial"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="en-US"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
+    '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="' + xs(M.font) + '" w:hAnsi="' + xs(M.font) + '" w:eastAsia="' + xs(M.font) + '" w:cs="' + xs(M.font) + '"/><w:sz w:val="' + Math.round(M.size * 2) + '"/><w:szCs w:val="' + Math.round(M.size * 2) + '"/><w:lang w:val="en-US"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="' + Math.round(M.pa * 20) + '" w:line="' + Math.round(M.lh * 240) + '" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
     '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>' +
     '<w:style w:type="character" w:default="1" w:styleId="DefaultParagraphFont"><w:name w:val="Default Paragraph Font"/><w:uiPriority w:val="1"/><w:semiHidden/></w:style>' +
     head('Heading1', 'heading 1', 40, 360) + head('Heading2', 'heading 2', 32, 280) + head('Heading3', 'heading 3', 28, 240) +
@@ -332,6 +374,8 @@ function docxStyles() {
     '<w:style w:type="paragraph" w:styleId="Quote"><w:name w:val="Quote"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:pBdr><w:left w:val="single" w:sz="18" w:space="10" w:color="BBBBBB"/></w:pBdr><w:ind w:left="720"/></w:pPr><w:rPr><w:i/><w:iCs/><w:color w:val="555555"/></w:rPr></w:style>' +
     '<w:style w:type="paragraph" w:styleId="Code"><w:name w:val="Code"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:shd w:val="clear" w:color="auto" w:fill="F4F4F4"/><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:rPr><w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" w:cs="Courier New"/><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr></w:style>' +
     '<w:style w:type="paragraph" w:styleId="ListParagraph"><w:name w:val="List Paragraph"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:after="60"/><w:ind w:left="720"/><w:contextualSpacing/></w:pPr></w:style>' +
+    '<w:style w:type="paragraph" w:styleId="Header"><w:name w:val="header"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:style>' +
+    '<w:style w:type="paragraph" w:styleId="Footer"><w:name w:val="footer"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:style>' +
     '<w:style w:type="character" w:styleId="Hyperlink"><w:name w:val="Hyperlink"/><w:uiPriority w:val="99"/><w:rPr><w:color w:val="0563C1"/><w:u w:val="single"/></w:rPr></w:style>' +
     '<w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:uiPriority w:val="99"/><w:semiHidden/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style>' +
     '<w:style w:type="table" w:styleId="TableGrid"><w:name w:val="Table Grid"/><w:basedOn w:val="TableNormal"/><w:uiPriority w:val="39"/><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:tblPr><w:tblBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="999999"/><w:left w:val="single" w:sz="4" w:space="0" w:color="999999"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="999999"/><w:right w:val="single" w:sz="4" w:space="0" w:color="999999"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="999999"/><w:insideV w:val="single" w:sz="4" w:space="0" w:color="999999"/></w:tblBorders></w:tblPr></w:style>' +
@@ -350,15 +394,25 @@ function docxNumbering(nums) {
 }
 function htmlToDocx(html, opts) {
   opts = opts || {};
-  var x = { rid: 10, imgN: 0, media: [], rels: [], nums: [], numN: 0 }, ir = htmlToIR(html);
+  var M = normMeta(opts.meta), x = { rid: 10, imgN: 0, media: [], rels: [], nums: [], numN: 0 }, ir = htmlToIR(html);
   var body = docxBlocks(ir, x, null) || '<w:p/>';
-  var sect = '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr>';
+  var dims = pageDims(M), tw = function (v) { return Math.round(v * 1440); }, hfRefs = '', hfParts = [];
+  [['header', M.header, 'hdr'], ['footer', M.footer, 'ftr']].forEach(function (h) {
+    if (!h[1]) return;
+    var rid = 'rId' + (++x.rid), name = h[0] + '1.xml', parts = h[1].text.split('{page}'), runs = '';
+    parts.forEach(function (t, i) { if (t) runs += '<w:r><w:t xml:space="preserve">' + xs(t) + '</w:t></w:r>'; if (i < parts.length - 1) runs += '<w:fldSimple w:instr=" PAGE "><w:r><w:t>1</w:t></w:r></w:fldSimple>'; });
+    hfParts.push({ name: name, type: h[0], xml: XML_HEAD + '<w:' + h[2] + ' ' + W_NS + '><w:p><w:pPr><w:pStyle w:val="' + (h[0] === 'header' ? 'Header' : 'Footer') + '"/>' + (h[1].align !== 'left' ? '<w:jc w:val="' + h[1].align + '"/>' : '') + '</w:pPr>' + runs + '</w:p></w:' + h[2] + '>' });
+    x.rels.push('<Relationship Id="' + rid + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/' + h[0] + '" Target="' + name + '"/>');
+    hfRefs += '<w:' + h[0] + 'Reference w:type="default" r:id="' + rid + '"/>';
+  });
+  var sect = '<w:sectPr>' + hfRefs + '<w:pgSz w:w="' + tw(dims[0]) + '" w:h="' + tw(dims[1]) + '"' + (M.orient === 'landscape' ? ' w:orient="landscape"' : '') + '/><w:pgMar w:top="' + tw(M.margins.t) + '" w:right="' + tw(M.margins.r) + '" w:bottom="' + tw(M.margins.b) + '" w:left="' + tw(M.margins.l) + '" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr>';
   var zip = new root.JSZip();
-  zip.file('[Content_Types].xml', XML_HEAD + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Default Extension="gif" ContentType="image/gif"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>');
+  zip.file('[Content_Types].xml', XML_HEAD + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Default Extension="gif" ContentType="image/gif"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>' + (M.header ? '<Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>' : '') + (M.footer ? '<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>' : '') + '</Types>');
   zip.file('_rels/.rels', XML_HEAD + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>');
   zip.file('docProps/core.xml', XML_HEAD + '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>' + xs(opts.title || '') + '</dc:title><dc:creator>Wizard Docs</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">' + new Date().toISOString().replace(/\.\d+Z$/, 'Z') + '</dcterms:created></cp:coreProperties>');
   zip.file('word/document.xml', XML_HEAD + '<w:document ' + W_NS + '><w:body>' + body + sect + '</w:body></w:document>');
-  zip.file('word/styles.xml', docxStyles());
+  zip.file('word/styles.xml', docxStyles(M));
+  hfParts.forEach(function (h) { zip.file('word/' + h.name, h.xml); });
   zip.file('word/numbering.xml', docxNumbering(x.nums));
   zip.file('word/_rels/document.xml.rels', XML_HEAD + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>' + x.rels.join('') + '</Relationships>');
   x.media.forEach(function (m) { zip.file('word/media/' + m.name, m.bytes); });
@@ -372,11 +426,19 @@ function odStyles() {
   this.auto = []; this.map = {}; this.fonts = {}; this.n = { P: 0, T: 0, Tb: 0 };
 }
 odStyles.prototype.font = function (f) { this.fonts[f] = 1; return f; };
-odStyles.prototype.para = function (kind, align) {
-  if (!align) return ODF_HEADS[kind] || 'Standard';
-  var key = 'P|' + kind + '|' + align; if (this.map[key]) return this.map[key];
+odStyles.prototype.para = function (b) {
+  var kind = b.kind, align = b.align, pr = '';
+  if (align) pr += ' fo:text-align="' + { center: 'center', right: 'end', justify: 'justify' }[align] + '"';
+  if (b.lh) pr += ' fo:line-height="' + Math.round(b.lh * 100) + '%"';
+  if (b.mt !== undefined) pr += ' fo:margin-top="' + (b.mt / 72).toFixed(4) + 'in"';
+  if (b.mb !== undefined) pr += ' fo:margin-bottom="' + (b.mb / 72).toFixed(4) + 'in"';
+  if (b.ml !== undefined) pr += ' fo:margin-left="' + (b.ml / 72).toFixed(4) + 'in"';
+  if (b.ti !== undefined) pr += ' fo:text-indent="' + (b.ti / 72).toFixed(4) + 'in"';
+  if (b.pbb) pr += ' fo:break-before="page"';
+  if (!pr) return ODF_HEADS[kind] || 'Standard';
+  var key = 'P|' + kind + '|' + pr; if (this.map[key]) return this.map[key];
   var name = 'P' + (++this.n.P); this.map[key] = name;
-  this.auto.push('<style:style style:name="' + name + '" style:family="paragraph" style:parent-style-name="' + (ODF_HEADS[kind] || 'Standard') + '"><style:paragraph-properties fo:text-align="' + { center: 'center', right: 'end', justify: 'justify' }[align] + '"/></style:style>');
+  this.auto.push('<style:style style:name="' + name + '" style:family="paragraph" style:parent-style-name="' + (ODF_HEADS[kind] || 'Standard') + '"><style:paragraph-properties' + pr + '/></style:style>');
   return name;
 };
 odStyles.prototype.text = function (r, force) {
@@ -422,7 +484,7 @@ function odtRuns(runs, S, x, force) {
 function odtBlocks(blocks, S, x, force) { return blocks.map(function (b) { return odtBlock(b, S, x, force); }).join(''); }
 function odtBlock(b, S, x, force) {
   if (b.t === 'p') {
-    var st = S.para(b.kind, b.align), inner = odtRuns(b.runs, S, x, force);
+    var st = S.para(b), inner = odtRuns(b.runs, S, x, force);
     var hm = /^h([1-6])$/.exec(b.kind);
     return hm ? '<text:h text:style-name="' + st + '" text:outline-level="' + hm[1] + '">' + inner + '</text:h>' : '<text:p text:style-name="' + st + '">' + inner + '</text:p>';
   }
@@ -472,11 +534,16 @@ function odtListStyles() {
   }
   return '<text:list-style style:name="LBul">' + b + '</text:list-style><text:list-style style:name="LNum">' + n + '</text:list-style>';
 }
+function odHf(h, tag) {
+  if (!h) return '';
+  var parts = h.text.split('{page}'), inner = parts.map(function (t, i) { return xs(t).replace(/ {2,}/g, function (m) { return ' <text:s text:c="' + (m.length - 1) + '"/>'; }) + (i < parts.length - 1 ? '<text:page-number text:select-page="current">1</text:page-number>' : ''); }).join('');
+  return '<style:' + tag + '><text:p text:style-name="' + { left: 'HdrL', center: 'HdrC', right: 'HdrR' }[h.align] + '">' + inner + '</text:p></style:' + tag + '>';
+}
 function htmlToOdt(html, opts) {
   opts = opts || {};
-  var S = new odStyles(), x = { imgN: 0, media: [], tblN: 0, autoTbl: [] }, ir = htmlToIR(html);
+  var M = normMeta(opts.meta), S = new odStyles(), x = { imgN: 0, media: [], tblN: 0, autoTbl: [] }, ir = htmlToIR(html);
   var body = odtBlocks(ir, S, x, null) || '<text:p text:style-name="Standard"/>';
-  S.fonts.Arial = 1; S.fonts['Courier New'] = 1;
+  S.fonts[M.font] = 1; S.fonts['Courier New'] = 1;
   var faces = Object.keys(S.fonts).map(function (f) { return '<style:font-face style:name="' + xs(f) + '" svg:font-family="\'' + xs(f) + '\'"/>'; }).join('');
   var hs = [[20, 18, 12], [16, 14, 10], [14, 12, 8], [12, 11, 6], [11, 11, 6], [10, 11, 6]], headStyles = '';
   hs.forEach(function (h, i) { headStyles += '<style:style style:name="Heading_20_' + (i + 1) + '" style:display-name="Heading ' + (i + 1) + '" style:family="paragraph" style:parent-style-name="Heading" style:next-style-name="Standard" style:default-outline-level="' + (i + 1) + '" style:class="text"><style:paragraph-properties fo:margin-top="' + (h[0] / 72 * 1.2).toFixed(3) + 'in" fo:margin-bottom="0.055in" fo:keep-with-next="always"/><style:text-properties fo:font-size="' + h[0] + 'pt" fo:font-weight="bold" style:font-weight-asian="bold" style:font-weight-complex="bold"/></style:style>'; });
@@ -485,8 +552,8 @@ function htmlToOdt(html, opts) {
     '<style:style style:name="HR" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:margin-top="0.1in" fo:margin-bottom="0.1in" fo:border-bottom="0.75pt solid #999999" fo:padding="0in"/></style:style>' +
     '</office:automatic-styles><office:body><office:text>' + body + '</office:text></office:body></office:document-content>';
   var styles = XML_HEAD + '<office:document-styles ' + ODF_NS + '><office:font-face-decls>' + faces + '</office:font-face-decls><office:styles>' +
-    '<style:default-style style:family="paragraph"><style:paragraph-properties fo:orphans="2" fo:widows="2" style:writing-mode="page"/><style:text-properties style:font-name="Arial" fo:font-size="11pt" fo:language="en" fo:country="US"/></style:default-style>' +
-    '<style:style style:name="Standard" style:family="paragraph" style:class="text"><style:paragraph-properties fo:margin-top="0in" fo:margin-bottom="0.083in" fo:line-height="115%"/></style:style>' +
+    '<style:default-style style:family="paragraph"><style:paragraph-properties fo:orphans="2" fo:widows="2" style:writing-mode="page"/><style:text-properties style:font-name="' + xs(M.font) + '" fo:font-size="' + M.size + 'pt" fo:language="en" fo:country="US"/></style:default-style>' +
+    '<style:style style:name="Standard" style:family="paragraph" style:class="text"><style:paragraph-properties fo:margin-top="0in" fo:margin-bottom="' + (M.pa / 72).toFixed(4) + 'in" fo:line-height="' + Math.round(M.lh * 100) + '%"/></style:style>' +
     '<style:style style:name="Heading" style:family="paragraph" style:parent-style-name="Standard" style:next-style-name="Text_20_body" style:class="text"><style:paragraph-properties fo:keep-with-next="always"/></style:style>' +
     '<style:style style:name="Text_20_body" style:display-name="Text body" style:family="paragraph" style:parent-style-name="Standard" style:class="text"/>' + headStyles +
     '<style:style style:name="Quotations" style:family="paragraph" style:parent-style-name="Standard" style:class="html"><style:paragraph-properties fo:margin-left="0.5in" fo:margin-right="0in" fo:text-indent="0in" fo:border-left="2.25pt solid #bbbbbb" fo:padding-left="0.1in" fo:padding-top="0in" fo:padding-bottom="0in" fo:padding-right="0in"/><style:text-properties fo:font-style="italic" fo:color="#555555"/></style:style>' +
@@ -495,7 +562,7 @@ function htmlToOdt(html, opts) {
     '<style:style style:name="Internet_20_link" style:display-name="Internet link" style:family="text"><style:text-properties fo:color="#0563c1" style:text-underline-style="solid" style:text-underline-width="auto" style:text-underline-color="font-color"/></style:style>' +
     '<style:style style:name="Visited_20_Internet_20_Link" style:display-name="Visited Internet Link" style:family="text"><style:text-properties fo:color="#0563c1" style:text-underline-style="solid" style:text-underline-width="auto" style:text-underline-color="font-color"/></style:style>' +
     '<style:style style:name="Bullet_20_Symbols" style:display-name="Bullet Symbols" style:family="text"/><style:style style:name="Numbering_20_Symbols" style:display-name="Numbering Symbols" style:family="text"/>' +
-    odtListStyles() + '</office:styles><office:automatic-styles><style:page-layout style:name="pm1"><style:page-layout-properties fo:page-width="8.5in" fo:page-height="11in" style:print-orientation="portrait" fo:margin-top="1in" fo:margin-bottom="1in" fo:margin-left="1in" fo:margin-right="1in"/></style:page-layout></office:automatic-styles><office:master-styles><style:master-page style:name="Standard" style:page-layout-name="pm1"/></office:master-styles></office:document-styles>';
+    odtListStyles() + '</office:styles><office:automatic-styles><style:page-layout style:name="pm1"><style:page-layout-properties fo:page-width="' + pageDims(M)[0].toFixed(4) + 'in" fo:page-height="' + pageDims(M)[1].toFixed(4) + 'in" style:print-orientation="' + M.orient + '" fo:margin-top="' + M.margins.t + 'in" fo:margin-bottom="' + M.margins.b + 'in" fo:margin-left="' + M.margins.l + 'in" fo:margin-right="' + M.margins.r + 'in"/>' + '</style:page-layout>' + ['HdrL', 'HdrC', 'HdrR'].map(function (n, i) { return '<style:style style:name="' + n + '" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:margin-bottom="0in" fo:line-height="100%" fo:text-align="' + ['start', 'center', 'end'][i] + '"/></style:style>'; }).join('') + '</office:automatic-styles><office:master-styles><style:master-page style:name="Standard" style:page-layout-name="pm1">' + odHf(M.header, 'header') + odHf(M.footer, 'footer') + '</style:master-page></office:master-styles></office:document-styles>';
   var manifest = XML_HEAD + '<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.3"><manifest:file-entry manifest:full-path="/" manifest:version="1.3" manifest:media-type="' + ODT_MIME + '"/><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/><manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/><manifest:file-entry manifest:full-path="meta.xml" manifest:media-type="text/xml"/>' +
     x.media.map(function (m) { return '<manifest:file-entry manifest:full-path="' + m.name + '" manifest:media-type="' + m.mime + '"/>'; }).join('') + '</manifest:manifest>';
   var zip = new root.JSZip();
@@ -536,12 +603,20 @@ function runsHtml(runs) {
   return out;
 }
 function sameFmt(a, b) { return ['b', 'i', 'u', 's', 'sup', 'sub', 'color', 'bg', 'size', 'font', 'link'].every(function (k) { return (a[k] || null) === (b[k] || null); }); }
-function pHtml(kind, align, runs) {
-  var inner = runsHtml(runs), st = align ? ' style="text-align:' + align + '"' : '';
+function ppCss(pp) {
+  if (!pp) return '';
+  var c = '';
+  if (pp.lh) c += 'line-height:' + pp.lh + ';'; if (pp.mt !== undefined) c += 'margin-top:' + pp.mt + 'pt;'; if (pp.mb !== undefined) c += 'margin-bottom:' + pp.mb + 'pt;';
+  if (pp.ml !== undefined) c += 'margin-left:' + pp.ml + 'pt;'; if (pp.ti !== undefined) c += 'text-indent:' + pp.ti + 'pt;';
+  return c;
+}
+function pHtml(kind, align, runs, pp) {
+  var inner = runsHtml(runs), st = (align || (pp && ppCss(pp))) ? ' style="' + (align ? 'text-align:' + align + ';' : '') + ppCss(pp) + '"' : '';
+  if (pp && pp.pb) st = st; 
   if (kind === 'code') return '<pre' + st + '>' + inner + '</pre>';
   if (/^h[1-6]$/.test(kind)) return '<' + kind + st + '>' + inner + '</' + kind + '>';
   if (kind === 'quote') return '<blockquote><p' + st + '>' + inner + '</p></blockquote>';
-  if (!runs.length) return '<p><br></p>';
+  if (!runs.length) return '<p' + st + '><br></p>';
   return '<p' + st + '>' + inner + '</p>';
 }
 function safeUrl(u) { u = String(u || '').trim(); return /^(https?:|mailto:|tel:)/i.test(u) ? u : null; }
@@ -577,10 +652,11 @@ function docxRunProps(rPr, out) {
 function docxToHtml(buf) {
   var JSZ = root.JSZip, S = { styles: {}, def: {}, nums: {}, abs: {}, rels: {}, warn: {} };
   return JSZ.loadAsync(buf).then(function (zip) {
-    return Promise.all([dpart(zip, 'word/document.xml'), dpart(zip, 'word/styles.xml'), dpart(zip, 'word/numbering.xml'), dpart(zip, 'word/_rels/document.xml.rels'), dpart(zip, 'word/footnotes.xml'), dpart(zip, 'word/endnotes.xml'), dpart(zip, 'word/comments.xml')]).then(function (p) {
+    return Promise.all([dpart(zip, 'word/document.xml'), dpart(zip, 'word/styles.xml'), dpart(zip, 'word/numbering.xml'), dpart(zip, 'word/_rels/document.xml.rels'), dpart(zip, 'word/footnotes.xml'), dpart(zip, 'word/endnotes.xml'), dpart(zip, 'word/comments.xml'), docxHf(zip)]).then(function (p) {
       if (!p[0]) throw new Error('This does not look like a Word document (no document body found).');
       var doc = xml(p[0]);
       if (p[1]) readStyles(xml(p[1]), S);
+      S.meta = docxMeta(S, kid(doc.documentElement, 'body'), p[7]);
       if (p[2]) readNumbering(xml(p[2]), S);
       if (p[3]) kids(xml(p[3]).documentElement, 'Relationship').forEach(function (r) { S.rels[r.getAttribute('Id')] = { target: r.getAttribute('Target'), mode: r.getAttribute('TargetMode') }; });
       var body = kid(doc.documentElement, 'body'), imgs = {}, need = [];
@@ -595,18 +671,67 @@ function docxToHtml(buf) {
       [p[4], p[5]].forEach(function (src, k) { if (!src) return; kids(xml(src).documentElement).forEach(function (f) { var id = f.getAttribute('w:id'); if (f.localName === 'footnote' || f.localName === 'endnote') S.fn[(k ? 'e' : 'f') + id] = f.textContent.replace(/\s+/g, ' ').trim(); }); });
       if (p[6] && /<w:comment[ >]/.test(p[6])) S.warn['Comments are not shown.'] = 1;
       if (/<w:ins |<w:del /.test(p[0])) S.warn['Tracked changes were accepted.'] = 1;
-      if (Object.keys(zip.files).some(function (n) { return /^word\/(header|footer)\d*\.xml$/.test(n); })) S.warn['Headers and footers are not shown.'] = 1;
       return Promise.all(need).then(function () {
         var html = docBlocks(body, S);
         if (S.notes.length) html += '<hr>' + S.notes.map(function (t, i) { return '<p><sup>' + (i + 1) + '</sup> ' + esc(t) + '</p>'; }).join('');
-        return { html: html, warnings: Object.keys(S.warn) };
+        return { html: html, meta: S.meta, warnings: Object.keys(S.warn) };
       });
     });
   });
 }
+function docxHf(zip) {
+  var o = {}, names = Object.keys(zip.files).filter(function (n) { return /^word\/(header|footer)\d*\.xml$/.test(n); });
+  return Promise.all(names.map(function (n) { return zip.file(n).async('string').then(function (t) { o[n.slice(5)] = t; }); })).then(function () { return Promise.all([dpart(zip, 'word/_rels/document.xml.rels')]).then(function (r) { o._rels = r[0]; return o; }); });
+}
+function hfFrom(x) {
+  if (!x) return null;
+  var d = xml(x), txt = '', al = 'left', first = true;
+  kids(d.documentElement, 'p').forEach(function (p) {
+    if (!txt.trim() || first) { var jc = wval(kid(p, 'pPr'), 'jc'); if (jc) al = jcMap(jc) === 'justify' ? 'left' : (jcMap(jc) || 'left'); }
+    var t = '';
+    (function walk(n) { kids(n).forEach(function (c) {
+      var nm = c.localName;
+      if (nm === 't') t += c.textContent; else if (nm === 'tab') t += ' '; else if (nm === 'fldSimple' && /PAGE/.test(c.getAttribute('w:instr') || '')) t += '{page}';
+      else if (nm === 'instrText' && /\bPAGE\b/.test(c.textContent)) t += '{page}';
+      else if (nm === 'fldChar' || nm === 'instrText') { }
+      else if (nm !== 'rPr' && nm !== 'pPr') walk(c);
+    }); })(p);
+    t = t.replace(/\{page\}(\s*\{page\})+/g, '{page}');
+    if (t.trim()) { txt += (txt ? ' ' : '') + t.trim(); first = false; }
+  });
+  return txt.trim() ? { text: txt, align: al } : null;
+}
+function docxMeta(S, body, hfs) {
+  var m = { margins: {} }, sp = null;
+  kids(body, 'sectPr').forEach(function (x) { sp = x; });
+  if (!sp) kids(body, 'p').forEach(function (p) { var pp = kid(p, 'pPr'); if (pp && kid(pp, 'sectPr')) sp = kid(pp, 'sectPr'); });
+  if (sp) {
+    var sz = kid(sp, 'pgSz'), mg = kid(sp, 'pgMar');
+    if (sz) {
+      var w = parseInt(sz.getAttribute('w:w'), 10) / 1440, h = parseInt(sz.getAttribute('w:h'), 10) / 1440, land = sz.getAttribute('w:orient') === 'landscape' || w > h;
+      var a = Math.min(w, h), b = Math.max(w, h), best = null, bd = 9;
+      Object.keys(PAGES).forEach(function (k) { var dd = Math.abs(PAGES[k][0] - a) + Math.abs(PAGES[k][1] - b); if (dd < bd) { bd = dd; best = k; } });
+      if (best && bd < 0.3) m.page = best; m.orient = land ? 'landscape' : 'portrait';
+    }
+    if (mg) ['top:t', 'right:r', 'bottom:b', 'left:l'].forEach(function (z) { z = z.split(':'); var v = parseInt(mg.getAttribute('w:' + z[0]), 10); if (!isNaN(v)) m.margins[z[1]] = v / 1440; });
+    var rels = {}; if (hfs && hfs._rels) kids(xml(hfs._rels).documentElement, 'Relationship').forEach(function (r) { rels[r.getAttribute('Id')] = r.getAttribute('Target'); });
+    ['header', 'footer'].forEach(function (k) {
+      var refs = kids(sp, k + 'Reference'), ref = refs.filter(function (r) { return r.getAttribute('w:type') === 'default'; })[0] || refs[0];
+      if (ref && hfs && rels[ref.getAttribute('r:id')]) m[k] = hfFrom(hfs[rels[ref.getAttribute('r:id')].replace(/^\.?\//, '')]);
+    });
+  }
+  var nm = S.styles['Normal'] || S.styles['Standard'], chain = nm ? [nm] : [];
+  var d = Object.assign({}, S.def); if (nm && nm.rPr) docxRunProps(nm.rPr, d);
+  if (d.font) m.font = d.font; if (d.size) m.size = d.size;
+  m.lh = 1; m.pa = 0;
+  var dd = null; // default paragraph spacing: docDefaults then Normal
+  [S.defP, nm && nm.pPr].forEach(function (pr) { var s2 = pr && kid(pr, 'spacing'); if (s2) { var ln = s2.getAttribute('w:line'); if (ln && (s2.getAttribute('w:lineRule') || 'auto') === 'auto') m.lh = Math.round(parseInt(ln, 10) / 240 * 100) / 100; var af = s2.getAttribute('w:after'); if (af) m.pa = parseInt(af, 10) / 20; } });
+  S.def.size = m.size || S.def.size;
+  return m;
+}
 function readStyles(sd, S) {
   var dd = kid(sd.documentElement, 'docDefaults');
-  if (dd) { var rp = kid(kid(dd, 'rPrDefault'), 'rPr'); if (rp) { S.def = docxRunProps(rp, {}); } }
+  if (dd) { var rp = kid(kid(dd, 'rPrDefault'), 'rPr'); if (rp) { S.def = docxRunProps(rp, {}); } var pd = kid(kid(dd, 'pPrDefault'), 'pPr'); if (pd) S.defP = pd; }
   kids(sd.documentElement, 'style').forEach(function (st) {
     var id = st.getAttribute('w:styleId'), nm = kid(st, 'name');
     S.styles[id] = { id: id, type: st.getAttribute('w:type'), name: nm ? (nm.getAttribute('w:val') || '') : '', based: wval(st, 'basedOn'), pPr: kid(st, 'pPr'), rPr: kid(st, 'rPr') };
@@ -646,10 +771,29 @@ function paraInfo(pPr, S) {
     var jc2 = wval(pPr, 'jc'); if (jc2) info.align = jcMap(jc2);
     var np2 = kid(pPr, 'numPr'); if (np2) { var id2 = wval(np2, 'numId'); info.num = id2 ? { id: id2, lvl: parseInt(wval(np2, 'ilvl'), 10) || 0 } : null; }
   }
+  var pp = {}, M = S.meta || {};
+  for (var q = chain.length - 1; q >= -1; q--) {
+    var pr = q >= 0 ? chain[q].pPr : pPr; if (!pr) continue;
+    var sp2 = kid(pr, 'spacing'), ind = kid(pr, 'ind');
+    if (sp2) {
+      var ln = sp2.getAttribute('w:line'), lr = sp2.getAttribute('w:lineRule') || 'auto', bf = sp2.getAttribute('w:before'), af = sp2.getAttribute('w:after');
+      if (ln && lr === 'auto') pp.lh = Math.round(parseInt(ln, 10) / 240 * 100) / 100;
+      if (bf !== null && bf !== '') pp.mt = parseInt(bf, 10) / 20; if (af !== null && af !== '') pp.mb = parseInt(af, 10) / 20;
+    }
+    if (ind) {
+      var lf = ind.getAttribute('w:left') || ind.getAttribute('w:start'), fl = ind.getAttribute('w:firstLine'), hg = ind.getAttribute('w:hanging');
+      if (lf) pp.ml = parseInt(lf, 10) / 20; if (fl) pp.ti = parseInt(fl, 10) / 20; if (hg) pp.ti = -parseInt(hg, 10) / 20;
+    }
+  }
+  if (pPr && kid(pPr, 'pageBreakBefore')) pp.pb = true;
+  if (pp.lh === M.lh) delete pp.lh; if (pp.mb === M.pa) delete pp.mb; if (pp.mt === 0) delete pp.mt;
+  if (!pp.ml) delete pp.ml; if (!pp.ti) delete pp.ti;
+  info.pp = info.kind === 'p' ? pp : (pp.pb ? { pb: true } : {});
   if (info.num && (info.num.id === '0' || !S.nums[info.num.id])) info.num = null;
   if (info.kind !== 'p' && /^h/.test(info.kind)) info.num = null;
   return info;
 }
+function pbWrap(pp, h) { return pp && pp.pb ? '<hr data-pb="1">' + h : h; }
 function jcMap(v) { return { center: 'center', right: 'right', end: 'right', both: 'justify', distribute: 'justify' }[v] || null; }
 function docRuns(par, S, base, runs) {
   kids(par).forEach(function (c) {
@@ -673,7 +817,7 @@ function runRuns(r, S, base, runs) {
     var n = c.localName;
     if (n === 't') runs.push(Object.assign({ text: c.textContent }, fmt));
     else if (n === 'tab') runs.push(Object.assign({ text: '\t' }, fmt));
-    else if (n === 'br' || n === 'cr') { if (c.getAttribute('w:type') !== 'page') runs.push({ br: true }); }
+    else if (n === 'br' || n === 'cr') { if (c.getAttribute('w:type') !== 'page') runs.push({ br: true }); else runs.push({ pb: true }); }
     else if (n === 'noBreakHyphen') runs.push(Object.assign({ text: '\u2011' }, fmt));
     else if (n === 'footnoteReference' || n === 'endnoteReference') { var nt = S.fn[(n === 'footnoteReference' ? 'f' : 'e') + c.getAttribute('w:id')]; if (nt) { S.notes.push(nt); runs.push(Object.assign({}, fmt, { text: String(S.notes.length), sup: true })); } }
     else if (n === 'sym') { /* symbol glyphs are font-specific: skipped */ }
@@ -703,7 +847,9 @@ function docBlocks(parent, S) {
       if (info.num) { listItem(info, runs); return; }
       closeLists();
       if (!runs.length && pPr && kid(kid(pPr, 'pBdr'), 'bottom') && wval(kid(pPr, 'pBdr'), 'bottom') !== 'nil') { out += '<hr>'; return; }
-      out += pHtml(info.kind, info.align, runs);
+      var hasPb = runs.some(function (r) { return r.pb; }); runs = runs.filter(function (r) { return !r.pb; });
+      var ipp = S.inCell ? {} : info.pp; info.pp = ipp;
+      out += (hasPb ? '<hr data-pb="1">' : '') + pbWrap(info.pp, pHtml(info.kind, info.align, runs, info.pp)).replace(/^(<hr data-pb="1">)(<hr data-pb="1">)/, '$1');
     } else if (n === 'tbl') { closeLists(); out += tableHtml(el, S); }
     else if (n === 'sdt') { closeLists(); out += docBlocks(kid(el, 'sdtContent') || el, S); }
     else if (n === 'ins') { closeLists(); out += docBlocks(el, S); }
@@ -740,7 +886,7 @@ function tableHtml(tbl, S) {
         var v = vmv.getAttribute('w:val');
         if (v !== 'restart' && vm[col]) { vm[col].rowspan++; col += span; return; }
       }
-      var cell = { colspan: span, rowspan: 1, head: head, html: docBlocks(tc, S), bg: null };
+      var cell = { colspan: span, rowspan: 1, head: head, html: (S.inCell = true, (function(h){ S.inCell = false; return h; })(docBlocks(tc, S))), bg: null };
       var sh = pr && kid(pr, 'shd'); if (sh) { var f = sh.getAttribute('w:fill'); var c = f && f !== 'auto' && parseColor('#' + f); if (c && c !== 'ffffff') cell.bg = c; }
       if (vmv) vm[col] = cell; else delete vm[col];
       cells.push(cell); col += span;
@@ -783,6 +929,7 @@ function odfConvert(cx, sx, loadBin) {
       kids(sec, 'list-style').forEach(function (ls) { S.lists[oa(ls, 'style:name')] = ls; });
     });
   });
+  S.meta = odfMeta(S, sx || cx, cx);
   var body = kid(kid(cx.documentElement, 'body'), 'text');
   if (!body) throw new Error('This OpenDocument file has no text content (is it a spreadsheet or presentation?).');
   // pictures: collect every href, load, then convert synchronously
@@ -790,8 +937,46 @@ function odfConvert(cx, sx, loadBin) {
   return Promise.all(Object.keys(hrefs).map(function (h) { return loadBin(h).then(function (u8) { if (u8) S.imgs[h] = { u8: u8, mime: EXT_MIME[h.split('.').pop().toLowerCase()] || 'image/png' }; }); })).then(function () {
     var html = odfBlocks(body, S, { list: null });
     if (S.notes.length) html += '<hr>' + S.notes.map(function (t, i) { return '<p><sup>' + (i + 1) + '</sup> ' + esc(t) + '</p>'; }).join('');
-    return { html: mergeQuotes(html), warnings: Object.keys(S.warn) };
+    return { html: mergeQuotes(html), meta: S.meta, warnings: Object.keys(S.warn) };
   });
+}
+function inLen(v) { var px = cssLen(v); return px ? px / 96 : null; }
+function odfHf(el) {
+  if (!el) return null;
+  var txt = '', al = 'left';
+  kids(el).forEach(function (p) {
+    if (p.localName !== 'p') return;
+    var t = '';
+    (function walk(n) { for (var c = n.firstChild; c; c = c.nextSibling) { if (c.nodeType === 3) t += c.nodeValue; else if (c.nodeType === 1) { if (c.localName === 'page-number') t += '{page}'; else if (c.localName === 's') t += ' '.repeat(parseInt(oa(c, 'text:c'), 10) || 1); else if (c.localName === 'tab') t += ' '; else walk(c); } } })(p);
+    if (t.trim() && !txt) { txt = t.trim(); var nm = oa(p, 'text:style-name'); p.__al = nm; }
+  });
+  return txt ? { text: txt, align: 'left', _p: kids(el, 'p')[0] } : null;
+}
+function odfMeta(S, sx, cx) {
+  var m = { margins: {} }, root_ = sx.documentElement, auto = kid(root_, 'automatic-styles'), mst = kid(root_, 'master-styles');
+  var mp = mst && kids(mst, 'master-page')[0], lname = mp && oa(mp, 'style:page-layout-name'), pl = null;
+  kids(auto, 'page-layout').forEach(function (l) { if (!lname || oa(l, 'style:name') === lname) pl = pl || l; });
+  var lp = pl && kid(pl, 'page-layout-properties');
+  if (lp) {
+    var w = inLen(oa(lp, 'fo:page-width')), h = inLen(oa(lp, 'fo:page-height'));
+    if (w && h) { var a = Math.min(w, h), b = Math.max(w, h), best = null, bd = 9; Object.keys(PAGES).forEach(function (k) { var dd = Math.abs(PAGES[k][0] - a) + Math.abs(PAGES[k][1] - b); if (dd < bd) { bd = dd; best = k; } }); if (best && bd < 0.3) m.page = best; m.orient = w > h ? 'landscape' : 'portrait'; }
+    [['top', 't'], ['right', 'r'], ['bottom', 'b'], ['left', 'l']].forEach(function (z) { var v = inLen(oa(lp, 'fo:margin-' + z[0])); if (v !== null) m.margins[z[1]] = v; });
+  }
+  [['header', mp && kid(mp, 'header')], ['footer', mp && kid(mp, 'footer')]].forEach(function (z) {
+    var hf = odfHf(z[1]); if (!hf) return;
+    var st = hf._p && S.styles['paragraph|' + oa(hf._p, 'text:style-name')], pr = st && kid(st.el, 'paragraph-properties'), ta = pr && oa(pr, 'fo:text-align');
+    if (!ta && st && st.parent) { var ps = S.styles['paragraph|' + st.parent], pr2 = ps && kid(ps.el, 'paragraph-properties'); ta = pr2 && oa(pr2, 'fo:text-align'); }
+    hf.align = ta === 'center' ? 'center' : (ta === 'end' || ta === 'right') ? 'right' : 'left'; delete hf._p; m[z[0]] = hf;
+  });
+  var dp = null, dt = null; [kid(root_, 'styles')].forEach(function (sec) { kids(sec, 'default-style').forEach(function (d) { if (oa(d, 'style:family') === 'paragraph') { dp = kid(d, 'paragraph-properties'); dt = kid(d, 'text-properties'); } }); });
+  var std = S.styles['paragraph|Standard'], sp = std && kid(std.el, 'paragraph-properties'), stp = std && kid(std.el, 'text-properties');
+  var tp = {}; if (dt) odfTextProps({ children: [dt], firstChild: dt, localName: 'x', nodeType: 1, getElementsByTagName: function () { return []; } }, S, tp);
+  [dt, stp].forEach(function (t) { if (t) { var f = {}; var fake = {}; var fs = oa(t, 'fo:font-size'); if (fs && /pt$/.test(fs)) tp.size = parseFloat(fs); var fn = oa(t, 'style:font-name') || oa(t, 'fo:font-family'); if (fn) tp.font = (S.fonts[fn] || fn).replace(/["']/g, ''); } });
+  if (tp.font) m.font = tp.font; if (tp.size) m.size = tp.size;
+  m.lh = 1; m.pa = 0;
+  [dp, sp].forEach(function (pr) { if (!pr) return; var lh = oa(pr, 'fo:line-height'); if (lh && /%$/.test(lh)) m.lh = parseFloat(lh) / 100; var mb = oa(pr, 'fo:margin-bottom'); if (mb) { var v = inLen(mb); if (v !== null) m.pa = Math.round(v * 72 * 10) / 10; } });
+  S.defSize = m.size;
+  return m;
 }
 function odfStyleChain(S, fam, name) { var out = [], seen = {}; while (name && S.styles[fam + '|' + name] && !seen[name]) { seen[name] = 1; var st = S.styles[fam + '|' + name]; out.push(st); name = st.parent; } return out; }
 function odfTextProps(el, S, out) {
@@ -802,7 +987,7 @@ function odfTextProps(el, S, out) {
   var ls = oa(tp, 'style:text-line-through-style'); if (ls) out.s = ls !== 'none';
   var c = oa(tp, 'fo:color'); if (c) { var cc = parseColor(c); if (cc) out.color = cc; }
   var bg = oa(tp, 'fo:background-color'); if (bg) { var bb = parseColor(bg); if (bb) out.bg = bb; else if (bg === 'transparent') delete out.bg; }
-  var fs = oa(tp, 'fo:font-size'); if (fs && /pt$/.test(fs)) out.size = parseFloat(fs);
+  var fs = oa(tp, 'fo:font-size'); if (fs && /pt$/.test(fs)) { out.size = parseFloat(fs); if (S.defSize && out.size === S.defSize) delete out.size; }
   var fn = oa(tp, 'style:font-name') || oa(tp, 'fo:font-family'); if (fn) out.font = (S.fonts[fn] || fn).replace(/["']/g, '');
   var tpos = oa(tp, 'style:text-position'); if (tpos) { var pv = tpos.split(' ')[0]; if (pv === 'super' || /^[1-9]/.test(pv)) { out.sup = true; out.sub = false; } else if (pv === 'sub' || /^-/.test(pv)) { out.sub = true; out.sup = false; } else if (pv === '0%') { out.sup = false; out.sub = false; } }
   return out;
@@ -818,11 +1003,18 @@ function odfParaInfo(S, name, defKind) {
       else if (/^(preformatted text|source code|code)$/.test(nm)) info.kind = 'code';
     }
   }
+  info.pp = {}; var M = S.meta || {};
   for (var k = chain.length - 1; k >= 0; k--) {
     var pp = kid(chain[k].el, 'paragraph-properties');
-    if (pp) { var ta = oa(pp, 'fo:text-align'); if (ta) info.align = { center: 'center', end: 'right', right: 'right', justify: 'justify', start: null, left: null }[ta] || null; }
+    if (pp) {
+      var lh = oa(pp, 'fo:line-height'); if (lh && /%$/.test(lh)) info.pp.lh = Math.round(parseFloat(lh)) / 100;
+      var qt = oa(pp, 'fo:margin-top'); if (qt) info.pp.mt = Math.round((inLen(qt) || 0) * 720) / 10; var qb = oa(pp, 'fo:margin-bottom'); if (qb) info.pp.mb = Math.round((inLen(qb) || 0) * 720) / 10;
+      var ql = oa(pp, 'fo:margin-left'); if (ql) info.pp.ml = Math.round((inLen(ql) || 0) * 720) / 10; var qi = oa(pp, 'fo:text-indent'); if (qi) info.pp.ti = Math.round((inLen(qi) || 0) * 720) / 10;
+      if (oa(pp, 'fo:break-before') === 'page') info.pp.pb = true; else if (oa(pp, 'fo:break-before') === 'auto') delete info.pp.pb; var ta = oa(pp, 'fo:text-align'); if (ta) info.align = { center: 'center', end: 'right', right: 'right', justify: 'justify', start: null, left: null }[ta] || null; }
     if (info.kind === 'p' && !/^h/.test(info.kind)) { var f = {}; odfTextProps(chain[k].el, S, f); delete f.size; delete f.font; Object.assign(info.fmt, f); }
   }
+  if (info.pp.lh === M.lh) delete info.pp.lh; if (info.pp.mb === M.pa) delete info.pp.mb; if (!info.pp.mt) delete info.pp.mt; if (!info.pp.ml) delete info.pp.ml; if (!info.pp.ti) delete info.pp.ti;
+  if (info.kind !== 'p') info.pp = info.pp.pb ? { pb: true } : {};
   return info;
 }
 function odfRuns(parent, S, fmt, runs, link) {
@@ -862,7 +1054,8 @@ function odfBlockEl(el, S, ctx, lastInCell) {
     var pst = odfStyleChain(S, 'paragraph', oa(el, 'text:style-name'))[0], pp = pst && kid(pst.el, 'paragraph-properties');
     if (!runs.length && pp && oa(pp, 'fo:border-bottom') && oa(pp, 'fo:border-bottom') !== 'none') return '<hr>';
     if (ctx.cell && lastInCell && !runs.length && info.kind === 'p') return '';      // spacer paragraph after a nested table
-    return pHtml(info.kind, info.align, runs);
+    var ipp = (ctx.list || ctx.cell) ? {} : info.pp;
+    return pbWrap(ipp, pHtml(info.kind, info.align, runs, ipp));
   }
   if (n === 'list') return odfList(el, S, ctx.list);
   if (n === 'table') return odfTable(el, S);
@@ -956,10 +1149,10 @@ function openBuffer(name, buf) {
     if (/<office:document[\s>]/.test(text.slice(0, 4000)) || /office:mimetype="application\/vnd\.oasis\.opendocument\.text"/.test(text.slice(0, 4000))) return fodtToHtml(text).then(done);
     return Promise.resolve(done({ html: '<pre>' + esc(text) + '</pre>', warnings: ['Opened as plain text.'] }));
   }
-  if (kind === 'html') return Promise.resolve(done({ html: text, warnings: [] }));
+  if (kind === 'html') return Promise.resolve(done({ html: text, meta: null, warnings: [] }));
   return Promise.resolve(done({ html: textToHtml(text), warnings: [] }));
 }
 
-root.WizFormats = { htmlToDocx: htmlToDocx, htmlToOdt: htmlToOdt, docxToHtml: docxToHtml, odtToHtml: odtToHtml, openBuffer: openBuffer, htmlToIR: htmlToIR, textToHtml: textToHtml, DOCX_MIME: DOCX_MIME, ODT_MIME: ODT_MIME };
+root.WizFormats = { normMeta: normMeta, pageDims: pageDims, htmlToDocx: htmlToDocx, htmlToOdt: htmlToOdt, docxToHtml: docxToHtml, odtToHtml: odtToHtml, openBuffer: openBuffer, htmlToIR: htmlToIR, textToHtml: textToHtml, DOCX_MIME: DOCX_MIME, ODT_MIME: ODT_MIME };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.WizFormats;
 })(typeof window !== 'undefined' ? window : globalThis);

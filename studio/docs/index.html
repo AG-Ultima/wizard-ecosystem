@@ -18,27 +18,22 @@
     <div class="status" id="status" role="status" aria-live="polite">Ready</div>
   </div>
   <nav class="menus" aria-label="Document">
+    <span class="tplchip" id="tplchip" hidden>Template mode <button class="btn gold sm" id="tpl-pub" type="button">Publish template</button></span>
     <button class="btn ghost" id="docs-btn" type="button">My documents</button>
-    <div class="menu">
-      <button class="btn" id="file-btn" type="button" aria-haspopup="true" aria-expanded="false">File</button>
-      <div class="pop" id="file-menu" role="menu" hidden>
-        <button role="menuitem" data-act="new">New document</button>
-        <button role="menuitem" data-act="open">Open from device&hellip;</button>
-        <hr>
-        <div class="lbl">Save to device</div>
-        <button role="menuitem" data-act="docx">Word document <span>.docx <kbd>Ctrl+S</kbd></span></button>
-        <button role="menuitem" data-act="odt">OpenDocument text <span>.odt</span></button>
-        <button role="menuitem" data-act="pdf">PDF <span>via print</span></button>
-        <button role="menuitem" data-act="html">Web page <span>.html</span></button>
-        <button role="menuitem" data-act="txt">Plain text <span>.txt</span></button>
-      </div>
-    </div>
+    <button class="btn ghost" id="pal-btn" type="button" title="Find any command (Ctrl+/)">Find a spell <kbd>Ctrl /</kbd></button>
+    <button class="btn gold" id="save-btn" type="button" title="Save to your device as .docx (Ctrl+S)">Save</button>
   </nav>
 </header>
 
 <div class="banner" id="banner" hidden></div>
 
-<div class="tools" id="tools" role="toolbar" aria-label="Formatting">
+<div class="tabs" id="tabs" role="tablist" aria-label="Tools">
+  <button role="tab" data-tab="file" id="tab-file">File</button>
+  <button role="tab" data-tab="home" aria-selected="true">Home</button>
+  <button role="tab" data-tab="insert">Insert</button>
+  <button role="tab" data-tab="layout">Layout</button>
+</div>
+<div class="tools" id="tools" data-panel="home" role="toolbar" aria-label="Home">
   <button data-cmd="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
   <button data-cmd="redo" title="Redo (Ctrl+Y)" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
   <span class="sep"></span>
@@ -69,15 +64,49 @@
   <button data-cmd="outdent" title="Decrease indent" aria-label="Decrease indent"><svg viewBox="0 0 24 24"><path d="M11 6h9M11 12h9M11 18h9M7 9l-3 3 3 3"/></svg></button>
   <button data-cmd="indent" title="Increase indent" aria-label="Increase indent"><svg viewBox="0 0 24 24"><path d="M11 6h9M11 12h9M11 18h9M4 9l3 3-3 3"/></svg></button>
   <span class="sep"></span>
-  <button id="link-btn" title="Link (Ctrl+K)" aria-label="Link"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button>
-  <button id="img-btn" title="Insert image" aria-label="Insert image"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg></button>
-  <button id="tbl-btn" title="Insert table" aria-label="Insert table"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg></button>
-  <button id="hr-btn" title="Horizontal line" aria-label="Horizontal line"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
   <button data-cmd="removeFormat" title="Clear formatting" aria-label="Clear formatting"><svg viewBox="0 0 24 24"><path d="M6 5h12M12 5l-3 14M5 19l14-14"/></svg></button>
-</div>
 
+  <button data-cmd="subscript" title="Subscript" aria-label="Subscript">x<sub>2</sub></button>
+  <button data-cmd="superscript" title="Superscript" aria-label="Superscript">x<sup>2</sup></button>
+  <span class="sep"></span>
+  <select id="lh-quick" title="Line spacing" aria-label="Line spacing"><option value="">Spacing</option><option value="1">Single</option><option value="1.15">1.15</option><option value="1.5">1.5</option><option value="2">Double</option></select>
+</div>
+<div class="tools" data-panel="insert" role="toolbar" aria-label="Insert" hidden>
+  <button class="tx" id="img-btn" title="Picture from this device">Picture</button>
+  <button class="tx" id="web-btn" title="Search free photos on Unsplash">Web photo</button>
+  <button class="tx" id="shape-btn" title="Draw a shape">Shapes</button>
+  <span class="sep"></span>
+  <button class="tx" id="tbl-btn">Table</button>
+  <button class="tx" id="link-btn" title="Link (Ctrl+K)">Link</button>
+  <button class="tx" id="hr-btn">Line</button>
+  <button class="tx" id="pb-btn" title="Start a new page here">Page break</button>
+  <span class="sep"></span>
+  <button class="tx" id="sym-btn">Symbol</button>
+  <button class="tx" id="date-btn">Today&rsquo;s date</button>
+  <button class="tx" id="hf-btn2">Header &amp; footer</button>
+</div>
+<div class="tools" data-panel="layout" role="toolbar" aria-label="Layout" hidden>
+  <label class="lab">Size <select id="m-page"><option value="letter">Letter</option><option value="a4">A4</option><option value="legal">Legal</option></select></label>
+  <label class="lab">Direction <select id="m-orient"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
+  <label class="lab">Margins <select id="m-margins"><option value="1">Normal 1&Prime;</option><option value="0.5">Narrow 0.5&Prime;</option><option value="1.5">Wide 1.5&Prime;</option><option value="custom">Custom&hellip;</option></select></label>
+  <span class="sep"></span>
+  <label class="lab">Line spacing <select id="m-lh"><option value="1">Single</option><option value="1.15">1.15</option><option value="1.5">1.5</option><option value="2">Double</option></select></label>
+  <label class="lab">After paragraph <select id="m-pa"><option value="0">0 pt</option><option value="6">6 pt</option><option value="8">8 pt</option><option value="12">12 pt</option></select></label>
+  <span class="sep"></span>
+  <button class="tx" id="ind-first" title="First-line indent on the selected paragraphs (0.5 in)">First-line indent</button>
+  <button class="tx" id="ind-hang" title="Hanging indent on the selected paragraphs (0.5 in)">Hanging indent</button>
+  <button class="tx" id="ind-none">No indent</button>
+  <span class="sep"></span>
+  <label class="lab">Document font <select id="m-font"><option>Arial</option><option>Times New Roman</option><option>Georgia</option><option>Verdana</option><option>Courier New</option><option>DM Sans</option><option>Cormorant Garamond</option></select></label>
+  <label class="lab">Size <select id="m-size"><option>10</option><option>11</option><option>12</option><option>14</option></select></label>
+  <button class="tx" id="hf-btn">Header &amp; footer</button>
+</div>
 <main class="canvas" id="canvas">
-  <article id="page" class="paper" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Document body"><p><br></p></article>
+  <div class="sheet" id="sheet">
+    <div class="hfp hfh" id="hfh" aria-hidden="true"></div>
+    <article id="page" class="paper pc" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Document body"><p><br></p></article>
+    <div class="hfp hff" id="hff" aria-hidden="true"></div>
+  </div>
 </main>
 
 <div class="float" id="imgbar" hidden>
@@ -86,6 +115,36 @@
 <div class="float" id="tblbar" hidden>
   <button data-t="row+">+ Row</button><button data-t="col+">+ Column</button><button data-t="row-">&minus; Row</button><button data-t="col-">&minus; Column</button><button data-t="del" class="danger">Delete table</button>
 </div>
+
+
+<aside class="side" id="side" hidden aria-label="Insert panel">
+  <div class="shead"><strong id="side-title"></strong><button id="side-x" type="button" aria-label="Close">&times;</button></div>
+  <div class="sbody" id="side-body"></div>
+</aside>
+
+<section class="start" id="start" hidden aria-label="Start">
+  <nav class="srail" aria-label="File">
+    <div class="sbrand"><span class="sglyph"></span>Wizard Docs</div>
+    <button data-s="create" class="on">New &amp; templates</button>
+    <button data-s="open">Open a file</button>
+    <button data-s="mine">My documents</button>
+    <button data-s="save">Save a copy</button>
+    <button data-s="print">Print <kbd>Ctrl P</kbd></button>
+    <button data-s="tplpub">Publish as template</button>
+    <span class="sgrow"></span>
+    <a class="sback" href="/studio/">&larr; Wizard Studio</a>
+    <button data-s="close" id="start-close">Back to my page</button>
+  </nav>
+  <div class="smain" id="smain"></div>
+</section>
+
+<div class="pal" id="pal" hidden>
+  <div class="palbox" role="dialog" aria-label="Find a command">
+    <input id="pal-in" type="text" placeholder="Type what you want to do&hellip; margins, photo, template, page break" autocomplete="off" spellcheck="false">
+    <div id="pal-list" role="listbox"></div>
+  </div>
+</div>
+<div class="float symgrid" id="symgrid" hidden></div>
 
 <footer class="foot"><span id="count">0 words</span><span id="acct"></span></footer>
 
@@ -110,6 +169,7 @@
 <script src="vendor/purify.min.js"></script>
 <script src="vendor/jszip.min.js"></script>
 <script src="formats.js"></script>
+<script src="templates.js"></script>
 <script src="docs.js"></script>
 </body>
 </html>
