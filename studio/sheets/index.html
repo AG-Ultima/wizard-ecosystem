@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wizard Sheets</title>
+<meta name="theme-color" content="#0b0a14">
+<script src="https://wizardecosystem.dev/wizard-status.js" data-announcements="1"></script>
+<link rel="stylesheet" href="sheets.css?v=3">
+</head>
+<body class="sheets-app">
+<header class="bar" id="bar">
+  <a class="logo" href="/studio/" title="Back to Wizard Studio" aria-label="Back to Wizard Studio">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 4.5v15"/></svg>
+  </a>
+  <div class="titlewrap">
+    <input id="title" type="text" maxlength="200" value="Untitled spreadsheet" aria-label="Spreadsheet title" spellcheck="false">
+    <div class="status" id="status" role="status" aria-live="polite">Ready</div>
+  </div>
+  <nav class="menus" aria-label="Spreadsheet">
+    <span class="tplchip" id="tplchip" hidden>Template mode <button class="btn gold sm" id="tpl-pub" type="button">Publish template</button></span>
+    <button class="btn ghost" id="docs-btn" type="button">My sheets</button>
+    <button class="btn ghost" id="pal-btn" type="button" title="Find any command (Ctrl+/)">Find a spell <kbd>Ctrl /</kbd></button>
+    <button class="btn gold" id="save-btn" type="button" title="Save to your device as .xlsx (Ctrl+S)">Save</button>
+  </nav>
+</header>
+<div class="banner" id="banner" hidden></div>
+
+<div class="tabs" id="tabs" role="tablist" aria-label="Tools">
+  <button role="tab" data-tab="file" id="tab-file">File</button>
+  <button role="tab" data-tab="home" aria-selected="true">Home</button>
+  <button role="tab" data-tab="insert">Insert</button>
+  <button role="tab" data-tab="data">Data</button>
+  <button role="tab" data-tab="view">View</button>
+</div>
+
+<div class="tools" data-panel="home" role="toolbar" aria-label="Home">
+  <button id="undo-btn" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
+  <button id="redo-btn" title="Redo (Ctrl+Y)" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button>
+  <span class="sep"></span>
+  <select id="f-font" aria-label="Font"><option>Arial</option><option>Georgia</option><option>Times New Roman</option><option>Verdana</option><option>Courier New</option><option>DM Sans</option><option>Cormorant Garamond</option></select>
+  <select id="f-size" aria-label="Font size"><option>8</option><option>9</option><option>10</option><option selected>11</option><option>12</option><option>14</option><option>16</option><option>18</option><option>24</option><option>36</option></select>
+  <span class="sep"></span>
+  <button data-fmt="b" title="Bold (Ctrl+B)" aria-label="Bold"><b>B</b></button>
+  <button data-fmt="i" title="Italic (Ctrl+I)" aria-label="Italic"><i>I</i></button>
+  <button data-fmt="u" title="Underline (Ctrl+U)" aria-label="Underline"><u>U</u></button>
+  <button data-fmt="s" title="Strikethrough" aria-label="Strikethrough"><s>S</s></button>
+  <label class="color" title="Text color"><span class="ca" id="ca-text" style="--c:#000">A</span><input type="color" id="c-text" value="#000000" aria-label="Text color"></label>
+  <label class="color" title="Fill color"><span class="ca hl" id="ca-fill" style="--c:#c9a84c">&nbsp;</span><input type="color" id="c-fill" value="#c9a84c" aria-label="Fill color"></label>
+  <select id="f-border" aria-label="Borders"><option value="">Borders</option><option value="all">All borders</option><option value="outer">Outer border</option><option value="top">Top</option><option value="bottom">Bottom</option><option value="left">Left</option><option value="right">Right</option><option value="none">No borders</option></select>
+  <span class="sep"></span>
+  <button data-al="left" title="Align left" aria-label="Align left"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button>
+  <button data-al="center" title="Center" aria-label="Center"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg></button>
+  <button data-al="right" title="Align right" aria-label="Align right"><svg viewBox="0 0 24 24"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg></button>
+  <select id="f-va" aria-label="Vertical alignment"><option value="">Vertical</option><option value="top">Top</option><option value="middle">Middle</option><option value="bottom">Bottom</option></select>
+  <button id="b-wrap" class="tx" title="Wrap text">Wrap</button>
+  <button id="b-merge" class="tx" title="Merge or unmerge the selected cells">Merge</button>
+  <span class="sep"></span>
+  <select id="f-nf" aria-label="Number format"><option value="General">General</option><option value="0">Number 1234</option><option value="#,##0.00">Number 1,234.50</option><option value="$#,##0.00">Currency $1,234.50</option><option value="0%">Percent 12%</option><option value="0.00%">Percent 12.34%</option><option value="m/d/yyyy">Date 12/27/2026</option><option value="mmmm d, yyyy">Date December 27, 2026</option><option value="yyyy-mm-dd">Date 2026-12-27</option><option value="h:mm AM/PM">Time 6:00 PM</option><option value="@">Text</option><option value="custom">Custom&hellip;</option></select>
+  <button id="b-dec-" class="tx" title="Fewer decimals">.0</button>
+  <button id="b-dec+" class="tx" title="More decimals">.00</button>
+  <span class="sep"></span>
+  <button id="b-sum" class="tx" title="Add up the selected numbers (Alt+=)">AutoSum</button>
+  <select id="f-clear" aria-label="Clear"><option value="">Clear</option><option value="all">Clear everything</option><option value="contents">Clear contents</option><option value="formats">Clear formatting</option></select>
+</div>
+
+<div class="tools" data-panel="insert" role="toolbar" aria-label="Insert" hidden>
+  <button class="tx" id="i-rowa">Row above</button><button class="tx" id="i-rowb">Row below</button><button class="tx" id="i-coll">Column left</button><button class="tx" id="i-colr">Column right</button>
+  <span class="sep"></span>
+  <button class="tx" id="d-row">Delete rows</button><button class="tx" id="d-col">Delete columns</button>
+  <span class="sep"></span>
+  <button class="tx" id="i-chart">Chart</button>
+  <button class="tx" id="i-func">Function</button>
+  <button class="tx" id="i-date">Today&rsquo;s date</button>
+  <button class="tx" id="i-sheet">New sheet</button>
+</div>
+
+<div class="tools" data-panel="data" role="toolbar" aria-label="Data" hidden>
+  <button class="tx" id="s-asc">Sort A &rarr; Z</button><button class="tx" id="s-desc">Sort Z &rarr; A</button>
+  <span class="sep"></span>
+  <button class="tx" id="d-find">Find &amp; replace</button>
+  <button class="tx" id="d-dedupe">Remove duplicate rows</button>
+  <button class="tx" id="d-trim">Trim spaces</button>
+  <span class="sep"></span>
+  <button class="tx" id="d-csv">Export this sheet as .csv</button>
+</div>
+
+<div class="tools" data-panel="view" role="toolbar" aria-label="View" hidden>
+  <button class="tx" id="v-frz">Freeze at selection</button><button class="tx" id="v-frz-r">Freeze top row</button><button class="tx" id="v-frz-c">Freeze first column</button><button class="tx" id="v-unfrz">Unfreeze</button>
+  <span class="sep"></span>
+  <button class="tx" id="v-grid">Gridlines</button>
+  <button class="tx" id="v-formulas">Show formulas</button>
+  <label class="lab">Zoom <select id="v-zoom"><option value="0.75">75%</option><option value="1" selected>100%</option><option value="1.25">125%</option><option value="1.5">150%</option></select></label>
+</div>
+
+<div class="fbar" id="fbar">
+  <input id="namebox" type="text" value="A1" aria-label="Cell address" spellcheck="false" autocomplete="off">
+  <span class="fx">fx</span>
+  <input id="fx" type="text" aria-label="Cell contents or formula" spellcheck="false" autocomplete="off">
+</div>
+
+<main class="gridwrap" id="gridwrap">
+  <div class="scroller" id="scroller" tabindex="0" aria-label="Spreadsheet grid. Use the arrow keys to move between cells.">
+    <div class="holder" id="holder"><canvas id="grid"></canvas><div class="overlay" id="overlay"></div></div>
+  </div>
+</main>
+
+<footer class="sbar">
+  <div class="stabs" id="stabs"></div>
+  <button class="sadd" id="sadd" title="New sheet" aria-label="New sheet">+</button>
+  <span class="grow"></span>
+  <span class="stat" id="stat"></span>
+</footer>
+
+<div class="ctx" id="ctx" hidden></div>
+
+<aside class="side" id="side" hidden aria-label="Panel"><div class="shead"><strong id="side-title"></strong><button id="side-x" type="button" aria-label="Close">&times;</button></div><div class="sbody" id="side-body"></div></aside>
+
+<section class="start" id="start" hidden aria-label="Start">
+  <nav class="srail" aria-label="File">
+    <div class="sbrand"><span class="sglyph"></span>Wizard Sheets</div>
+    <button data-s="create" class="on">New &amp; templates</button>
+    <button data-s="open">Open a file</button>
+    <button data-s="mine">My sheets</button>
+    <button data-s="save">Save a copy</button>
+    <button data-s="print">Print <kbd>Ctrl P</kbd></button>
+    <button data-s="tplpub">Publish as template</button>
+    <span class="sgrow"></span>
+    <a class="sback" href="/studio/">&larr; Wizard Studio</a>
+    <button data-s="close" id="start-close">Back to my sheet</button>
+  </nav>
+  <div class="smain" id="smain"></div>
+</section>
+
+<div class="pal" id="pal" hidden><div class="palbox" role="dialog" aria-label="Find a command"><input id="pal-in" type="text" placeholder="Type what you want to do&hellip; freeze, chart, sort, template" autocomplete="off" spellcheck="false"><div id="pal-list" role="listbox"></div></div></div>
+
+<aside class="drawer" id="drawer" aria-label="My sheets" hidden>
+  <div class="dhead"><strong>My sheets</strong><button id="drawer-x" type="button" aria-label="Close">&times;</button></div>
+  <button class="btn gold" id="new-btn" type="button" style="margin:0 14px 10px">+ New spreadsheet</button>
+  <div class="dlist" id="dlist"></div>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+
+<div class="modal" id="modal" hidden>
+  <form class="mbox" id="mform"><h2 id="mtitle"></h2><div id="mbody"></div>
+    <div class="mact"><button type="button" class="btn ghost" id="mcancel">Cancel</button><button type="submit" class="btn gold" id="mok">OK</button></div>
+  </form>
+</div>
+
+<input type="file" id="file-in" accept=".xlsx,.xlsm,.ods,.csv,.tsv,.txt,.xltx,.ots" hidden>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="vendor/jszip.min.js"></script>
+<script src="engine.js?v=3"></script>
+<script src="xlformats.js?v=3"></script>
+<script src="templates.js?v=3"></script>
+<script src="sheets.js?v=3"></script>
+</body>
+</html>
