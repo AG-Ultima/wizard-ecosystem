@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wizard Slides</title>
+<meta name="theme-color" content="#0b0a14">
+<script src="https://wizardecosystem.dev/wizard-status.js" data-announcements="1"></script>
+<link rel="stylesheet" href="slides.css?v=3">
+</head>
+<body class="slides-app">
+<header class="bar" id="bar">
+  <a class="logo" href="/studio/" title="Back to Wizard Studio" aria-label="Back to Wizard Studio">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 4.5v15"/></svg>
+  </a>
+  <div class="titlewrap">
+    <input id="title" type="text" maxlength="200" value="Untitled presentation" aria-label="Presentation title" spellcheck="false">
+    <div class="status" id="status" role="status" aria-live="polite">Ready</div>
+  </div>
+  <nav class="menus" aria-label="Presentation">
+    <span class="tplchip" id="tplchip" hidden>Template mode <button class="btn gold sm" id="tpl-pub" type="button">Publish template</button></span>
+    <button class="btn gold" id="present-btn" type="button" title="Present (F5)">Present</button>
+    <button class="btn ghost" id="docs-btn" type="button">My decks</button>
+    <button class="btn ghost" id="pal-btn" type="button" title="Find any command (Ctrl+/)">Find a spell <kbd>Ctrl /</kbd></button>
+    <button class="btn gold" id="save-btn" type="button" title="Save to your device as .pptx (Ctrl+S)">Save</button>
+  </nav>
+</header>
+<div class="banner" id="banner" hidden></div>
+
+<div class="tabs" id="tabs" role="tablist" aria-label="Tools">
+  <button role="tab" data-tab="file" id="tab-file">File</button>
+  <button role="tab" data-tab="home" aria-selected="true">Home</button>
+  <button role="tab" data-tab="insert">Insert</button>
+  <button role="tab" data-tab="design">Design</button>
+  <button role="tab" data-tab="animate">Animate</button>
+  <button role="tab" data-tab="view">View</button>
+</div>
+
+<div class="tools" data-panel="home" role="toolbar" aria-label="Home">
+  <button id="undo-btn" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
+  <button id="redo-btn" title="Redo (Ctrl+Y)" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button>
+  <span class="sep"></span>
+  <button class="tx" id="s-new" title="New slide (Ctrl+M)">+ Slide</button><button class="tx" id="s-layout">Layout</button><button class="tx" id="s-dup">Duplicate slide</button><button class="tx" id="s-del">Delete slide</button>
+  <span class="sep"></span>
+  <select id="f-font" aria-label="Font"><option>Arial</option><option>Georgia</option><option>Times New Roman</option><option>Verdana</option><option>Trebuchet MS</option><option>Courier New</option><option>DM Sans</option><option>Cormorant Garamond</option></select>
+  <select id="f-size" aria-label="Font size"><option>12</option><option>14</option><option>16</option><option>18</option><option>20</option><option>24</option><option>28</option><option>32</option><option>36</option><option>44</option><option>54</option><option>66</option><option>80</option><option>96</option></select>
+  <button data-fmt="b" title="Bold (Ctrl+B)" aria-label="Bold"><b>B</b></button><button data-fmt="i" title="Italic (Ctrl+I)" aria-label="Italic"><i>I</i></button><button data-fmt="u" title="Underline (Ctrl+U)" aria-label="Underline"><u>U</u></button><button data-fmt="s" title="Strikethrough" aria-label="Strikethrough"><s>S</s></button>
+  <label class="color" title="Text color"><span class="ca" id="ca-text" style="--c:#fff">A</span><input type="color" id="c-text" value="#ffffff" aria-label="Text color"></label>
+  <span class="sep"></span>
+  <button data-al="l" title="Align left" aria-label="Align left"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button><button data-al="c" title="Center" aria-label="Center"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg></button><button data-al="r" title="Align right" aria-label="Align right"><svg viewBox="0 0 24 24"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg></button>
+  <select id="f-va" aria-label="Vertical alignment"><option value="t">Top</option><option value="m">Middle</option><option value="b">Bottom</option></select>
+  <button id="b-bul" class="tx" title="Bullets">&bull; List</button>
+  <select id="f-ls" aria-label="Line spacing"><option value="1">Spacing 1.0</option><option value="1.15">1.15</option><option value="1.5">1.5</option><option value="2">2.0</option></select>
+  <span class="sep"></span>
+  <label class="color" title="Fill color"><span class="ca hl" id="ca-fill" style="--c:#c9a84c">&nbsp;</span><input type="color" id="c-fill" value="#c9a84c" aria-label="Fill color"></label>
+  <button class="tx" id="c-nofill" title="No fill">No fill</button>
+  <label class="color" title="Outline color"><span class="ca" id="ca-ln" style="--c:#c9a84c">&#9633;</span><input type="color" id="c-ln" value="#c9a84c" aria-label="Outline color"></label>
+  <select id="f-lw" aria-label="Outline width"><option value="0">No outline</option><option value="1">1 px</option><option value="2">2 px</option><option value="4">4 px</option><option value="8">8 px</option></select>
+  <span class="sep"></span>
+  <button class="tx" id="a-front">Bring to front</button><button class="tx" id="a-back">Send to back</button><button class="tx" id="a-dup">Duplicate</button><button class="tx" id="a-del">Delete</button>
+  <span class="sep"></span>
+  <label class="rotl">Rotate <input type="number" id="a-rot" min="0" max="359" step="1" value="0" aria-label="Rotation in degrees">&deg;</label><button class="tx" id="a-rotl" title="Rotate left 90 degrees">&#8634; 90&deg;</button><button class="tx" id="a-rotr" title="Rotate right 90 degrees">&#8635; 90&deg;</button>
+</div>
+
+<div class="tools" data-panel="insert" role="toolbar" aria-label="Insert" hidden>
+  <button class="tx" id="i-text">Text box</button>
+  <select id="i-shape" aria-label="Shapes"><option value="">Shapes</option><option value="rect">Rectangle</option><option value="round">Rounded rectangle</option><option value="ellipse">Circle / ellipse</option><option value="triangle">Triangle</option><option value="diamond">Diamond</option><option value="hexagon">Hexagon</option><option value="star">Star</option><option value="heart">Heart</option><option value="arrow">Arrow</option><option value="speech">Speech bubble</option><option value="line">Line</option></select>
+  <span class="sep"></span>
+  <button class="tx" id="i-img">Picture from device</button><button class="tx" id="i-url">Picture from web address</button><button class="tx" id="i-web">Photos from Unsplash</button>
+  <span class="sep"></span>
+  <button class="tx" id="i-num">Slide number</button>
+</div>
+
+<div class="tools" data-panel="design" role="toolbar" aria-label="Design" hidden>
+  <button class="tx" id="d-themes">Themes</button>
+  <label class="color" title="Slide background"><span class="ca hl" id="ca-bg" style="--c:#12101f">&nbsp;</span><input type="color" id="c-bg" value="#12101f" aria-label="Slide background"></label>
+  <button class="tx" id="d-bgall">Apply background to all slides</button>
+  <span class="sep"></span>
+  <select id="d-size" aria-label="Slide size"><option value="1280x720">Widescreen 16:9</option><option value="960x720">Standard 4:3</option><option value="1280x800">16:10</option></select>
+</div>
+
+<div class="tools" data-panel="animate" role="toolbar" aria-label="Animate" hidden>
+  <span class="lbl">Slide transition</span>
+  <select id="t-type" aria-label="Transition"><option value="none">None</option><option value="fade">Fade</option><option value="push">Push</option><option value="wipe">Wipe</option><option value="cover">Cover</option><option value="zoom">Zoom</option></select>
+  <select id="t-dir" aria-label="Transition direction"><option value="r">From right</option><option value="l">From left</option><option value="t">From top</option><option value="b">From bottom</option></select>
+  <select id="t-dur" aria-label="Transition speed"><option value="400">Fast</option><option value="700">Medium</option><option value="1200">Slow</option></select>
+  <button class="tx" id="t-all">Apply to all slides</button>
+  <span class="sep"></span>
+  <span class="lbl">Selected object</span>
+  <select id="n-type" aria-label="Object animation"><option value="none">No animation</option><option value="appear">Appear</option><option value="fade">Fade in</option><option value="fly">Fly in</option><option value="zoom">Zoom in</option><option value="wipe">Wipe</option></select>
+  <select id="n-dir" aria-label="Animation direction"><option value="l">From left</option><option value="r">From right</option><option value="t">From top</option><option value="b">From bottom</option></select>
+  <select id="n-st" aria-label="Start"><option value="click">On click</option><option value="with">With previous</option><option value="after">After previous</option></select>
+  <select id="n-dur" aria-label="Animation speed"><option value="300">Fast</option><option value="500">Normal</option><option value="1000">Slow</option></select>
+  <button class="tx" id="n-prev">Preview slide</button>
+</div>
+
+<div class="tools" data-panel="view" role="toolbar" aria-label="View" hidden>
+  <button class="tx" id="v-present">Present from start</button><button class="tx" id="v-here">Present from this slide</button>
+  <span class="sep"></span>
+  <button class="tx" id="v-notes">Speaker notes</button>
+  <button class="tx" id="v-rail">Slide list</button>
+  <label class="lab">Zoom <select id="v-zoom"><option value="fit">Fit</option><option value="0.5">50%</option><option value="0.75">75%</option><option value="1">100%</option></select></label>
+</div>
+
+<div class="workarea">
+  <nav class="rail" id="rail" aria-label="Slides"></nav>
+  <div class="stagecol">
+    <div class="stagewrap editor-ph" id="stagewrap" tabindex="0" aria-label="Slide. Use Tab to move between objects."><div class="stagebox" id="stagebox"><div class="stage" id="stage"></div></div></div>
+    <div class="notes" id="notes-box"><textarea id="notes" placeholder="Speaker notes for this slide" aria-label="Speaker notes"></textarea></div>
+  </div>
+</div>
+
+<footer class="sbar"><span class="slstat" id="slstat">Slide 1 of 1</span><span class="grow"></span><span class="stat" id="stat"></span></footer>
+
+<div class="ctx" id="ctx" hidden></div>
+
+<aside class="side" id="side" hidden aria-label="Panel"><div class="shead"><strong id="side-title"></strong><button id="side-x" type="button" aria-label="Close">&times;</button></div><div class="sbody" id="side-body"></div></aside>
+
+<section class="start" id="start" hidden aria-label="Start">
+  <nav class="srail" aria-label="File">
+    <div class="sbrand"><span class="sglyph"></span>Wizard Slides</div>
+    <button data-s="create" class="on">New &amp; templates</button>
+    <button data-s="open">Open a file</button>
+    <button data-s="mine">My decks</button>
+    <button data-s="save">Save a copy</button>
+    <button data-s="print">Print <kbd>Ctrl P</kbd></button>
+    <button data-s="tplpub">Publish as template</button>
+    <span class="sgrow"></span>
+    <a class="sback" href="/studio/">&larr; Wizard Studio</a>
+    <button data-s="close" id="start-close">Back to my deck</button>
+  </nav>
+  <div class="smain" id="smain"></div>
+</section>
+
+<div class="pal" id="pal" hidden><div class="palbox" role="dialog" aria-label="Find a command"><input id="pal-in" type="text" placeholder="Type what you want to do&hellip; theme, shape, picture, present" autocomplete="off" spellcheck="false"><div id="pal-list" role="listbox"></div></div></div>
+
+<aside class="drawer" id="drawer" aria-label="My decks" hidden>
+  <div class="dhead"><strong>My decks</strong><button id="drawer-x" type="button" aria-label="Close">&times;</button></div>
+  <button class="btn gold" id="new-btn" type="button" style="margin:0 14px 10px">+ New presentation</button>
+  <div class="dlist" id="dlist"></div>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+
+<div class="modal" id="modal" hidden>
+  <form class="mbox" id="mform"><h2 id="mtitle"></h2><div id="mbody"></div>
+    <div class="mact"><button type="button" class="btn ghost" id="mcancel">Cancel</button><button type="submit" class="btn gold" id="mok">OK</button></div>
+  </form>
+</div>
+
+<input type="file" id="img-in" accept="image/*" hidden>
+<input type="file" id="file-in" accept=".pptx,.odp,.potx,.otp" hidden>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="vendor/jszip.min.js"></script>
+<script src="deckformats.js?v=3"></script>
+<script src="templates.js?v=2"></script>
+<script src="slides.js?v=3"></script>
+</body>
+</html>
